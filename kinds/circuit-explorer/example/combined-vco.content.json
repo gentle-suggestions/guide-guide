@@ -38,7 +38,7 @@
       ["Same, whole span within 8 cents", "36 %", "The stricter reading; it was 22 %."],
       ["Worst note off the line, nominal board", "0.65 / 0.62 / 1.17 cents", "At 0 / 25 / 50 °C, datasheet-fitted transistor model."],
       ["Range", "33.45 to 3245 Hz", "CV 0 to 3.3 V, 25 °C."],
-      ["Triangle at the pin", "0.35 to 1.47 V", "Plus a spike about 10 ns wide at each turn, reaching 0.21 and 1.71 V with nothing on the pin. It is the comparator's edge coupling through the mirror into the integrator; its height is the op amp model's output resistance, not a datasheet figure. 100 pF of cable behind R13 removes it. Square duty 49.6 %. Third harmonic −19.1 dB, as an ideal triangle; second −47 dB."],
+      ["Triangle at the pin", "0.35 to 1.47 V", "Plus a spike at each turn, reaching 0.21 and 1.71 V with nothing on the pin and mostly gone in 20 ns. It is the mirror's switching surge, about 2 mA through R10, across the op amp's open-loop output impedance, 100 Ω in the datasheet (figure 22, at 5.5 V). The comparator's edge shape and transistor storage time are not modelled. 100 pF of cable behind R13 removes it. Square duty 49.6 %. Third harmonic −19.1 dB, as an ideal triangle; second −47 dB."],
       ["Supply current", "2.28 to 2.39 mA", "Across the CV range."],
       ["Pitch against the rail", "−2.0 / +1.9 cents", "Rail 5 % low / 5 % high, CV held at an absolute voltage."],
       ["Rail ripple", "4.5 cents p-p", "20 mV p-p at 200 Hz straight on the rail, CV 3.3 V."],

@@ -60,9 +60,12 @@ This is the part that makes it worth building. Keep all of it.
 
 - Every figure in At a glance and How it behaves says simulated or measured.
   If nothing is built, the title's second line says so.
-- A result that depends on a model's guess says so in its condition. The
-  VCO example's triangle row does this: the spike's height is "the op amp
-  model's output resistance, not a datasheet figure".
+- A result says in its condition which of its inputs are datasheet figures
+  and which the models leave out. The VCO example's triangle row does this:
+  the spike rests on the op amp's datasheet output impedance, and "the
+  comparator's edge shape and transistor storage time are not modelled".
+  Check the datasheet before calling a model's number a guess: the first
+  version of that row called a datasheet figure one.
 - Where it stands holds only true statements about today, checked against
   the files on the day of the build: the rule check count, the netlist
   match, who signed what. Do not carry a line forward from the last build
