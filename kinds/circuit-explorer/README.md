@@ -195,6 +195,8 @@ and screenshot that.
   inside it. Use the child selector.
 - **A BOM's totals row** is not a part. Rows without a part number are
   skipped.
+- **KiCad 10.99 writes a footprint's place as `(transform (translate x y) (rotate deg))`**, not `(at x y deg)`.
+  `extract.py` reads both (the JMG4 panel board, 27 November).
 - **A footprint's Value text made visible** by a part swap prints on the
   silkscreen and in the renders. Look at the render after a swap.
 

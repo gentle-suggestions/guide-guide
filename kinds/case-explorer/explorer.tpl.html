@@ -1,0 +1,151 @@
+<title><!--TITLE--></title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/*HOUSE*/
+/* the case explorer on top of the house theme: a 3D stage, and beside it one row per element with show / ghost / hide.
+   The colours in the stage are the materials; their key is the swatch on each row. */
+:root{--stage:#ecebe7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--stage:#232322}}
+:root[data-theme="dark"]{--stage:#232322}
+.page{max-width:1120px}
+section.wide > .col{grid-column:1 / -1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin:0}
+.glance > div{border-top:1px solid var(--ink);padding-top:8px}
+.glance .v{font:700 20px/1.2 var(--f);letter-spacing:-.01em}
+.glance .k{color:var(--grey);font-size:13px;line-height:1.35;margin-top:2px}
+ul.plain{gap:16px}
+ul.plain li{display:flex;flex-direction:column;gap:3px}
+.ex{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.viewer{display:flex;flex-direction:column;min-width:0;border:1px solid var(--hair)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--hair)}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{background:none;border:0;border-left:1px solid var(--ink);padding:4px 11px;font-size:13px;font-weight:500}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.spacer{flex:1}
+.lab{font-size:13px;color:var(--grey);display:inline-flex;align-items:center;gap:8px}
+.lab input{accent-color:var(--ink);width:120px}
+.stage{background:var(--stage);position:relative;height:min(72vh,680px);touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+#wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--grey);font-size:14px;pointer-events:none}
+.hint{font-size:13px;color:var(--grey);border-top:1px solid var(--hair);padding:6px 10px}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.els{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--hair)}
+.els li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--hair);min-width:0}
+.els li[aria-current="true"] .nm{text-decoration:underline;text-underline-offset:3px}
+.sw{flex:none;width:12px;height:12px;border:1px solid var(--ink)}
+.nm{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;font-weight:600;overflow-wrap:anywhere}
+.els .seg button{padding:2px 8px;font-size:12px}
+.insp{min-height:4.5em}
+.insp h3{display:inline}
+.insp p{margin-top:4px}
+.insp .dim{color:var(--grey);font-size:13px;margin-top:4px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.pics figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pics img{width:100%;border:1px solid var(--hair);background:#fff;cursor:zoom-in}
+.pics figcaption{font-size:13px;color:var(--grey)}
+#box{position:fixed;inset:0;background:var(--paper);z-index:20;display:flex;flex-direction:column}
+#box .bar{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+#box .sc{flex:1;overflow:auto;padding:12px}
+#box img{max-width:none;width:max(100%,1400px);background:#fff}
+@media (max-width:820px){.ex{grid-template-columns:1fr}.stage{height:62vh}.glance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="page">
+<!--MAST-->
+  <section class="wide" aria-label="Explorer">
+    <div class="col">
+      <div class="ex">
+        <div class="viewer">
+          <div class="bar">
+            <div class="seg" id="views" role="group" aria-label="View"></div>
+            <label class="lab">Pull apart <input type="range" id="explode" min="0" max="100" value="0" aria-label="Pull the elements apart"></label>
+            <span class="spacer"></span>
+            <div class="seg" role="group" aria-label="Everything"><button id="all-show">Show all</button><button id="all-ghost">Ghost all</button></div>
+          </div>
+          <div class="stage" id="stage"><div id="wait">Loading the model</div></div>
+          <div class="hint">Drag to turn, pinch or scroll to zoom, two fingers or right-drag to move. Tap an element to pick it.</div>
+        </div>
+        <div class="side">
+          <div class="insp" id="insp"></div>
+          <ul class="els" id="els"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+<!--SECTIONS-->
+</div>
+<div id="box" hidden><div class="bar"><span id="boxcap" class="lab"></span><span class="spacer"></span><div class="seg"><button id="boxclose">Close</button></div></div><div class="sc"><img id="boximg" alt=""></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+var D=/*DATA*/;
+var $=function(id){return document.getElementById(id)};
+var els=$('els'),insp=$('insp'),stage=$('stage'),sel=null,S={};
+D.elements.forEach(function(e,i){S[i]=e.state});
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/* the list works without the model: rows first */
+els.innerHTML=D.elements.map(function(e,i){return '<li data-i="'+i+'"><span class="sw" style="background:'+esc(e.color)+'"></span><button class="nm">'+esc(e.name)+'</button><div class="seg" role="group" aria-label="'+esc(e.name)+'"><button data-s="show">Show</button><button data-s="ghost">Ghost</button><button data-s="hide">Hide</button></div></li>'}).join('');
+function paintRows(){for(var k=0;k<els.children.length;k++){var li=els.children[k],i=+li.dataset.i;li.setAttribute('aria-current',sel===i);var bs=li.querySelectorAll('.seg button');for(var j=0;j<bs.length;j++)bs[j].setAttribute('aria-pressed',bs[j].dataset.s===S[i])}}
+function showInsp(){if(sel===null){insp.innerHTML='<p class="note">Pick an element in the model or in the list to read what it is.</p>';return}
+  var e=D.elements[sel],b=e.box,d=[b[1][0]-b[0][0],b[1][1]-b[0][1],b[1][2]-b[0][2]].map(function(x){return (Math.round(x*10)/10)});
+  insp.innerHTML='<h3>'+esc(e.name)+'</h3><p>'+esc(e.note)+'</p><div class="dim">'+d[0]+' × '+d[1]+' × '+d[2]+' mm overall, from the model</div>'}
+var apply=function(){};
+function setState(i,s){S[i]=s;paintRows();apply()}
+function pick(i){sel=(sel===i?null:i);paintRows();showInsp();apply()}
+els.addEventListener('click',function(ev){var li=ev.target.closest('li');if(!li)return;var i=+li.dataset.i;if(ev.target.dataset.s)setState(i,ev.target.dataset.s);else if(ev.target.classList.contains('nm'))pick(i)});
+$('all-show').addEventListener('click',function(){for(var i in S)S[i]='show';paintRows();apply()});
+$('all-ghost').addEventListener('click',function(){for(var i in S)S[i]=(+i===sel?'show':'ghost');paintRows();apply()});
+paintRows();showInsp();
+/* pictures open large */
+document.addEventListener('click',function(ev){var im=ev.target.closest('.pics img');if(im){$('boximg').src=im.src;$('boxcap').textContent=im.alt;$('box').hidden=false}});
+$('boxclose').addEventListener('click',function(){$('box').hidden=true});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')$('box').hidden=true});
+
+if(!window.THREE||!THREE.OrbitControls){$('wait').textContent='The 3D view did not load here. The list and the rest of the page still work.';return}
+var renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('wait').textContent='This browser did not give the page a 3D canvas.';return}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));stage.appendChild(renderer.domElement);
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1.6,5,20000),ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.addEventListener('change',draw);
+scene.add(new THREE.HemisphereLight(0xffffff,0x666666,.62));var sun=new THREE.DirectionalLight(0xffffff,.5);scene.add(sun);
+var root=new THREE.Group();scene.add(root);
+/* the model's frame is x right, y back, z up; three's is y up */
+if(D.up==='z')root.rotation.x=-Math.PI/2;
+var meshes=[],centre=new THREE.Vector3(),size=1,dirty=true;
+function draw(){dirty=true}
+function fit(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
+function view(dir){var d=new THREE.Vector3(dir[0],dir[1],dir[2]).normalize(),dist=size*(cam.aspect<1?2.9:1.9);ctl.target.copy(centre);cam.position.copy(centre).addScaledVector(d,dist);cam.up.set(0,1,0);ctl.update();draw()}
+var VIEWS=D.views||[['Front',[-.35,.55,1]],['Top',[0,1,.001]],['Back',[.35,.5,-1]],['Under',[-.3,-1,.5]],['Side',[1,.25,.2]]];
+$('views').innerHTML=VIEWS.map(function(v,i){return '<button data-v="'+i+'">'+esc(v[0])+'</button>'}).join('');
+$('views').addEventListener('click',function(ev){if(ev.target.dataset.v)view(VIEWS[+ev.target.dataset.v][1])});
+apply=function(){var ex=+$('explode').value/100;meshes.forEach(function(m,i){if(!m)return;var s=S[i],mat=m.material;m.visible=s!=='hide';mat.transparent=s==='ghost';mat.opacity=s==='ghost'?.16:1;mat.depthWrite=s!=='ghost';m.renderOrder=s==='ghost'?2:1;
+    mat.emissive.setHex(sel===i?0x241a0c:0);mat.needsUpdate=true;m.position.set(0,0,ex*m.userData.lift)});draw()};
+$('explode').addEventListener('input',apply);
+function b64(s){var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+Promise.all(D.files.map(function(f){return fetch(f).then(function(r){if(!r.ok)throw new Error(f);return r.text()})})).then(function(parts){
+  var buf=b64(parts.join('')).buffer,k=D.span/65535,box=new THREE.Box3();
+  /* how far each element lifts when pulled apart: by the height of its middle, so the stack opens in order */
+  var mids=D.elements.map(function(e){return (e.box[0][2]+e.box[1][2])/2}),zmin=Math.min.apply(null,mids),zr=(Math.max.apply(null,mids)-zmin)||1;
+  D.elements.forEach(function(e,i){
+    var q=new Uint16Array(buf,e.v[0],e.v[1]*3),p=new Float32Array(q.length);for(var j=0;j<q.length;j++)p[j]=q[j]*k+D.lo[j%3];
+    var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf,e.i[0],e.i[1]),1));
+    var mat=new THREE.MeshStandardMaterial({color:new THREE.Color(e.color),metalness:e.metal,roughness:.62,flatShading:true,side:THREE.DoubleSide});
+    var m=new THREE.Mesh(g,mat);m.userData={i:i,lift:(mids[i]-zmin)/zr*D.span*.45};root.add(m);meshes[i]=m;g.computeBoundingBox();box.union(g.boundingBox)});
+  root.updateMatrixWorld(true);var wb=new THREE.Box3().setFromObject(root);wb.getCenter(centre);size=wb.getSize(new THREE.Vector3()).length();
+  cam.near=size/200;cam.far=size*20;sun.position.set(centre.x-size,centre.y+size*1.4,centre.z+size);
+  $('wait').hidden=true;fit();view(VIEWS[0][1]);apply();
+}).catch(function(){$('wait').textContent='The model did not load. The list and the rest of the page still work.'});
+/* tap to pick */
+var down=null,ray=new THREE.Raycaster();
+renderer.domElement.addEventListener('pointerdown',function(ev){down=[ev.clientX,ev.clientY]});
+renderer.domElement.addEventListener('pointerup',function(ev){if(!down||Math.abs(ev.clientX-down[0])+Math.abs(ev.clientY-down[1])>6)return;
+  var r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,cam);
+  var hit=ray.intersectObjects(meshes.filter(function(m){return m&&m.visible&&S[m.userData.i]==='show'}))[0]||ray.intersectObjects(meshes.filter(function(m){return m&&m.visible}))[0];
+  if(hit)pick(hit.object.userData.i)});
+new ResizeObserver(fit).observe(stage);
+(function loop(){requestAnimationFrame(loop);ctl.update();if(dirty){dirty=false;renderer.render(scene,cam)}})();
+})();
+</script>
