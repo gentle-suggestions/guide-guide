@@ -1,0 +1,126 @@
+{
+  "design": "~/Desktop/shieldy/ant/taiga/cheap-vco/analysis/combined-vco",
+  "sources": {
+    "pcb": "kicad/combined-vco.kicad_pcb",
+    "sch": "kicad/combined-vco.kicad_sch",
+    "circuit": "docs/combined-vco.txt",
+    "bom": "deliver/combined-vco-bom.csv"
+  },
+
+  "title": "Combined VCO Explorer",
+  "meta": [
+    ["Combined VCO", "cheap-vco / analysis / combined-vco"],
+    ["Sheet rev E, board of 27 November", "29 parts, 14 × 30 mm, four layers"],
+    ["Explorer", "27 November 2026"]
+  ],
+  "headline": "Half a volt per octave on one 3.3 V rail, in twenty-nine parts.",
+  "open": "Simulated only. Nothing is built, and the board is not yet accepted.",
+
+  "sheet_note": "Sheet rev E.",
+  "sheet_box": [12, 24, 400, 238],
+  "price_note": "each at 100",
+  "filter_hint": {"parts": "R4, 64.9k, mirror", "nets": "TRI, summing, Q3"},
+
+  "glance": [
+    ["$3.82", "parts per board, JLC at 100; 22 BOM lines"],
+    ["0.5000 V/oct", "simulated scale, 25 °C, nominal parts"],
+    ["33 Hz to 3.2 kHz", "6.6 octaves over 0 to 3.3 V"],
+    ["2.3 mA", "supply current"],
+    ["73.5 %", "untrimmed boards within 8 cents, simulated"],
+    ["0.6 / 0.3 mm", "every via, pad / drill"]
+  ],
+
+  "results": {
+    "intro": "All of this is simulation. The curves come from the design's own ten decks in `sim/`, which use the library transistor model. The yield and the worst-note figures use a transistor model fitted to the datasheet, the more believable of the two at the mirror's lowest current.",
+    "columns": ["Quantity", "Value", "Condition"],
+    "rows": [
+      ["Untrimmed boards within 8 cents of 0.5 V/oct", "73.5 %", "0 to 50 °C, no note more than 8 cents out after tuning. It was 43.5 % before R16 and the mirror re-pairing. Likely the low end: the two mirror packages are treated as unrelated."],
+      ["Same, whole span within 8 cents", "36 %", "The stricter reading; it was 22 %."],
+      ["Worst note off the line, nominal board", "0.65 / 0.62 / 1.17 cents", "At 0 / 25 / 50 °C, datasheet-fitted transistor model."],
+      ["Range", "33.45 to 3245 Hz", "CV 0 to 3.3 V, 25 °C."],
+      ["Triangle at the pin", "0.35 to 1.47 V", "Plus a spike about 10 ns wide at each turn, reaching 0.21 and 1.71 V with nothing on the pin. It is the comparator's edge coupling through the mirror into the integrator; its height is the op amp model's output resistance, not a datasheet figure. 100 pF of cable behind R13 removes it. Square duty 49.6 %. Third harmonic −19.1 dB, as an ideal triangle; second −47 dB."],
+      ["Supply current", "2.28 to 2.39 mA", "Across the CV range."],
+      ["Pitch against the rail", "−2.0 / +1.9 cents", "Rail 5 % low / 5 % high, CV held at an absolute voltage."],
+      ["Rail ripple", "4.5 cents p-p", "20 mV p-p at 200 Hz straight on the rail, CV 3.3 V."],
+      ["Linear FM", "45.3 % per volt", "No effect at 1.098 V or with the pin open; straight to 0.008 % of f."],
+      ["Power-up", "0.05 ms", "To the first square edge; within 1 cent of final pitch from 7.4 ms."]
+    ]
+  },
+  "charts": [
+    {
+      "label": "Each note's distance from the fitted straight line against control voltage at 25 degrees",
+      "caption": "Distance of each note from the straight line, 25 °C. Fitted scale 0.50004 V/oct; nothing further out than 0.38 cents.",
+      "x": [0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3, 3.3],
+      "y": [0.17, 0.15, 0.08, -0.01, -0.10, -0.13, -0.22, -0.24, -0.21, 0.01, 0.12, 0.38],
+      "xrange": [0, 3.3], "yrange": [-0.5, 0.5],
+      "xticks": [0, 0.6, 1.2, 1.8, 2.4, 3, 3.3], "yticks": [-0.5, -0.25, 0, 0.25, 0.5],
+      "xlabel": "control voltage, V", "xunit": "V", "ylabel": "cents"
+    },
+    {
+      "label": "Change of the 6.6 octave span against temperature",
+      "caption": "Change in the 0 to 3.3 V span against 25 °C, nominal parts: 2.8 cents over 0 to 50 °C. The dashed line is the 8 cent limit.",
+      "x": [-10, 0, 10, 25, 40, 50, 60],
+      "y": [-5.73, -2.75, -1.10, 0, -1.12, -2.45, -4.72],
+      "xrange": [-10, 60], "yrange": [-9, 3],
+      "xticks": [-10, 0, 10, 25, 40, 50, 60], "yticks": [-8, -6, -4, -2, 0, 2],
+      "xlabel": "temperature, °C", "xunit": "°C", "ylabel": "cents", "limits": [-8]
+    }
+  ],
+
+  "knobs": [
+    {"parts": ["R4", "R16"], "name": "Volts per octave", "detail": "Two 64.9 k in parallel make 32.45 k, 0.15 % above the nearest standard value, which centres the scale on 0.5 V per octave."},
+    {"parts": ["R7"], "name": "Pitch at 0 V", "detail": "Iref = (half rail − third rail) / 750 k = 0.73 µA."},
+    {"parts": ["C4"], "name": "Range", "detail": "f = I / (2 · C4 · swing). 10 nF C0G puts 0 V at 33 Hz."},
+    {"parts": ["R6"], "name": "Temperature slope", "detail": "59 Ω in series with the Pt1000 brings the platinum's slope to the 1/T the transistor pair needs."},
+    {"parts": ["R8"], "name": "FM depth", "detail": "3.01 M into the reference current."}
+  ],
+
+  "standing": [
+    {"chip": "Your word", "you": true, "title": "The board is not accepted", "text": "Both reviewers have signed it. Accepting the copper is yours to say."},
+    {"chip": "Only a bench settles it", "you": true, "title": "Nothing is built", "text": "The yield rests on transistor gain at 0.7 µA, three decades below the datasheet's lowest point."},
+    {"chip": "Clean", "title": "Rule check and netlist", "text": "0 errors, 0 warnings, 0 unrouted. 22 nets in the circuit file, 22 on the sheet, no mismatch. All 39 vias are 0.6 mm pad, 0.3 mm drill."},
+    {"chip": "Signed", "title": "Placement and copper reviews", "text": "Placement signed at round 18, copper at round 21. The reviewer dropped its request to turn the floorplan round once it was given the brief's constraint: J1 is fixed and the square output stays short. C1 sits 0.9 mm from U1's supply pin with no via in between; C6 and C7 sit on their own chips' pins."},
+    {"chip": "Stalled", "title": "Schematic review", "text": "All five block tiles: the drafter is shown the placer's staged layout, not the sheet as shipped. The sheet is rev E and matches the netlist."},
+    {"chip": "Known fault", "title": "The design's own Monte Carlo deck", "text": "`sim/run_all.py` still prints “units under 8 cents: 89 %”. That figure is drift against 25 °C, not a board yield. The decks are not corrected."},
+    {"chip": "Your rulings", "title": "Built into this board", "text": "No R15, no C5, and 1 k on both outputs. Ground on all four layers, with 3.3 V as one continuous 0.3 mm trace on the third layer. Every via 0.6 / 0.3, including the ground via C5 left behind, kept as stitching. Each chip's bypass cap where it decouples."}
+  ],
+
+  "renders": [
+    {"file": "deliver/renders/render_top.png", "alt": "Rendered top of the board"},
+    {"file": "deliver/renders/render_iso.png", "alt": "Rendered board at an angle"}
+  ],
+  "footer": ["Combined VCO", "Drawn from kicad/combined-vco.kicad_pcb, the rev E sheet, docs/combined-vco.txt and sim/results. Built by guide-guide/kinds/circuit-explorer."],
+
+  "blocks": {
+    "IO": ["Connector and outputs", "JST ZH, six way: GND, 3V3, CV, FM, TRI, SQR. R13 and R14, 1 k each, keep the cable and the mixer it lands on off the integrator's output and off the Schmitt's threshold network."],
+    "BIAS": ["Bias string", "One string, R1 R2 R3, makes half the rail and a third of the rail. Every reference in the oscillator is a fraction of the rail, so the rail drops out of the pitch."],
+    "EXPO": ["Exponential converter", "U1A inverts the CV about the third-rail tap; its feedback is the Pt1000 with R6, so its gain rises with temperature the way the pair's volts per octave do. U1B holds Q1A at 0.73 µA; Q1B then sinks 0.73 to 71 µA."],
+    "MIRROR": ["Steered Wilson mirror", "Four PNPs whose only supply is the comparator's output through R10. Q2 is the input branch, Q3 the output branch. Output low: the mirror is off and the timing current leaves the integrator, so TRI rises. Output high: the mirror pushes the same current in, so TRI falls."],
+    "INTEG": ["Integrator", "U2 integrates the timing current on C4, a 10 nF C0G."],
+    "SCHMITT": ["Schmitt trigger", "U3, a 7 ns comparator, turns the ramp round at 0.35 and 1.47 V, fractions of the rail set by R11 and R12. Its output is the square wave and the mirror's supply."]
+  },
+  "nets": {
+    "GND": "Ground: pours on all four layers",
+    "+3V3": "The rail: one continuous 0.3 mm trace on In2 from J1",
+    "HALF": "Half the rail",
+    "THIRD": "A third of the rail: the pivot",
+    "CV": "Control voltage in",
+    "SJ": "The summer's summing node",
+    "PT": "Between the Pt1000 and R6",
+    "SUMB": "Summer output: Q1A's base",
+    "IREF": "The servo's sensed node, 0.73 µA",
+    "FM": "Linear FM in",
+    "SV": "Servo output",
+    "EM": "The pair's emitters",
+    "IX": "Timing current, pair to mirror",
+    "MR": "The mirror's supply, after R10",
+    "MB": "The mirror's base line",
+    "MQ": "Inside the input branch",
+    "SUM": "The integrator's summing node",
+    "TRI": "The triangle",
+    "CP": "The Schmitt's threshold node",
+    "SQ": "The square: also feeds the mirror",
+    "TRI_OUT": "Triangle to the connector",
+    "SQR_OUT": "Square to the connector"
+  }
+}

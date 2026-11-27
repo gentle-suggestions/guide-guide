@@ -1,0 +1,50 @@
+# guide-guide
+
+How we build guides: pages a person opens to understand a piece of work and
+decide what happens next. One house style, and under it one section per kind
+of guide, each with the rules for that kind and the tool that builds it.
+
+A guide is for Chris or a client to read and use. It is a rendered page,
+published with the Artifact tool or opened in a browser, never a markdown
+file. The markdown in this repo is for the agents who build the guides.
+
+## What is here
+
+| Folder | What it holds |
+|---|---|
+| `house/` | The house style: the stylesheet, a sample page that shows every element, and the rules for words, numbers and colour that every guide follows. Read `house/README.md` before making any guide. |
+| `kinds/circuit-explorer/` | The first kind: an interactive page for one circuit board. Click a part, a net or a block and it lights up on the board, on the schematic and in the lists; under that sit the results, the knobs, what is open, and the renders. `README.md` there is the guide to building one; `build.py` builds it. |
+
+## Making a guide
+
+1. Read `house/README.md`.
+2. Find the kind under `kinds/` and read its README. Build with its tool,
+   not by hand: the tool is where the lessons are kept.
+3. Look at the page before anyone else does: wide, phone width, light and
+   dark, and one of each interaction. Each kind's README lists its checks.
+4. Publish it and send the link. Update a published guide in place, at the
+   same link, with a version label that says what changed.
+
+## Adding a kind
+
+A new kind earns a folder when a guide of that shape has been built once,
+shown to Chris, and he wants it again. Then:
+
+- `kinds/NAME/README.md`: what the guide is for and when to make one, what
+  the reader can do with it, the order of the page, the rules for its words
+  and numbers, how to build it, the checks before sending, and the traps
+  already hit.
+- The generator beside it, with everything about one piece of work in one
+  hand-written content file and everything else read from the work's own
+  files. A page that is typed out by hand goes stale the first time the
+  work changes.
+- One real example of the content file.
+- A row in the table above.
+
+A rule that holds for every kind goes in `house/README.md`, not in a kind.
+
+## Changing the style
+
+`house/house.css` changes first, then `house/sample.html` if an element was
+added, then the templates under `kinds/` that carry a pasted copy of it.
+Pages already published are left alone unless someone asks.

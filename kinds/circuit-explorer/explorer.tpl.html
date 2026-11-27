@@ -1,0 +1,365 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* House theme (guide-guide/house/house.css) with an explorer on top: black on white, hairlines, section
+   labels in a left rail, one red for what needs a person. The four copper layers are the only other colour. */
+:root{
+  color-scheme:light;
+  --paper:#ffffff; --ink:#141414; --grey:#6a6a68; --hair:#d6d5d2; --faint:#f4f4f2;
+  --red:#c8321f;
+  --fr4:#f4f4f2; --cu-top:#a8742a; --cu-in1:#2f8558; --cu-in2:#7257c2; --cu-bot:#2f6db0; --pad:#8f8d86; --hi-fill:rgba(20,20,20,.10);
+  --f:"Schibsted Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  color-scheme:dark;
+  --paper:#161615; --ink:#ebeae6; --grey:#9c9b97; --hair:#363634; --faint:#1f1f1e; --red:#e0634f;
+  --fr4:#1f1f1e; --cu-top:#c99a4e; --cu-in1:#55b384; --cu-in2:#9c87e6; --cu-bot:#629fe0; --pad:#77756f; --hi-fill:rgba(235,234,230,.14);
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#161615; --ink:#ebeae6; --grey:#9c9b97; --hair:#363634; --faint:#1f1f1e; --red:#e0634f;
+  --fr4:#1f1f1e; --cu-top:#c99a4e; --cu-in1:#55b384; --cu-in2:#9c87e6; --cu-bot:#629fe0; --pad:#77756f; --hi-fill:rgba(235,234,230,.14);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--f);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:36px 72px;-webkit-font-smoothing:antialiased}
+.page{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px}
+.page > *{grid-column:1 / -1;min-width:0}
+.meta{display:grid;grid-template-columns:subgrid;font-size:13px;line-height:1.35;color:var(--grey);padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.meta div:nth-child(1){grid-column:1 / 4}
+.meta div:nth-child(2){grid-column:4 / 8}
+.meta div:nth-child(3){grid-column:8 / 13}
+.meta b{font-weight:700;color:var(--ink);display:block}
+.mast{padding-block:26px 30px}
+.mast h1{margin:0;font:700 clamp(26px,3.4vw,34px)/1.12 var(--f);letter-spacing:-.015em;text-wrap:balance;max-width:30ch}
+.mast h1 span{display:block;color:var(--grey);font-weight:500}
+section{display:grid;grid-template-columns:subgrid;border-top:1px solid var(--hair);padding-block:14px 36px}
+section > h2{grid-column:1 / 4;margin:0;font:700 14px/1.4 var(--f)}
+section > .col{grid-column:4 / 13;display:flex;flex-direction:column;gap:14px;min-width:0}
+section.wide > .col{grid-column:1 / -1}
+p{margin:0;max-width:64ch}
+.note{color:var(--grey);font-size:14px}
+h3{margin:0;font:700 16px/1.35 var(--f)}
+code,.m{font:13px/1.4 var(--mono);overflow-wrap:anywhere}
+dl.terms{margin:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr);column-gap:20px}
+dl.terms > div{display:contents}
+dl.terms dt,dl.terms dd{margin:0;padding-block:8px;border-top:1px solid var(--hair);min-width:0}
+dl.terms dt{font-weight:700;padding-right:8px}
+dl.terms > div:first-child > *{border-top:0;padding-top:0}
+dl.terms dd span{display:block;color:var(--grey);font-size:14px}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:700 13px/1.3 var(--f);text-align:left;padding:0 20px 8px 0;color:var(--grey)}
+td{padding:8px 20px 8px 0;border-top:1px solid var(--hair);vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+.num{text-align:right;white-space:nowrap}
+ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+ul.plain li{min-width:0;display:flex;flex-direction:column;gap:3px}
+.decision{border-left:2px solid var(--red);padding-left:14px}
+.chip{display:inline-block;font:600 11px/1.6 var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin-right:8px;vertical-align:1px;background:none;border:0;padding:0}
+button.chip{text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+.chip.you{color:var(--red)}
+footer{display:grid;grid-template-columns:subgrid;font-size:13px;color:var(--grey);border-top:1px solid var(--ink);padding-top:10px}
+footer div:nth-child(1){grid-column:1 / 4}
+footer div:nth-child(2){grid-column:4 / 13}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* at a glance */
+.glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin:0}
+.glance > div{border-top:1px solid var(--ink);padding-top:8px}
+.glance .v{font:700 20px/1.2 var(--f);letter-spacing:-.01em}
+.glance .k{color:var(--grey);font-size:13px;line-height:1.35;margin-top:2px}
+/* explorer */
+.ex{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.viewer{display:flex;flex-direction:column;min-width:0;border:1px solid var(--hair)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--hair)}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{background:none;border:0;border-left:1px solid var(--ink);padding:4px 11px;font-size:13px;font-weight:500}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sw{display:inline-block;width:9px;height:9px;margin-right:6px}
+.spacer{flex:1}
+.pourlab{font-size:13px;color:var(--grey)}
+.stage{background:var(--paper)}
+.stage svg{display:block;width:100%;user-select:none;-webkit-user-select:none}
+#bsvg{height:min(74vh,720px)}
+#ssvg{height:min(74vh,560px)}
+.stage svg.zoomed{touch-action:none;cursor:grab}
+.hint{font-size:13px;color:var(--grey);border-top:1px solid var(--hair);padding:6px 10px}
+.fr4{fill:var(--fr4);stroke:var(--ink);stroke-width:.1}
+.trk{fill:none;stroke:var(--c);stroke-linecap:round;cursor:pointer}
+.zn{fill:var(--c);opacity:.2;stroke:none}
+.via{fill:var(--pad);cursor:pointer} .hole{fill:var(--paper);pointer-events:none}
+.pad{fill:var(--pad);cursor:pointer}
+.body rect.o{fill:none;stroke:var(--ink);stroke-width:.07}
+.body text{font-family:var(--f);font-weight:600;font-size:.62px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:var(--fr4);stroke-width:.16px}
+.body rect.h{fill:transparent;cursor:pointer}
+.body.hi rect.o{stroke-width:.2;fill:var(--hi-fill)}
+svg.inner .pad{opacity:.3}
+svg[data-layer="all"] .zn{display:none}
+svg.nopour .zn{display:none}
+svg.netsel .trk,svg.netsel .pad,svg.netsel .via{opacity:.2}
+svg.netsel .zn{opacity:.06}
+svg.netsel .trk.hi,svg.netsel .pad.hi,svg.netsel .via.hi{opacity:1}
+.trk.hi{stroke:var(--ink)} .pad.hi,.via.hi{fill:var(--ink)} svg.netsel .zn.hi{opacity:.3;fill:var(--ink)}
+svg.partsel .body:not(.hi){opacity:.35}
+.paper{fill:#fff}
+.sy{fill:transparent;stroke:transparent;stroke-width:.8;cursor:pointer}
+.sy:hover{stroke:#b9b8b4}
+.sy.hi{fill:rgba(20,20,20,.08);stroke:#141414}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.blk{background:none;border:1px solid var(--ink);padding:3px 10px;font:600 11px/1.6 var(--f);letter-spacing:.06em}
+.blk[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.insp{border-top:1px solid var(--ink);padding-top:12px;min-height:150px;display:flex;flex-direction:column;gap:8px}
+.insp .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.insp .hd .chip{margin:0}
+.insp .val{color:var(--grey);font-weight:500}
+.insp .empty{color:var(--grey);font-size:14px}
+.insp p{font-size:15px}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:0}
+dl.facts dt{color:var(--grey)} dl.facts dd{margin:0;overflow-wrap:anywhere}
+.lk{background:none;border:0;padding:0;font-weight:600;text-decoration:underline;text-decoration-color:var(--grey);text-underline-offset:3px}
+.pins{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.pin b{font-weight:400;color:var(--grey);margin-right:5px}
+.lbl{font:600 11px/1.6 var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin-top:4px}
+.clear{margin-left:auto;background:none;border:0;padding:0;font-size:13px;color:var(--grey);text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+.listbox{display:flex;flex-direction:column;min-width:0;border:1px solid var(--hair)}
+.listbox .bar input{flex:1;min-width:90px;background:var(--paper);border:0;border-bottom:1px solid var(--hair);padding:4px 2px;font:inherit;font-size:14px;color:var(--ink)}
+.list{max-height:480px;overflow-y:auto}
+.it{display:grid;grid-template-columns:44px 84px minmax(0,1fr);gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--hair);padding:6px 10px;font-size:14px;align-items:baseline}
+.it:first-child{border-top:0}
+.it:hover,.it[aria-current="true"]{background:var(--faint)}
+.it[aria-current="true"] .r{text-decoration:underline;text-underline-offset:3px}
+.it .r{font-weight:700}
+.it .v{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .n{color:var(--grey);min-width:0}
+.it.net{grid-template-columns:78px 48px minmax(0,1fr)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.two svg{display:block;width:100%;height:auto}
+.ax{stroke:var(--hair);stroke-width:1} .axt{fill:var(--grey);font-family:var(--f);font-size:11px}
+.ln{fill:none;stroke:var(--ink);stroke-width:1.75} .dot{fill:var(--ink)}
+.lim{stroke:var(--grey);stroke-width:1;stroke-dasharray:4 3;fill:none}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.shots img{display:block;width:100%;height:auto;border:1px solid var(--hair);background:#fff}
+@media (max-width:860px){.ex,.two,.shots{grid-template-columns:1fr}#bsvg{height:62vh}#ssvg{height:44vh}}
+@media (max-width:640px){
+  .meta div:nth-child(n),section > h2,section > .col,footer div:nth-child(n){grid-column:1 / -1}
+  .meta{row-gap:6px}
+  section > h2{margin-bottom:10px;color:var(--grey)}
+  dl.terms{grid-template-columns:1fr} dl.terms dd{border-top:0;padding-top:0} dl.terms dt{padding-bottom:2px}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+<div class="page">
+__MAST__
+
+  <section class="wide" aria-label="Explorer">
+    <div class="col">
+      <div class="ex">
+        <div class="viewer">
+          <div class="bar">
+            <div class="seg" role="group" aria-label="View">
+              <button id="v-board" aria-pressed="true">Board</button><button id="v-sheet" aria-pressed="false">Schematic</button>
+            </div>
+            <div class="seg lay" id="layers" role="group" aria-label="Copper layer"></div>
+            <label id="pourlab" class="pourlab"><input type="checkbox" id="pour" checked> pours</label>
+            <span class="spacer"></span>
+            <div class="seg" role="group" aria-label="Zoom">
+              <button id="z-out" aria-label="Zoom out">&minus;</button><button id="z-fit">Fit</button><button id="z-in" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+          <div class="stage">
+            <svg id="bsvg" data-layer="F.Cu" role="img" aria-label="The board's copper, pads and part outlines"></svg>
+            <svg id="ssvg" hidden role="img" aria-label="The schematic"></svg>
+          </div>
+          <div class="hint" id="hint">Seen from the top on every layer. Drag to move once zoomed in.</div>
+        </div>
+        <div class="side">
+          <div class="chips" id="chips" role="group" aria-label="Blocks"></div>
+          <div class="insp" id="insp" aria-live="polite"></div>
+          <div class="listbox">
+            <div class="bar">
+              <div class="seg" role="group" aria-label="List">
+                <button id="l-parts" aria-pressed="true">Parts</button><button id="l-nets" aria-pressed="false">Nets</button>
+              </div>
+              <input id="q" type="search" aria-label="Filter the list">
+            </div>
+            <div class="list" id="list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+__SECTIONS__
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="content">__CONTENT__</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent), B=D.board;
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=JSON.parse(document.getElementById('content').textContent), BLOCKS=C.blocks||{}, NETS=C.nets||{};
+const CU={'F.Cu':['Top','--cu-top'],'In1.Cu':['In1','--cu-in1'],'In2.Cu':['In2','--cu-in2'],'B.Cu':['Bottom','--cu-bot']};
+const LAY=B.layers.map(l=>[l,(CU[l]||[l.replace('.Cu','')])[0],(CU[l]||[0,'--cu-in1'])[1]]), LNAME=Object.fromEntries(LAY.map(a=>[a[0],a[1]]));
+const base=u=>B.parts[u]?u:(B.parts[u.slice(0,-1)]?u.slice(0,-1):u);
+
+// ---- model
+const partBlock={}, partUnits={}, partPrice={}, partMfr={};
+for(const [b,us] of Object.entries(D.blocks)) for(const u of us) partBlock[base(u)]=b;
+for(const u of D.order){(partUnits[base(u)]=partUnits[base(u)]||[]).push(u)}
+for(const l of D.bom) for(const r of l.refs){partPrice[r]=l.unit;partMfr[r]=l.mfr.replace(/\(.*\)/,'')}
+const netPins={}; for(const [n,ps] of Object.entries(D.nets)) netPins[n]=ps.map(p=>{const i=p.lastIndexOf('.');return [base(p.slice(0,i)),p.slice(i+1),p.slice(0,i)]});
+const refs=Object.keys(B.parts).sort((a,b)=>a.replace(/\d+/,'')===b.replace(/\d+/,'')?parseInt(a.replace(/\D+/,''))-parseInt(b.replace(/\D+/,'')):a.localeCompare(b));
+const val=r=>{const u=partUnits[r]||[];const p=D.parts[u[0]]||{};return p.val||''};
+const note=r=>(partUnits[r]||[]).map(u=>D.parts[u].note).filter(Boolean);
+let sel={t:null,id:null}, view='board', listMode='parts';
+
+// ---- board
+const bs=$('bsvg'), ss=$('ssvg');
+(function drawBoard(){
+  let h=`<polygon class="fr4" points="${B.outline.map(p=>p.join(',')).join(' ')}"/>`;
+  for(const [l,,c] of LAY){
+    h+=`<g class="L" data-l="${l}" style="--c:var(${c})">`;
+    for(const z of B.zones) if(z.l===l) h+=`<path class="zn" data-net="${esc(z.net)}" d="${z.d}"/>`;
+    for(const t of B.tracks) if(t.l===l) h+=`<path class="trk" data-net="${esc(t.net)}" stroke-width="${t.w}" d="${t.d}"><title>${esc(t.net)} on ${LNAME[l]}</title></path>`;
+    h+='</g>';
+  }
+  h+='<g>';
+  for(const [r,p] of Object.entries(B.parts)) for(const d of p.pads) if(d.cu)
+    h+=`<rect class="pad" data-net="${esc(d.net)}" data-ref="${r}" x="${d.x-d.w/2}" y="${d.y-d.h/2}" width="${d.w}" height="${d.h}" rx="${d.sh==='o'?Math.min(d.w,d.h)/2:.05}"><title>${r} pin ${esc(d.n)}${d.net?': '+esc(d.net):''}</title></rect>`;
+  h+='</g><g>';
+  for(const v of B.vias) h+=`<circle class="via" data-net="${esc(v.net)}" cx="${v.x}" cy="${v.y}" r="${v.s/2}"><title>Via, ${esc(v.net)}, ${v.s} / ${v.dr} mm</title></circle><circle class="hole" cx="${v.x}" cy="${v.y}" r="${v.dr/2}"/>`;
+  h+='</g><g>';
+  for(const [r,p] of Object.entries(B.parts)){
+    const b=p.body, x=p.box;
+    h+=`<g class="body" data-ref="${r}"><rect class="o" x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" rx=".08"/>`+
+       `<rect class="h" x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}"><title>${r}  ${esc(val(r))}</title></rect>`+
+       `<text x="${(b[0]+b[2])/2}" y="${(b[1]+b[3])/2}">${r}</text></g>`;
+  }
+  bs.innerHTML=h+'</g>';
+})();
+(function drawSheet(){
+  let h=`<rect class="paper" x="0" y="0" width="${D.sheet[0]}" height="${D.sheet[1]}"/><image href="sheet.svg" x="0" y="0" width="${D.sheet[0]}" height="${D.sheet[1]}"/>`;
+  for(const [r,ps] of Object.entries(D.symbols)) for(const p of ps) h+=`<circle class="sy" data-ref="${r}" cx="${p[0]}" cy="${p[1]}" r="${/^[UQJ]/.test(r)?9:5.5}"><title>${r}  ${esc(val(r))}</title></circle>`;
+  ss.innerHTML=h;
+})();
+
+// ---- pan and zoom
+function mkView(svg,home){
+  let vb=home.slice(); const set=()=>{svg.setAttribute('viewBox',vb.join(' '));svg.classList.toggle('zoomed',vb[2]<home[2]*.99)};
+  const o={zoom(f){const cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;vb[2]=Math.min(home[2],Math.max(home[2]/12,vb[2]*f));vb[3]=vb[2]*home[3]/home[2];vb[0]=cx-vb[2]/2;vb[1]=cy-vb[3]/2;if(vb[2]>=home[2]*.99)vb=home.slice();set()},
+    fit(){vb=home.slice();set()}, center(x,y){if(vb[2]<home[2]*.99){vb[0]=x-vb[2]/2;vb[1]=y-vb[3]/2;set()}}, moved:false};
+  let d=null;
+  svg.addEventListener('pointerdown',e=>{o.moved=false;if(vb[2]>=home[2]*.99)return;d={x:e.clientX,y:e.clientY,vx:vb[0],vy:vb[1]}});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const k=Math.max(vb[2]/svg.clientWidth,vb[3]/svg.clientHeight),dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4){o.moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}}if(o.moved){vb[0]=d.vx-dx*k;vb[1]=d.vy-dy*k;set()}});
+  const up=()=>{d=null}; svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+  set(); return o;
+}
+const bv=mkView(bs,B.home), sv=mkView(ss,D.sheetbox);
+const cur=()=>view==='board'?bv:sv;
+$('z-in').onclick=()=>cur().zoom(1/1.6); $('z-out').onclick=()=>cur().zoom(1.6); $('z-fit').onclick=()=>cur().fit();
+
+// ---- controls
+$('layers').innerHTML=LAY.map(([l,n,c],i)=>`<button data-l="${l}" aria-pressed="${i===0}"><span class="sw" style="background:var(${c})"></span>${n}</button>`).join('')+'<button data-l="all" aria-pressed="false">All</button>';
+function setLayer(l){bs.dataset.layer=l;bs.classList.toggle('inner',l!=='all'&&l!==LAY[0][0]);for(const g of bs.querySelectorAll('.L'))g.toggleAttribute('hidden',l!=='all'&&g.dataset.l!==l);for(const b of $('layers').children)b.setAttribute('aria-pressed',b.dataset.l===l)}
+$('layers').onclick=e=>{const b=e.target.closest('button');if(b)setLayer(b.dataset.l)};
+$('pour').onchange=e=>bs.classList.toggle('nopour',!e.target.checked);
+function setView(v){view=v;bs.toggleAttribute('hidden',v!=='board');ss.toggleAttribute('hidden',v==='board');$('v-board').setAttribute('aria-pressed',v==='board');$('v-sheet').setAttribute('aria-pressed',v!=='board');
+  $('layers').hidden=$('pourlab').hidden=v!=='board';$('hint').textContent=v==='board'?'Seen from the top on every layer. Drag to move once zoomed in.':(C.sheet_note?C.sheet_note+' ':'')+'Click a symbol. Drag to move once zoomed in.'}
+$('v-board').onclick=()=>setView('board'); $('v-sheet').onclick=()=>setView('sheet');
+$('chips').innerHTML=Object.keys(D.blocks).map(b=>`<button class="blk" data-block="${b}" aria-pressed="false">${b}</button>`).join('');
+
+// ---- selection
+function select(t,id){
+  if(sel.t===t&&sel.id===id){t=null;id=null}
+  sel={t,id}; apply(); inspector(); list();
+  if(t==='part'){const p=B.parts[id];bv.center(p.x,p.y);const s=D.symbols[id];if(s)sv.center(s[0][0],s[0][1])}
+}
+function apply(){
+  const hiRefs=new Set(), net=sel.t==='net'?sel.id:null;
+  if(sel.t==='part')hiRefs.add(sel.id);
+  if(sel.t==='block')for(const u of D.blocks[sel.id])hiRefs.add(base(u));
+  if(net)for(const p of netPins[net]||[])hiRefs.add(p[0]);
+  bs.classList.toggle('netsel',!!net); bs.classList.toggle('partsel',sel.t==='part'||sel.t==='block');
+  for(const el of bs.querySelectorAll('[data-net]'))el.classList.toggle('hi',!!net&&el.dataset.net===net);
+  for(const el of bs.querySelectorAll('.body'))el.classList.toggle('hi',sel.t!=='net'&&hiRefs.has(el.dataset.ref));
+  for(const el of ss.querySelectorAll('.sy'))el.classList.toggle('hi',hiRefs.has(el.dataset.ref));
+  for(const c of $('chips').children)c.setAttribute('aria-pressed',sel.t==='block'&&sel.id===c.dataset.block);
+}
+const partBtn=r=>`<button class="lk" data-part="${r}">${r}</button>`, netBtn=n=>`<button class="lk" data-net="${esc(n)}">${esc(n)}</button>`;
+function inspector(){
+  const el=$('insp'), clr='<button class="clear" data-clear="1">Clear</button>';
+  if(!sel.t){el.innerHTML='<p class="empty">Nothing selected. Click a part on the board, a symbol on the schematic, a block above, or a row in the list below.</p>';return}
+  if(sel.t==='part'){
+    const r=sel.id,p=B.parts[r],b=partBlock[r];
+    el.innerHTML=`<div class="hd"><h3>${r}</h3><span class="val">${esc(val(r))}</span>${b?`<button class="chip" data-block="${b}">${b}</button>`:''}${clr}</div>
+      <p>${note(r).map(esc).join('<br>')}</p>
+      <dl class="facts"><dt>Part number</dt><dd>${esc(p.mpn)}</dd><dt>Maker</dt><dd>${esc(partMfr[r]||'')}</dd><dt>JLC stock no.</dt><dd>${esc(p.lcsc)}</dd>
+      <dt>Package</dt><dd>${esc(p.fp)}</dd><dt>Price</dt><dd>$${partPrice[r]||'?'} ${esc(C.price_note||'each')}</dd><dt>On the board</dt><dd>${p.x.toFixed(2)}, ${p.y.toFixed(2)} mm, turned ${p.rot}&deg;</dd></dl>
+      <div class="lbl">Pins</div><div class="pins">${p.pads.filter(d=>d.cu).map(d=>`<span class="pin"><b>${esc(d.n)}</b>${d.net?netBtn(d.net):'<span style="color:var(--grey)">not connected</span>'}</span>`).join('')}</div>`;
+  }else if(sel.t==='net'){
+    const n=sel.id,ps=netPins[n]||[],len={},vias=B.vias.filter(v=>v.net===n).length;
+    for(const t of B.tracks)if(t.net===n)len[t.l]=(len[t.l]||0)+t.len;
+    const pours=[...new Set(B.zones.filter(z=>z.net===n).map(z=>z.l))];
+    const cu=LAY.filter(([l])=>len[l]||pours.includes(l)).map(([l,nm])=>`<button class="lk" data-layer="${l}">${nm}</button> ${len[l]?len[l].toFixed(1)+' mm of trace':''}${pours.includes(l)?(len[l]?' and ':'')+'a pour':''}`).join('<br>');
+    el.innerHTML=`<div class="hd"><h3>${esc(n)}</h3><span class="chip">net</span>${clr}</div><p>${esc(NETS[n]||'')}</p>
+      <dl class="facts"><dt>Copper</dt><dd>${cu||'none'}</dd><dt>Vias</dt><dd>${vias}</dd></dl>
+      <div class="lbl">${ps.length} pins</div><div class="pins">${ps.map(p=>`<span class="pin">${partBtn(p[0])}<b style="margin:0 0 0 5px">pin ${esc(p[1])}</b></span>`).join('')}</div>`;
+  }else{
+    const b=sel.id,rs=[...new Set(D.blocks[b].map(base))],cost=rs.reduce((s,r)=>s+parseFloat(partPrice[r]||0),0);
+    el.innerHTML=`<div class="hd"><h3>${esc((BLOCKS[b]||[b])[0])}</h3><span class="chip">${b}</span>${clr}</div><p>${esc((BLOCKS[b]||[b,''])[1])}</p>
+      <dl class="facts"><dt>Parts</dt><dd>${rs.length}</dd><dt>Cost</dt><dd>$${cost.toFixed(2)}</dd></dl><div class="pins">${rs.map(r=>`<span class="pin">${partBtn(r)}<b style="margin:0 0 0 5px">${esc(val(r))}</b></span>`).join('')}</div>`;
+  }
+}
+function list(){
+  const q=$('q').value.trim().toLowerCase(), el=$('list'); let h='';
+  if(listMode==='parts'){
+    for(const r of refs){const nt=note(r).join('; '),b=partBlock[r]||'',v=val(r);
+      if(q&&!(r+' '+v+' '+nt+' '+b+' '+B.parts[r].mpn).toLowerCase().includes(q))continue;
+      const hit=(sel.t==='part'&&sel.id===r)||(sel.t==='block'&&sel.id===b)||(sel.t==='net'&&(netPins[sel.id]||[]).some(p=>p[0]===r));
+      h+=`<button class="it" data-part="${r}" aria-current="${hit}"><span class="r">${r}</span><span class="v">${esc(v)}</span><span class="n">${esc(nt)}</span></button>`}
+  }else{
+    for(const n of Object.keys(D.nets)){const d=NETS[n]||'';
+      if(q&&!(n+' '+d+' '+D.nets[n].join(' ')).toLowerCase().includes(q))continue;
+      const hit=(sel.t==='net'&&sel.id===n)||(sel.t==='part'&&netPins[n].some(p=>p[0]===sel.id));
+      h+=`<button class="it net" data-net="${esc(n)}" aria-current="${hit}"><span class="r">${esc(n)}</span><span class="v">${D.nets[n].length} pins</span><span class="n">${esc(d)}</span></button>`}
+  }
+  el.innerHTML=h||'<p style="padding:10px 12px;margin:0;color:var(--grey);font-size:14px">Nothing matches.</p>';
+}
+$('q').oninput=list;
+function setList(m){listMode=m;$('l-parts').setAttribute('aria-pressed',m==='parts');$('l-nets').setAttribute('aria-pressed',m==='nets');$('q').placeholder='Filter'+((C.filter_hint||{})[m]?': '+C.filter_hint[m]+'…':'');list()}
+$('l-parts').onclick=()=>setList('parts'); $('l-nets').onclick=()=>setList('nets');
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-part],[data-net],[data-block],[data-clear],[data-layer],.body,.sy'); if(!t)return;
+  if((bs.contains(t)&&bv.moved)||(ss.contains(t)&&sv.moved))return;
+  if(t.dataset.clear)return select(null,null);
+  if(t.dataset.layer){setView('board');return setLayer(t.dataset.layer)}
+  if(t.classList.contains('body')||t.classList.contains('sy')||(t.classList.contains('pad')&&t.dataset.ref))return select('part',t.dataset.ref);
+  if(t.dataset.part)return select('part',t.dataset.part);
+  if(t.dataset.block)return select('block',t.dataset.block);
+  if(t.dataset.net)return select('net',t.dataset.net);
+});
+
+// ---- charts
+function chart(id,xs,ys,o){
+  const W=520,H=230,l=46,r=14,t=14,b=34,X=x=>l+(x-o.x0)/(o.x1-o.x0)*(W-l-r),Y=y=>t+(o.y1-y)/(o.y1-o.y0)*(H-t-b);
+  let h='';
+  for(const y of o.yt)h+=`<line class="ax" x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}"/><text class="axt" x="${l-6}" y="${Y(y)+3.5}" text-anchor="end">${y>0?'+':''}${y}</text>`;
+  for(const x of o.xt)h+=`<text class="axt" x="${X(x)}" y="${H-b+15}" text-anchor="middle">${x}</text>`;
+  h+=`<text class="axt" x="${(l+W-r)/2}" y="${H-4}" text-anchor="middle">${o.xl}</text><text class="axt" x="12" y="${(t+H-b)/2}" text-anchor="middle" transform="rotate(-90 12 ${(t+H-b)/2})">${esc(o.yl||'')}</text>`;
+  for(const y of o.lim||[])h+=`<line class="lim" x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}"/>`;
+  h+=`<polyline class="ln" points="${xs.map((x,i)=>X(x)+','+Y(ys[i])).join(' ')}"/>`;
+  xs.forEach((x,i)=>{h+=`<circle class="dot" cx="${X(x)}" cy="${Y(ys[i])}" r="3.2"><title>${x} ${o.xu}: ${ys[i]>0?'+':''}${ys[i]} ${esc(o.yu||'')}</title></circle>`});
+  $(id).innerHTML=h;
+}
+(C.charts||[]).forEach((c,i)=>chart('chart-'+i,c.x,c.y,{x0:c.xrange[0],x1:c.xrange[1],y0:c.yrange[0],y1:c.yrange[1],yt:c.yticks,xt:c.xticks,xl:c.xlabel,xu:c.xunit||'',yl:c.ylabel,yu:c.yunit||c.ylabel||'',lim:c.limits}));
+
+setLayer(LAY[0][0]); setList('parts'); inspector();
+})();
+</script>
