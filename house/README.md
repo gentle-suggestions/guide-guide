@@ -7,7 +7,8 @@ walkthroughs, status pages, findings.
 - `sample.html` shows every element it styles. Open it in a browser and copy
   the structure.
 
-This folder began as a copy of `~/tools/docs/theme` (27 November 2026).
+This folder is the one home of the house style. It moved here from
+`~/tools/docs/theme` on 27 November 2026; that folder now only points here.
 
 ## The look
 
