@@ -1,0 +1,56 @@
+{
+  "design": "../../..",
+  "sources": {"job": "build/case/work/kernel_job.json"},
+  "title": "JMG4 Case Explorer",
+  "meta": [
+    ["JMG4 case", "ldsp-sketches / jmg4 / fab / 2026-11-27 / case"],
+    ["Built 27 November", "two sheet metal parts, 518.4 × 398.8 × 57 mm outside"],
+    ["Explorer", "27 November 2026"]
+  ],
+  "headline": "A two-part aluminium clamshell that holds the keybed, the panel board and three small boards, with no screw through the face.",
+  "open": "Modelled and checked only. Nothing is made, nothing is quoted, and two questions for the sheet metal shop are open.",
+  "elements": [
+    {"name": "Top", "match": ["top"], "color": "#2b2c2e", "metal": 0.4, "state": "show", "note": "The face and both cheeks, one bent sheet of 2 mm aluminium 5052, black anodized. 34 slider slots and 8 lock-key cutouts. It carries no hardware; it drops over the slider levers and is held by six screws through the cheeks."},
+    {"name": "Bottom", "match": ["bottom"], "color": "#3a3c40", "metal": 0.4, "note": "The floor, front and back walls and six tabs, one bent sheet of 2 mm aluminium 5052. Every board stands on it. It carries all 34 press-in parts."},
+    {"name": "Panel board", "match": ["panel_board"], "color": "#1f5a3a", "weld": 0.12, "note": "The JMG4 panel PCB with its 34 sliders and 8 lock keys. It stands on 18 supports from the floor, its top face 8.4 mm under the back of the panel."},
+    {"name": "Panel board supports", "match": ["support"], "color": "#b9a26a", "metal": 0.6, "note": "Under each of the board's 18 mounting holes: an M3 stud pressed into the floor (JLCMC EMJN-S1W-M3-L8), a loose M3 × 40 hex spacer screwed onto it, with a 0.5 mm washer on top. The board is screwed down from above."},
+    {"name": "Keybed", "match": ["keybed"], "color": "#d9d6cc", "note": "The Huaxin 37-key keybed, drawn as its envelope: frame, key tops and screw bosses. Screwed to the floor from underneath."},
+    {"name": "keys-mini", "match": ["keys/"], "near": [209.4, 222], "color": "#2a6b8a", "note": "The board that scans the keybed. Second column, 39 mm behind the keybed, turned so its ribbon header faces the keys. Its USB-C is reachable only with the top off."},
+    {"name": "DSP board", "match": ["dsp/"], "near": [209.4, 316], "color": "#6a4a9a", "note": "The G4 DSP board that makes the sound. Second column, in front of the dock."},
+    {"name": "Dock", "match": ["dock/"], "near": [209.4, 380], "color": "#9a5a2a", "note": "The dock-mini I/O board against the back wall. Its jacks and USB-C come through openings in the wall."},
+    {"name": "Board standoffs", "match": ["dock_standoff", "dsp_standoff", "keys_standoff"], "color": "#c9b06a", "metal": 0.6, "note": "Ten blind threaded standoffs pressed into the floor from outside (JLCMC EMJP-S1W-M3-L10, PEM BSOS-M3-10). Each stands 8 mm inside the case."},
+    {"name": "Case nuts", "match": ["nut"], "color": "#a8a8a8", "metal": 0.7, "note": "Six press-in nuts in the bottom's tabs (JLCMC EMJM-S1W-M3-1.4, PEM CLS-M3). The six cheek screws go into these."},
+    {"name": "Screws", "match": ["screw", "support_washer"], "color": "#55565a", "metal": 0.6, "note": "The loose M3 screws and the 18 washers under the panel board: six screws through the cheeks, the board screws from above, and the keybed screws from underneath."},
+    {"name": "Feet", "match": ["foot"], "color": "#151515", "note": "Four rubber feet under the floor."}
+  ],
+  "glance": [
+    ["518.4 × 398.8 × 57 mm", "outside, from the model"],
+    ["2.0 mm 5052", "both parts, black anodized matte"],
+    ["34", "press-in parts, all in the bottom: 10 standoffs, 18 studs, 6 nuts"],
+    ["42", "cutouts in the face: 34 slider slots and 8 lock-key openings of 11.3 × 14.3 mm"],
+    ["80 of 80", "checks pass in the case build: fits, clearances, hole edge distances, file read-backs"],
+    ["0", "screws through the face"]
+  ],
+  "tables": [
+    {"title": "Hardware", "intro": "Every press-in part the shop fits and every loose part fitted by hand. Press-in parts carry both the PEM code JLCCNC's chart uses and the JLCMC part number; JLCMC's datasheets are in `case/hardware/`.",
+     "csv": "fab/2026-11-27/case/hardware.csv", "columns": ["item", "qty", "sheet", "hole in part mm", "where", "who fits it"],
+     "heads": {"item": "Item", "qty": "Qty", "sheet": "Sheet", "hole in part mm": "Hole, mm", "where": "Where", "who fits it": "Who fits it"}, "numeric": ["qty"]}
+  ],
+  "standing": [
+    {"chip": "Ask the shop", "you": true, "title": "Is hardware pressed in before or after anodizing?", "text": "JLCCNC's pages do not say. If before, stainless parts in an anodized aluminium sheet need their answer on masking and finish."},
+    {"chip": "Check", "you": true, "title": "Where the keybed's ribbon comes out", "text": "Nothing in the keys repo says where the ribbon leaves the keybed or how long it is, so its reach to keys-mini is not checked."},
+    {"chip": "Decide", "you": true, "title": "keys-mini's USB-C is inside the case", "text": "It is the only way to flash that board, and it is reachable only with the top off."},
+    {"chip": "Changed", "title": "No wordmark", "text": "The large JMG4 outline is off the laser marking; the marking is the control labels and headings only. It was on the first package of 27 November."},
+    {"chip": "Changed", "title": "Boards in the second column", "text": "keys-mini, the DSP board and the dock moved one support column to the right, from 94.4 to 176.8 mm along the case."},
+    {"chip": "Known", "title": "Dock USB-C plug", "text": "The plug stops 0.6 mm short of full mating at the back wall, as on earlier builds."}
+  ],
+  "pictures_title": "Drawings and marking",
+  "pictures": [
+    {"file": "fab/2026-11-27/case/drawings/preview/jmg4_case_top_drawing-1.png", "alt": "Top, sheet 1: flat pattern, bends, marked face"},
+    {"file": "fab/2026-11-27/case/drawings/preview/jmg4_case_top_drawing-2.png", "alt": "Top, sheet 2: every hole from the datum, formed views"},
+    {"file": "fab/2026-11-27/case/drawings/preview/jmg4_case_bottom_drawing-1.png", "alt": "Bottom, sheet 1: flat pattern, bends, press-in codes at each hole"},
+    {"file": "fab/2026-11-27/case/drawings/preview/jmg4_case_bottom_drawing-2.png", "alt": "Bottom, sheet 2: every hole from the datum, formed views"},
+    {"file": "fab/2026-11-27/case/graphics/jmg4_case_top_marking.png", "alt": "Laser marking file for the face, as outlines"}
+  ],
+  "footer": ["JMG4 case", "Drawn from the case build of 27 November (jmg4/build/case: qfold's meshes and its hardware list) and the fab package in jmg4/fab/2026-11-27/case. Built by guide-guide's case explorer."]
+}

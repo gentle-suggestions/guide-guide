@@ -93,7 +93,11 @@ def read_board(path):
     pcb = parse(open(path).read())
     board = {'parts': {}, 'tracks': [], 'vias': [], 'zones': []}
     for fp in kids(pcb, 'footprint'):
-        at = nums(kid(fp, 'at')); fx, fy = at[0], at[1]; fr = at[2] if len(at) > 2 else 0
+        if kid(fp, 'at'):
+            at = nums(kid(fp, 'at')); fx, fy = at[0], at[1]; fr = at[2] if len(at) > 2 else 0
+        else:                                          # KiCad 10.99 writes (transform (translate x y) (rotate deg) (scale ..))
+            tf = kid(fp, 'transform'); fx, fy = nums(kid(tf, 'translate'))[:2]
+            fr = (nums(kid(tf, 'rotate')) or [0])[0] % 360 if kid(tf, 'rotate') else 0
         props = {v(p[1]): v(p[2]) for p in kids(fp, 'property')}
         ref = props.get('Reference', '')
         if not ref: continue
