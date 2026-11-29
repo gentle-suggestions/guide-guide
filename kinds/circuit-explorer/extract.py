@@ -184,9 +184,10 @@ def read_circuit(path):
         if m:
             ref, mpn, rest = m.groups()
             note = rest.split('#', 1)[1].strip() if '#' in rest else ''
-            val = re.sub(r'(label|kind)=\S+', '', rest.split('#', 1)[0]).strip()
-            lab = re.search(r'label=(\S+)', rest)
-            parts[ref] = {'mpn': mpn, 'val': val or (lab.group(1) if lab else ''), 'note': note}
+            # the value is what is left of the line without its words for the tools (label=, kind=, side=, pn=, rating=, dnp)
+            val = re.sub(r'\b(label|kind|side|pn|rating)=("[^"]*"|\S+)|\bdnp\b', '', rest.split('#', 1)[0]).strip()
+            lab = re.search(r'label=("[^"]*"|\S+)', rest)
+            parts[ref] = {'mpn': mpn, 'val': val or (lab.group(1).strip('"') if lab else ''), 'note': note}
             order.append(ref)
         m = re.match(r'^net (\S+) (.*)$', line)
         if m: nets[m.group(1)] = m.group(2).split()

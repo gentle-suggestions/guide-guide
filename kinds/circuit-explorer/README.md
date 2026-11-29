@@ -140,6 +140,7 @@ to `design`.
 | `charts` | Up to two. Each: `x`, `y`, `xrange`, `yrange`, `xticks`, `yticks`, `xlabel`, `xunit`, `ylabel`, optional `limits` (dashed lines), `caption`, and `label` for screen readers. |
 | `knobs` | Each: `parts` (references, shown as links), `name`, `detail`. |
 | `standing` | Each: `chip` (the label), `title`, `text`, and `"you": true` when it needs the reader. |
+| `model` | A page of its own with a 3D model to turn, shown in a frame above the renders: `file` (an HTML page, copied to `OUT/model.html`), and optionally `section` (the rail label), `caption`, `alt`, `hash` (added to the frame's address, such as `#tune`) and `height` in pixels. Publish `model.html` in `files` beside the sheet and renders. |
 | `renders` | Each: `file` and `alt`. |
 | `footer` | Two strings: the design's name, and the provenance line. |
 | `blocks` | For each block name: a title and two or three sentences. |
@@ -206,4 +207,4 @@ and screenshot that.
 - Pads are drawn as rectangles or rounded rectangles; odd pad shapes are
   approximated.
 - One sheet only: a design with sub-sheets shows the root sheet.
-- The 3D renders are still pictures, not a model to turn.
+- The 3D renders are pictures. A model to turn comes only from a page the design already has (`model`: a Super G module's toon page, 29 November).
