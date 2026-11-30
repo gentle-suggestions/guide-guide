@@ -11,6 +11,10 @@
 </head>
 <body>
 <div class="page">
+  <div class="themebar" role="group" aria-label="Page colours">
+    <button type="button" data-set-theme="light">Light</button>
+    <button type="button" data-set-theme="dark">Dark</button>
+  </div>
   <div class="meta">
     <div><b>JTT</b>for Client</div>
     <div><b>Board or program</b>what it is in four words</div>
@@ -89,5 +93,21 @@
     <div>Who wrote it, what it was read from, the date.</div>
   </footer>
 </div>
+<script>
+/* the light and dark button: paste with the themebar into every guide */
+(function(){
+  var root=document.documentElement, KEY="house-theme";
+  function now(){ return root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); }
+  function show(){ var t=now(); document.querySelectorAll("[data-set-theme]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme")===t)); }); }
+  try{ var saved=localStorage.getItem(KEY); if(saved==="light"||saved==="dark") root.setAttribute("data-theme",saved); }catch(e){}
+  document.querySelectorAll("[data-set-theme]").forEach(function(b){ b.addEventListener("click",function(){
+    var t=b.getAttribute("data-set-theme"); root.setAttribute("data-theme",t);
+    try{ localStorage.setItem(KEY,t); }catch(e){}
+    show();
+  }); });
+  matchMedia("(prefers-color-scheme:dark)").addEventListener("change",show);
+  show();
+})();
+</script>
 </body>
 </html>

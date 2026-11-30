@@ -54,6 +54,10 @@ ul.plain li{display:flex;flex-direction:column;gap:3px}
 @media (max-width:820px){.ex{grid-template-columns:1fr}.stage{height:62vh}.glance{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div class="page">
+  <div class="themebar" role="group" aria-label="Page colours">
+    <button type="button" data-set-theme="light">Light</button>
+    <button type="button" data-set-theme="dark">Dark</button>
+  </div>
 <!--MAST-->
   <section class="wide" aria-label="Explorer">
     <div class="col">
@@ -147,5 +151,21 @@ renderer.domElement.addEventListener('pointerup',function(ev){if(!down||Math.abs
   if(hit)pick(hit.object.userData.i)});
 new ResizeObserver(fit).observe(stage);
 (function loop(){requestAnimationFrame(loop);ctl.update();if(dirty){dirty=false;renderer.render(scene,cam)}})();
+})();
+</script>
+<script>
+/* the light and dark button: paste with the themebar into every guide */
+(function(){
+  var root=document.documentElement, KEY="house-theme";
+  function now(){ return root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); }
+  function show(){ var t=now(); document.querySelectorAll("[data-set-theme]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme")===t)); }); }
+  try{ var saved=localStorage.getItem(KEY); if(saved==="light"||saved==="dark") root.setAttribute("data-theme",saved); }catch(e){}
+  document.querySelectorAll("[data-set-theme]").forEach(function(b){ b.addEventListener("click",function(){
+    var t=b.getAttribute("data-set-theme"); root.setAttribute("data-theme",t);
+    try{ localStorage.setItem(KEY,t); }catch(e){}
+    show();
+  }); });
+  matchMedia("(prefers-color-scheme:dark)").addEventListener("change",show);
+  show();
 })();
 </script>

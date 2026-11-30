@@ -27,6 +27,10 @@ This folder is the one home of the house style. It moved here from
 - **Light and dark both work.** Every colour is a token on `:root`; the dark
   values are in the stylesheet. Never write a colour straight into an
   element.
+- **Every guide carries the light and dark button** (`.themebar`, above the
+  masthead, with the script at the foot of `sample.html`). The page follows
+  the reader's system until they pick one, and remembers the pick. Chris
+  asked for it on 30 November 2026.
 - **Any other colour has a job and a key.** A guide may add colour only
   where colour is the data, such as the copper layers of a board, and the
   key sits on the control that picks it. Charts are drawn in ink: one line,

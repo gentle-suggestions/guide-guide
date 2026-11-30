@@ -28,6 +28,13 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--f
   padding-block:36px 72px;-webkit-font-smoothing:antialiased}
 .page{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px}
 .page > *{grid-column:1 / -1;min-width:0}
+/* light and dark: two words above the masthead; the one in use is ink. The
+   page follows the reader's system until they pick, and remembers the pick. */
+.themebar{display:flex;justify-content:flex-end;gap:14px;font-size:13px;padding-bottom:10px}
+.themebar button{all:unset;cursor:pointer;color:var(--grey);font:500 13px/1.35 var(--f);padding:6px 0;min-height:24px}
+.themebar button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom:1px solid var(--ink)}
+.themebar button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
 .meta{display:grid;grid-template-columns:subgrid;font-size:13px;line-height:1.35;color:var(--grey);padding-bottom:10px;border-bottom:1px solid var(--ink)}
 .meta div:nth-child(1){grid-column:1 / 4}
 .meta div:nth-child(2){grid-column:4 / 8}
@@ -155,6 +162,10 @@ dl.facts dt{color:var(--grey)} dl.facts dd{margin:0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
 <div class="page">
+  <div class="themebar" role="group" aria-label="Page colours">
+    <button type="button" data-set-theme="light">Light</button>
+    <button type="button" data-set-theme="dark">Dark</button>
+  </div>
 __MAST__
 
   <section class="wide" aria-label="Explorer">
@@ -361,5 +372,21 @@ function chart(id,xs,ys,o){
 (C.charts||[]).forEach((c,i)=>chart('chart-'+i,c.x,c.y,{x0:c.xrange[0],x1:c.xrange[1],y0:c.yrange[0],y1:c.yrange[1],yt:c.yticks,xt:c.xticks,xl:c.xlabel,xu:c.xunit||'',yl:c.ylabel,yu:c.yunit||c.ylabel||'',lim:c.limits}));
 
 setLayer(LAY[0][0]); setList('parts'); inspector();
+})();
+</script>
+<script>
+/* the light and dark button: paste with the themebar into every guide */
+(function(){
+  var root=document.documentElement, KEY="house-theme";
+  function now(){ return root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); }
+  function show(){ var t=now(); document.querySelectorAll("[data-set-theme]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme")===t)); }); }
+  try{ var saved=localStorage.getItem(KEY); if(saved==="light"||saved==="dark") root.setAttribute("data-theme",saved); }catch(e){}
+  document.querySelectorAll("[data-set-theme]").forEach(function(b){ b.addEventListener("click",function(){
+    var t=b.getAttribute("data-set-theme"); root.setAttribute("data-theme",t);
+    try{ localStorage.setItem(KEY,t); }catch(e){}
+    show();
+  }); });
+  matchMedia("(prefers-color-scheme:dark)").addEventListener("change",show);
+  show();
 })();
 </script>
