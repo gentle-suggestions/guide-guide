@@ -28,8 +28,10 @@ This is the part that makes it worth building. Keep all of it.
 - **Board view.** Real copper from the board file: tracks, pours, vias, pads
   and part outlines. One button per copper layer, plus All; pours on or off.
   Every layer is seen from the top.
-- **Schematic view.** The sheet as KiCad draws it, with an invisible ring
-  over each symbol to click.
+- **Schematic view.** Each sheet as KiCad draws it, with an invisible ring
+  over each symbol to click. A design with sub-sheets gets one button per
+  sheet, the top sheet first, and a part picked anywhere brings up the
+  sheet it is on (added 3 December 2026, for four attempts' designs).
 - **Blocks.** One button per block of the circuit file. Picking one rings
   its parts in both views and says in two or three sentences what the block
   does, how many parts it is and what it costs.
@@ -96,7 +98,10 @@ Needs `python3` and KiCad's `kicad-cli`. Nothing else.
    design does not have, and notes blocks and nets left undescribed.
 3. Look at it (see Checks).
 4. Publish `OUT/explorer.html` with the Artifact tool, with `root` set to
-   `OUT` and `files` listing `sheet.svg` and each `render-N.png`. To update
+   `OUT` and `files` listing `sheet.svg`, each `sheet-N.svg` (one per
+   sub-sheet; the build prints their names) and each `render-N.png`. The
+   Artifact tool reads only the session's folder and its scratchpad, so
+   copy those files there first if `OUT` is elsewhere. To update
    a published explorer, publish to its `url` with a `label` that says what
    changed.
 
@@ -203,5 +208,6 @@ and screenshot that.
 - Parts on the bottom side are drawn as if on top.
 - Pads are drawn as rectangles or rounded rectangles; odd pad shapes are
   approximated.
-- One sheet only: a design with sub-sheets shows the root sheet.
+- A sub-sheet placed more than once is shown once, with the references of
+  its first placing.
 - The 3D renders are still pictures, not a model to turn.

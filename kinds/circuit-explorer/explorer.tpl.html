@@ -166,6 +166,7 @@ __MAST__
               <button id="v-board" aria-pressed="true">Board</button><button id="v-sheet" aria-pressed="false">Schematic</button>
             </div>
             <div class="seg lay" id="layers" role="group" aria-label="Copper layer"></div>
+            <div class="seg" id="sheets" role="group" aria-label="Sheet" hidden></div>
             <label id="pourlab" class="pourlab"><input type="checkbox" id="pour" checked> pours</label>
             <span class="spacer"></span>
             <div class="seg" role="group" aria-label="Zoom">
@@ -244,24 +245,30 @@ const bs=$('bsvg'), ss=$('ssvg');
   }
   bs.innerHTML=h+'</g>';
 })();
-(function drawSheet(){
-  let h=`<rect class="paper" x="0" y="0" width="${D.sheet[0]}" height="${D.sheet[1]}"/><image href="sheet.svg" x="0" y="0" width="${D.sheet[0]}" height="${D.sheet[1]}"/>`;
-  for(const [r,ps] of Object.entries(D.symbols)) for(const p of ps) h+=`<circle class="sy" data-ref="${r}" cx="${p[0]}" cy="${p[1]}" r="${/^[UQJ]/.test(r)?9:5.5}"><title>${r}  ${esc(val(r))}</title></circle>`;
-  ss.innerHTML=h;
-})();
+// every sheet of the design; one is drawn at a time, and a part picked elsewhere brings its own sheet up
+const SH=D.sheets||[], symSheet={}; let shi=0;
+SH.forEach((s,i)=>{for(const r in s.symbols)if(!(r in symSheet))symSheet[r]=i});
+function drawSheet(i){
+  const s=SH[i]; if(!s)return; shi=i;
+  let h=`<rect class="paper" x="0" y="0" width="${s.size[0]}" height="${s.size[1]}"/><image href="${s.file}" x="0" y="0" width="${s.size[0]}" height="${s.size[1]}"/>`;
+  for(const [r,ps] of Object.entries(s.symbols)) for(const p of ps) h+=`<circle class="sy" data-ref="${r}" cx="${p[0]}" cy="${p[1]}" r="${/^[UQJ]/.test(r)?9:5.5}"><title>${r}  ${esc(val(r))}</title></circle>`;
+  ss.innerHTML=h; sv.home(s.box);
+  for(const b of $('sheets').children)b.setAttribute('aria-pressed',+b.dataset.sheet===i);
+  apply();
+}
 
 // ---- pan and zoom
 function mkView(svg,home){
   let vb=home.slice(); const set=()=>{svg.setAttribute('viewBox',vb.join(' '));svg.classList.toggle('zoomed',vb[2]<home[2]*.99)};
   const o={zoom(f){const cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;vb[2]=Math.min(home[2],Math.max(home[2]/12,vb[2]*f));vb[3]=vb[2]*home[3]/home[2];vb[0]=cx-vb[2]/2;vb[1]=cy-vb[3]/2;if(vb[2]>=home[2]*.99)vb=home.slice();set()},
-    fit(){vb=home.slice();set()}, center(x,y){if(vb[2]<home[2]*.99){vb[0]=x-vb[2]/2;vb[1]=y-vb[3]/2;set()}}, moved:false};
+    fit(){vb=home.slice();set()}, home(h){home=h.slice();vb=h.slice();set()}, center(x,y){if(vb[2]<home[2]*.99){vb[0]=x-vb[2]/2;vb[1]=y-vb[3]/2;set()}}, moved:false};
   let d=null;
   svg.addEventListener('pointerdown',e=>{o.moved=false;if(vb[2]>=home[2]*.99)return;d={x:e.clientX,y:e.clientY,vx:vb[0],vy:vb[1]}});
   svg.addEventListener('pointermove',e=>{if(!d)return;const k=Math.max(vb[2]/svg.clientWidth,vb[3]/svg.clientHeight),dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4){o.moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}}if(o.moved){vb[0]=d.vx-dx*k;vb[1]=d.vy-dy*k;set()}});
   const up=()=>{d=null}; svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
   set(); return o;
 }
-const bv=mkView(bs,B.home), sv=mkView(ss,D.sheetbox);
+const bv=mkView(bs,B.home), sv=mkView(ss,SH.length?SH[0].box:[0,0,1,1]);
 const cur=()=>view==='board'?bv:sv;
 $('z-in').onclick=()=>cur().zoom(1/1.6); $('z-out').onclick=()=>cur().zoom(1.6); $('z-fit').onclick=()=>cur().fit();
 
@@ -271,15 +278,19 @@ function setLayer(l){bs.dataset.layer=l;bs.classList.toggle('inner',l!=='all'&&l
 $('layers').onclick=e=>{const b=e.target.closest('button');if(b)setLayer(b.dataset.l)};
 $('pour').onchange=e=>bs.classList.toggle('nopour',!e.target.checked);
 function setView(v){view=v;bs.toggleAttribute('hidden',v!=='board');ss.toggleAttribute('hidden',v==='board');$('v-board').setAttribute('aria-pressed',v==='board');$('v-sheet').setAttribute('aria-pressed',v!=='board');
-  $('layers').hidden=$('pourlab').hidden=v!=='board';$('hint').textContent=v==='board'?'Seen from the top on every layer. Drag to move once zoomed in.':(C.sheet_note?C.sheet_note+' ':'')+'Click a symbol. Drag to move once zoomed in.'}
+  $('layers').hidden=$('pourlab').hidden=v!=='board';$('sheets').hidden=v==='board'||SH.length<2;$('hint').textContent=v==='board'?'Seen from the top on every layer. Drag to move once zoomed in.':(C.sheet_note?C.sheet_note+' ':'')+'Click a symbol. Drag to move once zoomed in.'}
 $('v-board').onclick=()=>setView('board'); $('v-sheet').onclick=()=>setView('sheet');
+$('sheets').innerHTML=SH.map((s,i)=>`<button data-sheet="${i}" aria-pressed="${i===0}">${esc(s.name)}</button>`).join('');
+$('sheets').onclick=e=>{const b=e.target.closest('button');if(b)drawSheet(+b.dataset.sheet)};
+if(!SH.length)$('v-sheet').hidden=true;
 $('chips').innerHTML=Object.keys(D.blocks).map(b=>`<button class="blk" data-block="${b}" aria-pressed="false">${b}</button>`).join('');
 
 // ---- selection
 function select(t,id){
   if(sel.t===t&&sel.id===id){t=null;id=null}
   sel={t,id}; apply(); inspector(); list();
-  if(t==='part'){const p=B.parts[id];bv.center(p.x,p.y);const s=D.symbols[id];if(s)sv.center(s[0][0],s[0][1])}
+  if(t==='part'){const p=B.parts[id];if(p)bv.center(p.x,p.y);const i=symSheet[id];
+    if(i!==undefined){if(i!==shi)drawSheet(i);const s=SH[i].symbols[id][0];sv.center(s[0],s[1])}}
 }
 function apply(){
   const hiRefs=new Set(), net=sel.t==='net'?sel.id:null;
@@ -301,7 +312,7 @@ function inspector(){
     el.innerHTML=`<div class="hd"><h3>${r}</h3><span class="val">${esc(val(r))}</span>${b?`<button class="chip" data-block="${b}">${b}</button>`:''}${clr}</div>
       <p>${note(r).map(esc).join('<br>')}</p>
       <dl class="facts"><dt>Part number</dt><dd>${esc(p.mpn)}</dd><dt>Maker</dt><dd>${esc(partMfr[r]||'')}</dd><dt>JLC stock no.</dt><dd>${esc(p.lcsc)}</dd>
-      <dt>Package</dt><dd>${esc(p.fp)}</dd><dt>Price</dt><dd>$${partPrice[r]||'?'} ${esc(C.price_note||'each')}</dd><dt>On the board</dt><dd>${p.x.toFixed(2)}, ${p.y.toFixed(2)} mm, turned ${p.rot}&deg;</dd></dl>
+      <dt>Package</dt><dd>${esc(p.fp)}</dd>${D.bom.length?`<dt>Price</dt><dd>$${partPrice[r]||'?'} ${esc(C.price_note||'each')}</dd>`:''}<dt>On the board</dt><dd>${p.x.toFixed(2)}, ${p.y.toFixed(2)} mm, turned ${p.rot}&deg;</dd></dl>
       <div class="lbl">Pins</div><div class="pins">${p.pads.filter(d=>d.cu).map(d=>`<span class="pin"><b>${esc(d.n)}</b>${d.net?netBtn(d.net):'<span style="color:var(--grey)">not connected</span>'}</span>`).join('')}</div>`;
   }else if(sel.t==='net'){
     const n=sel.id,ps=netPins[n]||[],len={},vias=B.vias.filter(v=>v.net===n).length;
@@ -360,6 +371,6 @@ function chart(id,xs,ys,o){
 }
 (C.charts||[]).forEach((c,i)=>chart('chart-'+i,c.x,c.y,{x0:c.xrange[0],x1:c.xrange[1],y0:c.yrange[0],y1:c.yrange[1],yt:c.yticks,xt:c.xticks,xl:c.xlabel,xu:c.xunit||'',yl:c.ylabel,yu:c.yunit||c.ylabel||'',lim:c.limits}));
 
-setLayer(LAY[0][0]); setList('parts'); inspector();
+setLayer(LAY[0][0]); setList('parts'); drawSheet(0); inspector();
 })();
 </script>
