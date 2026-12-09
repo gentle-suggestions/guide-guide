@@ -377,7 +377,7 @@ function inspector(){
   }else{
     const b=sel.id,rs=[...new Set(D.blocks[b].map(base))],cost=rs.reduce((s,r)=>s+parseFloat(partPrice[r]||0),0);
     el.innerHTML=`<div class="hd"><h3>${esc((BLOCKS[b]||[b])[0])}</h3><span class="chip">${b}</span>${clr}</div><p>${esc((BLOCKS[b]||[b,''])[1])}</p>
-      <dl class="facts"><dt>Parts</dt><dd>${rs.length}</dd><dt>Cost</dt><dd>$${cost.toFixed(2)}</dd></dl><div class="pins">${rs.map(r=>`<span class="pin">${partBtn(r)}<b style="margin:0 0 0 5px">${esc(val(r))}</b></span>`).join('')}</div>`;
+      <dl class="facts"><dt>Parts</dt><dd>${rs.length}</dd>${Object.keys(partPrice).length?`<dt>Cost</dt><dd>$${cost.toFixed(2)}</dd>`:''}</dl><div class="pins">${rs.map(r=>`<span class="pin">${partBtn(r)}<b style="margin:0 0 0 5px">${esc(val(r))}</b></span>`).join('')}</div>`;
   }
 }
 function list(){

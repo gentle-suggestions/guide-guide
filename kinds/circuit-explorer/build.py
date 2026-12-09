@@ -10,6 +10,7 @@ design's own files, read fresh on each run:
     OUT_DIR/explorer.html      the page, ready for the Artifact tool (the silkscreen is inside it)
     OUT_DIR/sheet.svg          the schematic, from kicad-cli
     OUT_DIR/render-N.png       the renders named in the content file
+    OUT_DIR/model.html         the 3D model page named in the content file (`model`), shown in a frame
     OUT_DIR/preview.html       the same page wrapped for a local look (headless Chrome)
 
 Nothing in the design folder is written.
@@ -135,6 +136,19 @@ def main():
             li += (f'        <li{" class=decision" if you else ""}><span class="chip{" you" if you else ""}">{text(s["chip"])}</span>'
                    f'<h3>{text(s["title"])}</h3><p>{text(s["text"])}</p></li>\n')
         S += section('Where it stands', '      <ul class="plain">\n' + li + '      </ul>')
+    if C.get('model'):
+        # a page of its own with a 3D model to turn (a module's toon page), shown in a frame; it is published beside the explorer
+        m = C['model']
+        page = open(os.path.join(design, m['file'])).read()
+        if not page.lstrip().lower().startswith('<!doctype'):
+            # a page written for the Artifact tool's own wrapper: beside the explorer it is served as written, so it gets its own
+            page = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                    '<meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + page + '</body></html>')
+        open(os.path.join(out, 'model.html'), 'w').write(page)
+        cap = f'      <p>{text(m["caption"])}</p>\n' if m.get('caption') else ''
+        S += section(m.get('section', 'The model'), cap +
+                     f'      <iframe class="model" src="model.html{html.escape(m.get("hash", ""))}" title="{html.escape(m.get("alt", "A 3D model to turn"))}" '
+                     f'loading="lazy" style="width:100%;height:{int(m.get("height", 640))}px;border:0;display:block"></iframe>')
     if C.get('renders'):
         imgs = ''
         for i, rn in enumerate(C['renders'], 1):

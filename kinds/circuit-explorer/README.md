@@ -156,6 +156,7 @@ to `design`.
 | `charts` | Up to two. Each: `x`, `y`, `xrange`, `yrange`, `xticks`, `yticks`, `xlabel`, `xunit`, `ylabel`, optional `limits` (dashed lines), `caption`, and `label` for screen readers. |
 | `knobs` | Each: `parts` (references, shown as links), `name`, `detail`. |
 | `standing` | Each: `chip` (the label), `title`, `text`, and `"you": true` when it needs the reader. |
+| `model` | A page of its own with a 3D model to turn, shown in a frame above the renders: `file` (an HTML page, copied to `OUT/model.html`), and optionally `section` (the rail label), `caption`, `alt`, `hash` (added to the frame's address, such as `#tune`) and `height` in pixels. Publish `model.html` in `files` beside the sheet and renders. |
 | `renders` | Each: `file` and `alt`. |
 | `footer` | Two strings: the design's name, and the provenance line. |
 | `blocks` | For each block name: a title and two or three sentences. |
@@ -212,6 +213,8 @@ and screenshot that.
   inside it. Use the child selector.
 - **A BOM's totals row** is not a part. Rows without a part number are
   skipped.
+- **KiCad 10.99 writes a footprint's place as `(transform (translate x y) (rotate deg))`**, not `(at x y deg)`.
+  `extract.py` reads both (the JMG4 panel board, 27 November).
 - **A footprint's Value text made visible** by a part swap prints on the
   silkscreen and in the renders. Look at the render after a swap.
 
@@ -222,4 +225,4 @@ and screenshot that.
   approximated.
 - A sub-sheet placed more than once is shown once, with the references of
   its first placing.
-- The 3D renders are still pictures, not a model to turn.
+- The 3D renders are pictures. A model to turn comes only from a page the design already has (`model`: a Super G module's toon page, 29 November).

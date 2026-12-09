@@ -14,6 +14,7 @@ file. The markdown in this repo is for the agents who build the guides.
 |---|---|
 | `house/` | The house style: the stylesheet, a sample page that shows every element, and the rules for words, numbers and colour that every guide follows. Read `house/README.md` before making any guide. |
 | `kinds/circuit-explorer/` | The first kind: an interactive page for one circuit board. Click a part, a net or a block and it lights up on the board, on the schematic and in the lists; under that sit the results, the knobs, what is open, and the renders. `README.md` there is the guide to building one; `build.py` builds it. |
+| `kinds/case-explorer/` | An enclosure and what is in it as a 3D model the reader turns: each sheet metal part, board and piece of hardware can be shown, ghosted or hidden, pulled apart and picked. Under it the numbers, the hardware table, what is open and the drawings. `build.py` builds it from qfold's meshes. |
 
 ## Making a guide
 

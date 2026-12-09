@@ -93,7 +93,11 @@ def read_board(path):
     pcb = parse(open(path).read())
     board = {'parts': {}, 'tracks': [], 'vias': [], 'zones': []}
     for fp in kids(pcb, 'footprint'):
-        at = nums(kid(fp, 'at')); fx, fy = at[0], at[1]; fr = at[2] if len(at) > 2 else 0
+        if kid(fp, 'at'):
+            at = nums(kid(fp, 'at')); fx, fy = at[0], at[1]; fr = at[2] if len(at) > 2 else 0
+        else:                                          # KiCad 10.99 writes (transform (translate x y) (rotate deg) (scale ..))
+            tf = kid(fp, 'transform'); fx, fy = nums(kid(tf, 'translate'))[:2]
+            fr = (nums(kid(tf, 'rotate')) or [0])[0] % 360 if kid(tf, 'rotate') else 0
         props = {v(p[1]): v(p[2]) for p in kids(fp, 'property')}
         ref = props.get('Reference', '')
         if not ref: continue
@@ -223,9 +227,10 @@ def read_circuit(path):
         if m:
             ref, mpn, rest = m.groups()
             note = rest.split('#', 1)[1].strip() if '#' in rest else ''
-            val = re.sub(r'(label|kind)=\S+', '', rest.split('#', 1)[0]).strip()
-            lab = re.search(r'label=(\S+)', rest)
-            parts[ref] = {'mpn': mpn, 'val': val or (lab.group(1) if lab else ''), 'note': note}
+            # the value is what is left of the line without its words for the tools (label=, kind=, side=, pn=, rating=, dnp)
+            val = re.sub(r'\b(label|kind|side|pn|rating)=("[^"]*"|\S+)|\bdnp\b', '', rest.split('#', 1)[0]).strip()
+            lab = re.search(r'label=("[^"]*"|\S+)', rest)
+            parts[ref] = {'mpn': mpn, 'val': val or (lab.group(1).strip('"') if lab else ''), 'note': note}
             order.append(ref)
         m = re.match(r'^net (\S+) (.*)$', line)
         if m: nets[m.group(1)] = m.group(2).split()
