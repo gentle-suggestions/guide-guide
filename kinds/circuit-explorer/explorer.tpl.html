@@ -8,19 +8,19 @@
   color-scheme:light;
   --paper:#ffffff; --ink:#141414; --grey:#6a6a68; --hair:#d6d5d2; --faint:#f4f4f2;
   --red:#c8321f;
-  --fr4:#f4f4f2; --cu-top:#a8742a; --cu-in1:#2f8558; --cu-in2:#7257c2; --cu-bot:#2f6db0; --pad:#8f8d86; --hi-fill:rgba(20,20,20,.10);
+  --fr4:#f4f4f2; --cu-top:#a8742a; --cu-in1:#2f8558; --cu-in2:#7257c2; --cu-bot:#2f6db0; --pad:#8f8d86; --silk:#141414; --hi-fill:rgba(20,20,20,.10);
   --f:"Schibsted Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
   --mono:"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
   color-scheme:dark;
   --paper:#161615; --ink:#ebeae6; --grey:#9c9b97; --hair:#363634; --faint:#1f1f1e; --red:#e0634f;
-  --fr4:#1f1f1e; --cu-top:#c99a4e; --cu-in1:#55b384; --cu-in2:#9c87e6; --cu-bot:#629fe0; --pad:#77756f; --hi-fill:rgba(235,234,230,.14);
+  --fr4:#1f1f1e; --cu-top:#c99a4e; --cu-in1:#55b384; --cu-in2:#9c87e6; --cu-bot:#629fe0; --pad:#77756f; --silk:#f2f1ec; --hi-fill:rgba(235,234,230,.14);
 }}
 :root[data-theme="dark"]{
   color-scheme:dark;
   --paper:#161615; --ink:#ebeae6; --grey:#9c9b97; --hair:#363634; --faint:#1f1f1e; --red:#e0634f;
-  --fr4:#1f1f1e; --cu-top:#c99a4e; --cu-in1:#55b384; --cu-in2:#9c87e6; --cu-bot:#629fe0; --pad:#77756f; --hi-fill:rgba(235,234,230,.14);
+  --fr4:#1f1f1e; --cu-top:#c99a4e; --cu-in1:#55b384; --cu-in2:#9c87e6; --cu-bot:#629fe0; --pad:#77756f; --silk:#f2f1ec; --hi-fill:rgba(235,234,230,.14);
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--f);
@@ -73,7 +73,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .glance .v{font:700 20px/1.2 var(--f);letter-spacing:-.01em}
 .glance .k{color:var(--grey);font-size:13px;line-height:1.35;margin-top:2px}
 /* explorer */
-.ex{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.exwrap{max-width:2200px;margin:0 auto 36px;display:flex;flex-direction:column;gap:16px}
+.under{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;max-width:1120px;width:100%;margin:0 auto}
 .viewer{display:flex;flex-direction:column;min-width:0;border:1px solid var(--hair)}
 .bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--hair)}
 .seg{display:inline-flex;border:1px solid var(--ink)}
@@ -82,30 +83,30 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .sw{display:inline-block;width:9px;height:9px;margin-right:6px}
 .spacer{flex:1}
-.pourlab{font-size:13px;color:var(--grey)}
-.stage{background:var(--paper)}
-.stage svg{display:block;width:100%;user-select:none;-webkit-user-select:none}
-#bsvg{height:min(74vh,720px)}
-#ssvg{height:min(74vh,560px)}
-.stage svg.zoomed{touch-action:none;cursor:grab}
+.stage{background:var(--paper);height:min(86vh,1200px);overflow:hidden;touch-action:none;overscroll-behavior:contain}
+.stage svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:grab}
+.stage svg.drag{cursor:grabbing}
+.chk{font-size:13px;color:var(--grey);white-space:nowrap}
 .hint{font-size:13px;color:var(--grey);border-top:1px solid var(--hair);padding:6px 10px}
 .fr4{fill:var(--fr4);stroke:var(--ink);stroke-width:.1}
 .trk{fill:none;stroke:var(--c);stroke-linecap:round;cursor:pointer}
 .zn{fill:var(--c);opacity:.2;stroke:none}
 .via{fill:var(--pad);cursor:pointer} .hole{fill:var(--paper);pointer-events:none}
 .pad{fill:var(--pad);cursor:pointer}
-.body rect.o{fill:none;stroke:var(--ink);stroke-width:.07}
-.body text{font-family:var(--f);font-weight:600;font-size:.62px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:var(--fr4);stroke-width:.16px}
-.body rect.h{fill:transparent;cursor:pointer}
-.body.hi rect.o{stroke-width:.2;fill:var(--hi-fill)}
-svg.inner .pad{opacity:.3}
+/* a part is its own copper and silk: nothing is drawn over it until it is picked */
+.body rect.h{fill:transparent;stroke:none;cursor:pointer}
+.body.hi rect.h{fill:var(--hi-fill);stroke:var(--red);stroke-width:.12}
+.silk{color:var(--silk);pointer-events:none}
+svg.nosilk .silk{display:none}
+svg[data-layer="F.Cu"] .silk[data-s="B"],svg[data-layer="B.Cu"] .silk[data-s="F"],svg.inner:not([data-layer="B.Cu"]) .silk{display:none}
+svg[data-layer="F.Cu"] .pad[data-sd="B"],svg[data-layer="B.Cu"] .pad[data-sd="F"]{display:none}
+svg.inner:not([data-layer="B.Cu"]) .pad:not([data-sd="*"]){opacity:.25}
 svg[data-layer="all"] .zn{display:none}
 svg.nopour .zn{display:none}
 svg.netsel .trk,svg.netsel .pad,svg.netsel .via{opacity:.2}
 svg.netsel .zn{opacity:.06}
 svg.netsel .trk.hi,svg.netsel .pad.hi,svg.netsel .via.hi{opacity:1}
 .trk.hi{stroke:var(--ink)} .pad.hi,.via.hi{fill:var(--ink)} svg.netsel .zn.hi{opacity:.3;fill:var(--ink)}
-svg.partsel .body:not(.hi){opacity:.35}
 .paper{fill:#fff}
 .sy{fill:transparent;stroke:transparent;stroke-width:.8;cursor:pointer}
 .sy:hover{stroke:#b9b8b4}
@@ -129,7 +130,7 @@ dl.facts dt{color:var(--grey)} dl.facts dd{margin:0;overflow-wrap:anywhere}
 .clear{margin-left:auto;background:none;border:0;padding:0;font-size:13px;color:var(--grey);text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
 .listbox{display:flex;flex-direction:column;min-width:0;border:1px solid var(--hair)}
 .listbox .bar input{flex:1;min-width:90px;background:var(--paper);border:0;border-bottom:1px solid var(--hair);padding:4px 2px;font:inherit;font-size:14px;color:var(--ink)}
-.list{max-height:480px;overflow-y:auto}
+.list{max-height:340px;overflow-y:auto}
 .it{display:grid;grid-template-columns:44px 84px minmax(0,1fr);gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--hair);padding:6px 10px;font-size:14px;align-items:baseline}
 .it:first-child{border-top:0}
 .it:hover,.it[aria-current="true"]{background:var(--faint)}
@@ -145,7 +146,7 @@ dl.facts dt{color:var(--grey)} dl.facts dd{margin:0;overflow-wrap:anywhere}
 .lim{stroke:var(--grey);stroke-width:1;stroke-dasharray:4 3;fill:none}
 .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .shots img{display:block;width:100%;height:auto;border:1px solid var(--hair);background:#fff}
-@media (max-width:860px){.ex,.two,.shots{grid-template-columns:1fr}#bsvg{height:62vh}#ssvg{height:44vh}}
+@media (max-width:860px){.under,.two,.shots{grid-template-columns:1fr}.stage{height:72vh}}
 @media (max-width:640px){
   .meta div:nth-child(n),section > h2,section > .col,footer div:nth-child(n){grid-column:1 / -1}
   .meta{row-gap:6px}
@@ -156,46 +157,46 @@ dl.facts dt{color:var(--grey)} dl.facts dd{margin:0;overflow-wrap:anywhere}
 </style>
 <div class="page">
 __MAST__
+</div>
 
-  <section class="wide" aria-label="Explorer">
-    <div class="col">
-      <div class="ex">
-        <div class="viewer">
-          <div class="bar">
-            <div class="seg" role="group" aria-label="View">
-              <button id="v-board" aria-pressed="true">Board</button><button id="v-sheet" aria-pressed="false">Schematic</button>
-            </div>
-            <div class="seg lay" id="layers" role="group" aria-label="Copper layer"></div>
-            <div class="seg" id="sheets" role="group" aria-label="Sheet" hidden></div>
-            <label id="pourlab" class="pourlab"><input type="checkbox" id="pour" checked> pours</label>
-            <span class="spacer"></span>
-            <div class="seg" role="group" aria-label="Zoom">
-              <button id="z-out" aria-label="Zoom out">&minus;</button><button id="z-fit">Fit</button><button id="z-in" aria-label="Zoom in">+</button>
-            </div>
+<div class="exwrap" aria-label="Explorer">
+  <div class="viewer">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="View">
+        <button id="v-board" aria-pressed="true">Board</button><button id="v-sheet" aria-pressed="false">Schematic</button>
+      </div>
+      <div class="seg lay" id="layers" role="group" aria-label="Copper layer"></div>
+      <div class="seg" id="sheets" role="group" aria-label="Sheet" hidden></div>
+      <label id="silklab" class="chk"><input type="checkbox" id="silk" checked> silk</label>
+      <label id="pourlab" class="chk"><input type="checkbox" id="pour" checked> pours</label>
+      <label id="fliplab" class="chk"><input type="checkbox" id="flip"> from below</label>
+      <span class="spacer"></span>
+      <button id="z-fit" class="blk">Fit</button>
+    </div>
+    <div class="stage">
+      <svg id="bsvg" data-layer="F.Cu" role="img" aria-label="The board's copper, pads and silkscreen"></svg>
+      <svg id="ssvg" hidden role="img" aria-label="The schematic"></svg>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+  <div class="under">
+    <div class="insp" id="insp" aria-live="polite"></div>
+    <div class="side">
+      <div class="chips" id="chips" role="group" aria-label="Blocks"></div>
+      <div class="listbox">
+        <div class="bar">
+          <div class="seg" role="group" aria-label="List">
+            <button id="l-parts" aria-pressed="true">Parts</button><button id="l-nets" aria-pressed="false">Nets</button>
           </div>
-          <div class="stage">
-            <svg id="bsvg" data-layer="F.Cu" role="img" aria-label="The board's copper, pads and part outlines"></svg>
-            <svg id="ssvg" hidden role="img" aria-label="The schematic"></svg>
-          </div>
-          <div class="hint" id="hint">Seen from the top on every layer. Drag to move once zoomed in.</div>
+          <input id="q" type="search" aria-label="Filter the list">
         </div>
-        <div class="side">
-          <div class="chips" id="chips" role="group" aria-label="Blocks"></div>
-          <div class="insp" id="insp" aria-live="polite"></div>
-          <div class="listbox">
-            <div class="bar">
-              <div class="seg" role="group" aria-label="List">
-                <button id="l-parts" aria-pressed="true">Parts</button><button id="l-nets" aria-pressed="false">Nets</button>
-              </div>
-              <input id="q" type="search" aria-label="Filter the list">
-            </div>
-            <div class="list" id="list"></div>
-          </div>
-        </div>
+        <div class="list" id="list"></div>
       </div>
     </div>
-  </section>
+  </div>
+</div>
 
+<div class="page">
 __SECTIONS__
 </div>
 
@@ -224,7 +225,7 @@ let sel={t:null,id:null}, view='board', listMode='parts';
 // ---- board
 const bs=$('bsvg'), ss=$('ssvg');
 (function drawBoard(){
-  let h=`<polygon class="fr4" points="${B.outline.map(p=>p.join(',')).join(' ')}"/>`;
+  let h=`<g id="flipg"><polygon class="fr4" points="${B.outline.map(p=>p.join(',')).join(' ')}"/>`;
   for(const [l,,c] of LAY){
     h+=`<g class="L" data-l="${l}" style="--c:var(${c})">`;
     for(const z of B.zones) if(z.l===l) h+=`<path class="zn" data-net="${esc(z.net)}" d="${z.d}"/>`;
@@ -233,17 +234,18 @@ const bs=$('bsvg'), ss=$('ssvg');
   }
   h+='<g>';
   for(const [r,p] of Object.entries(B.parts)) for(const d of p.pads) if(d.cu)
-    h+=`<rect class="pad" data-net="${esc(d.net)}" data-ref="${r}" x="${d.x-d.w/2}" y="${d.y-d.h/2}" width="${d.w}" height="${d.h}" rx="${d.sh==='o'?Math.min(d.w,d.h)/2:.05}"><title>${r} pin ${esc(d.n)}${d.net?': '+esc(d.net):''}</title></rect>`;
+    h+=`<rect class="pad" data-net="${esc(d.net)}" data-ref="${r}" data-sd="${d.sd||'*'}" x="${d.x-d.w/2}" y="${d.y-d.h/2}" width="${d.w}" height="${d.h}" rx="${d.sh==='o'?Math.min(d.w,d.h)/2:.05}"><title>${r} pin ${esc(d.n)}${d.net?': '+esc(d.net):''}</title></rect>`;
   h+='</g><g>';
   for(const v of B.vias) h+=`<circle class="via" data-net="${esc(v.net)}" cx="${v.x}" cy="${v.y}" r="${v.s/2}"><title>Via, ${esc(v.net)}, ${v.s} / ${v.dr} mm</title></circle><circle class="hole" cx="${v.x}" cy="${v.y}" r="${v.dr/2}"/>`;
-  h+='</g><g>';
+  h+='</g>';
+  // the silkscreen as KiCad plots it for the fab, bottom under top
+  for(const s of ['B','F']) if((B.silk||{})[s]) h+=`<g class="silk" data-s="${s}">${B.silk[s]}</g>`;
+  h+='<g>';
   for(const [r,p] of Object.entries(B.parts)){
-    const b=p.body, x=p.box;
-    h+=`<g class="body" data-ref="${r}"><rect class="o" x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" rx=".08"/>`+
-       `<rect class="h" x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}"><title>${r}  ${esc(val(r))}</title></rect>`+
-       `<text x="${(b[0]+b[2])/2}" y="${(b[1]+b[3])/2}">${r}</text></g>`;
+    const b=p.body;
+    h+=`<g class="body" data-ref="${r}"><rect class="h" x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" rx=".08"><title>${r}  ${esc(val(r))}</title></rect></g>`;
   }
-  bs.innerHTML=h+'</g>';
+  bs.innerHTML=h+'</g></g>';
 })();
 // every sheet of the design; one is drawn at a time, and a part picked elsewhere brings its own sheet up
 const SH=D.sheets||[], symSheet={}; let shi=0;
@@ -257,28 +259,78 @@ function drawSheet(i){
   apply();
 }
 
-// ---- pan and zoom
+// ---- pan and zoom: drag to move, pinch or ctrl-scroll to zoom, two-finger scroll to move once zoomed in
 function mkView(svg,home){
-  let vb=home.slice(); const set=()=>{svg.setAttribute('viewBox',vb.join(' '));svg.classList.toggle('zoomed',vb[2]<home[2]*.99)};
-  const o={zoom(f){const cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;vb[2]=Math.min(home[2],Math.max(home[2]/12,vb[2]*f));vb[3]=vb[2]*home[3]/home[2];vb[0]=cx-vb[2]/2;vb[1]=cy-vb[3]/2;if(vb[2]>=home[2]*.99)vb=home.slice();set()},
-    fit(){vb=home.slice();set()}, home(h){home=h.slice();vb=h.slice();set()}, center(x,y){if(vb[2]<home[2]*.99){vb[0]=x-vb[2]/2;vb[1]=y-vb[3]/2;set()}}, moved:false};
-  let d=null;
-  svg.addEventListener('pointerdown',e=>{o.moved=false;if(vb[2]>=home[2]*.99)return;d={x:e.clientX,y:e.clientY,vx:vb[0],vy:vb[1]}});
-  svg.addEventListener('pointermove',e=>{if(!d)return;const k=Math.max(vb[2]/svg.clientWidth,vb[3]/svg.clientHeight),dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4){o.moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}}if(o.moved){vb[0]=d.vx-dx*k;vb[1]=d.vy-dy*k;set()}});
-  const up=()=>{d=null}; svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+  let cx=home[0]+home[2]/2, cy=home[1]+home[3]/2, s=1, atFit=true;      // s: drawing units per screen pixel
+  const W=()=>svg.clientWidth||1, H=()=>svg.clientHeight||1, fitS=()=>Math.max(home[2]/W(),home[3]/H());
+  function set(){
+    const f=fitS(); s=atFit?f:Math.min(f,Math.max(f/80,s)); atFit=s>=f*.999;
+    const w=W()*s,h=H()*s,x0=home[0],x1=home[0]+home[2],y0=home[1],y1=home[1]+home[3];
+    cx=w>=home[2]?(x0+x1)/2:Math.min(x1-w/2,Math.max(x0+w/2,cx));
+    cy=h>=home[3]?(y0+y1)/2:Math.min(y1-h/2,Math.max(y0+h/2,cy));
+    svg.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '));
+  }
+  const at=e=>{const r=svg.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  function zoomAt(px,py,f){
+    const wx=cx+(px-W()/2)*s, wy=cy+(py-H()/2)*s, fs=fitS();
+    s=Math.min(fs,Math.max(fs/80,s*f)); atFit=s>=fs*.999;
+    cx=wx-(px-W()/2)*s; cy=wy-(py-H()/2)*s; set();
+  }
+  const o={fit(){atFit=true;set()}, home(h){home=h.slice();atFit=true;set()}, refresh:set, moved:false,
+    center(x,y){if(atFit)return;const w=W()*s*.4,h=H()*s*.4;if(Math.abs(x-cx)>w||Math.abs(y-cy)>h){cx=x;cy=y;set()}}};
+  const P=new Map(); let last=null;
+  const two=()=>{const [a,b]=[...P.values()];return {d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
+  svg.addEventListener('pointerdown',e=>{if(!P.size)o.moved=false;P.set(e.pointerId,at(e));last=P.size===2?two():null});
+  svg.addEventListener('pointermove',e=>{
+    const p0=P.get(e.pointerId); if(!p0)return; const p=at(e);
+    if(P.size===1){
+      const dx=p[0]-p0[0],dy=p[1]-p0[1];
+      if(!o.moved&&Math.abs(dx)+Math.abs(dy)<5)return;
+      if(!o.moved){o.moved=true;svg.classList.add('drag');try{svg.setPointerCapture(e.pointerId)}catch(_){}}
+      P.set(e.pointerId,p); cx-=dx*s; cy-=dy*s; set();
+    }else if(P.size===2){
+      P.set(e.pointerId,p); o.moved=true; const n=two();
+      if(last){cx-=(n.m[0]-last.m[0])*s; cy-=(n.m[1]-last.m[1])*s; zoomAt(n.m[0],n.m[1],last.d/n.d)}
+      last=n;
+    }
+  });
+  const up=e=>{P.delete(e.pointerId);last=null;if(!P.size)svg.classList.remove('drag')};
+  svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+  svg.addEventListener('wheel',e=>{
+    const k=e.deltaMode===1?16:e.deltaMode===2?H():1, p=at(e);
+    if(e.ctrlKey||e.metaKey){e.preventDefault();zoomAt(p[0],p[1],Math.exp(Math.max(-1,Math.min(1,e.deltaY*k*.01))))}
+    else if(!atFit){e.preventDefault();cx+=e.deltaX*k*s;cy+=e.deltaY*k*s;set()}
+  },{passive:false});
+  let g0=1;                                                   // Safari's own trackpad pinch
+  svg.addEventListener('gesturestart',e=>{e.preventDefault();g0=s});
+  svg.addEventListener('gesturechange',e=>{e.preventDefault();const p=at(e);zoomAt(p[0],p[1],g0/e.scale/s)});
+  svg.addEventListener('dblclick',e=>{const p=at(e);zoomAt(p[0],p[1],e.shiftKey?2:.5)});
+  if(window.ResizeObserver)new ResizeObserver(set).observe(svg);
   set(); return o;
 }
 const bv=mkView(bs,B.home), sv=mkView(ss,SH.length?SH[0].box:[0,0,1,1]);
 const cur=()=>view==='board'?bv:sv;
-$('z-in').onclick=()=>cur().zoom(1/1.6); $('z-out').onclick=()=>cur().zoom(1.6); $('z-fit').onclick=()=>cur().fit();
+$('z-fit').onclick=()=>cur().fit();
+const MX=B.home[0]+B.home[2]/2; let flipped=false;
+function setFlip(f){flipped=f;$('flip').checked=f;const g=$('flipg');if(f)g.setAttribute('transform',`translate(${2*MX} 0) scale(-1 1)`);else g.removeAttribute('transform');hint()}
+$('flip').onchange=e=>setFlip(e.target.checked);
+$('silk').onchange=e=>bs.classList.toggle('nosilk',!e.target.checked);
+function hint(){
+  const how='Drag to move. Pinch, or hold ctrl and scroll, to zoom. Double-click zooms in.';
+  let what=view==='board'?(flipped?'Seen from below, as the bottom is read.':'Seen from the top on every layer.'):(C.sheet_note||'');
+  if(sel.t==='part'){const p=B.parts[sel.id];what=`<b>${esc(sel.id)}</b> ${esc(val(sel.id))}${p?' · '+esc(p.fp):''}`}
+  else if(sel.t==='net')what=`<b>${esc(sel.id)}</b> · ${(netPins[sel.id]||[]).length} pins`;
+  $('hint').innerHTML=what+(what?' ':'')+`<span style="float:right">${how}</span>`;
+}
 
 // ---- controls
 $('layers').innerHTML=LAY.map(([l,n,c],i)=>`<button data-l="${l}" aria-pressed="${i===0}"><span class="sw" style="background:var(${c})"></span>${n}</button>`).join('')+'<button data-l="all" aria-pressed="false">All</button>';
 function setLayer(l){bs.dataset.layer=l;bs.classList.toggle('inner',l!=='all'&&l!==LAY[0][0]);for(const g of bs.querySelectorAll('.L'))g.toggleAttribute('hidden',l!=='all'&&g.dataset.l!==l);for(const b of $('layers').children)b.setAttribute('aria-pressed',b.dataset.l===l)}
 $('layers').onclick=e=>{const b=e.target.closest('button');if(b)setLayer(b.dataset.l)};
 $('pour').onchange=e=>bs.classList.toggle('nopour',!e.target.checked);
+if(!(B.silk&&(B.silk.F||B.silk.B)))$('silklab').hidden=true;
 function setView(v){view=v;bs.toggleAttribute('hidden',v!=='board');ss.toggleAttribute('hidden',v==='board');$('v-board').setAttribute('aria-pressed',v==='board');$('v-sheet').setAttribute('aria-pressed',v!=='board');
-  $('layers').hidden=$('pourlab').hidden=v!=='board';$('sheets').hidden=v==='board'||SH.length<2;$('hint').textContent=v==='board'?'Seen from the top on every layer. Drag to move once zoomed in.':(C.sheet_note?C.sheet_note+' ':'')+'Click a symbol. Drag to move once zoomed in.'}
+  $('layers').hidden=$('pourlab').hidden=$('fliplab').hidden=v!=='board';$('silklab').hidden=v!=='board'||!(B.silk&&(B.silk.F||B.silk.B));$('sheets').hidden=v==='board'||SH.length<2;cur().refresh();hint()}
 $('v-board').onclick=()=>setView('board'); $('v-sheet').onclick=()=>setView('sheet');
 $('sheets').innerHTML=SH.map((s,i)=>`<button data-sheet="${i}" aria-pressed="${i===0}">${esc(s.name)}</button>`).join('');
 $('sheets').onclick=e=>{const b=e.target.closest('button');if(b)drawSheet(+b.dataset.sheet)};
@@ -288,8 +340,8 @@ $('chips').innerHTML=Object.keys(D.blocks).map(b=>`<button class="blk" data-bloc
 // ---- selection
 function select(t,id){
   if(sel.t===t&&sel.id===id){t=null;id=null}
-  sel={t,id}; apply(); inspector(); list();
-  if(t==='part'){const p=B.parts[id];if(p)bv.center(p.x,p.y);const i=symSheet[id];
+  sel={t,id}; apply(); inspector(); list(); hint();
+  if(t==='part'){const p=B.parts[id];if(p)bv.center(flipped?2*MX-p.x:p.x,p.y);const i=symSheet[id];
     if(i!==undefined){if(i!==shi)drawSheet(i);const s=SH[i].symbols[id][0];sv.center(s[0],s[1])}}
 }
 function apply(){
@@ -297,7 +349,7 @@ function apply(){
   if(sel.t==='part')hiRefs.add(sel.id);
   if(sel.t==='block')for(const u of D.blocks[sel.id])hiRefs.add(base(u));
   if(net)for(const p of netPins[net]||[])hiRefs.add(p[0]);
-  bs.classList.toggle('netsel',!!net); bs.classList.toggle('partsel',sel.t==='part'||sel.t==='block');
+  bs.classList.toggle('netsel',!!net);
   for(const el of bs.querySelectorAll('[data-net]'))el.classList.toggle('hi',!!net&&el.dataset.net===net);
   for(const el of bs.querySelectorAll('.body'))el.classList.toggle('hi',sel.t!=='net'&&hiRefs.has(el.dataset.ref));
   for(const el of ss.querySelectorAll('.sy'))el.classList.toggle('hi',hiRefs.has(el.dataset.ref));
@@ -306,7 +358,7 @@ function apply(){
 const partBtn=r=>`<button class="lk" data-part="${r}">${r}</button>`, netBtn=n=>`<button class="lk" data-net="${esc(n)}">${esc(n)}</button>`;
 function inspector(){
   const el=$('insp'), clr='<button class="clear" data-clear="1">Clear</button>';
-  if(!sel.t){el.innerHTML='<p class="empty">Nothing selected. Click a part on the board, a symbol on the schematic, a block above, or a row in the list below.</p>';return}
+  if(!sel.t){el.innerHTML='<p class="empty">Nothing selected. Click a part on the board, a symbol on the schematic, or a row in the list.</p>';return}
   if(sel.t==='part'){
     const r=sel.id,p=B.parts[r],b=partBlock[r];
     el.innerHTML=`<div class="hd"><h3>${r}</h3><span class="val">${esc(val(r))}</span>${b?`<button class="chip" data-block="${b}">${b}</button>`:''}${clr}</div>
@@ -371,6 +423,6 @@ function chart(id,xs,ys,o){
 }
 (C.charts||[]).forEach((c,i)=>chart('chart-'+i,c.x,c.y,{x0:c.xrange[0],x1:c.xrange[1],y0:c.yrange[0],y1:c.yrange[1],yt:c.yticks,xt:c.xticks,xl:c.xlabel,xu:c.xunit||'',yl:c.ylabel,yu:c.yunit||c.ylabel||'',lim:c.limits}));
 
-setLayer(LAY[0][0]); setList('parts'); drawSheet(0); inspector();
+setLayer(LAY[0][0]); setList('parts'); drawSheet(0); inspector(); setView('board');
 })();
 </script>

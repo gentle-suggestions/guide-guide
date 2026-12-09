@@ -7,7 +7,7 @@ CONTENT.json is the one file written by hand for a design: where its files are, 
 number the page says (README.md beside this file lists the keys). Everything drawn comes from the
 design's own files, read fresh on each run:
 
-    OUT_DIR/explorer.html      the page, ready for the Artifact tool
+    OUT_DIR/explorer.html      the page, ready for the Artifact tool (the silkscreen is inside it)
     OUT_DIR/sheet.svg          the schematic, from kicad-cli
     OUT_DIR/render-N.png       the renders named in the content file
     OUT_DIR/preview.html       the same page wrapped for a local look (headless Chrome)
@@ -80,6 +80,25 @@ def main():
         for s in D['sheets']:
             for ref, ps in s['symbols'].items(): D['symbols'].setdefault(ref, []).extend(ps)
 
+    # the silkscreen, as KiCad plots it for the fab: one SVG per side, in the board's own millimetres, set
+    # into the page so it takes the page's colour. Plotted from a copy: kicad-cli writes beside the board.
+    D['board']['silk'] = {}
+    tmp = tempfile.mkdtemp()
+    try:
+        cp = os.path.join(tmp, 'board.kicad_pcb'); shutil.copy(src('pcb'), cp)
+        for side, layer in (('F', 'F.SilkS'), ('B', 'B.SilkS')):
+            f = os.path.join(tmp, side + '.svg')
+            subprocess.run([KICAD, 'pcb', 'export', 'svg', '--mode-single', '--layers', layer, '--black-and-white',
+                            '--exclude-drawing-sheet', '--page-size-mode', '0', '-o', f, cp], capture_output=True)
+            if not os.path.exists(f): continue
+            svg = open(f).read()
+            body = svg[svg.index('>', svg.index('<svg')) + 1:svg.rindex('</svg>')]
+            body = re.sub(r'<title>.*?</title>|<desc>.*?</desc>|<text\b.*?</text>', '', body, flags=re.S)
+            body = re.sub(r'\s*\n\s*', ' ', body).replace('#000000', 'currentColor')
+            if re.search(r'<(path|circle|rect|polyline|polygon)\b', body): D['board']['silk'][side] = body.strip()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
     # masthead
     m = C['meta']
     mast = '  <div class="meta">\n' + ''.join(f'    <div><b>{text(a)}</b>{text(b)}</div>\n' for a, b in m) + '  </div>\n'
@@ -149,6 +168,7 @@ def main():
     print(f"{len(b['parts'])} footprints, {len(b['tracks'])} tracks, {len(b['vias'])} vias, layers {' '.join(b['layers'])}, "
           f"{len(D['sheets'])} sheets ({', '.join(s['file'] for s in D['sheets'])}), "
           f"{len(D['symbols'])} sheet symbols, {len(D['nets'])} nets, {len(D['bom'])} BOM lines")
+    print('silk:', ', '.join(f"{k} {len(s) // 1024} KB" for k, s in b['silk'].items()) or 'none drawn')
     print(os.path.join(out, 'explorer.html'), os.path.getsize(os.path.join(out, 'explorer.html')), 'bytes')
 
 

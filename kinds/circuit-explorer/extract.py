@@ -107,7 +107,10 @@ def read_board(path):
             x, y = fx + dx, fy + dy
             xs += [x - w / 2, x + w / 2]; ys += [y - h / 2, y + h / 2]
             pads.append({'n': v(p[1]), 'x': r(x), 'y': r(y), 'w': r(w), 'h': r(h), 'net': netname(p),
-                         'sh': 'o' if v(p[3]) in ('circle', 'oval') else 'r', 'cu': any('Cu' in l for l in layers)})
+                         'sh': 'o' if v(p[3]) in ('circle', 'oval') else 'r', 'cu': any('Cu' in l for l in layers),
+                         # which side its copper is on: F, B, or * for a pad through the board
+                         'sd': '*' if any(l.startswith('*') for l in layers) or {'F.Cu', 'B.Cu'} <= set(layers)
+                               else 'B' if 'B.Cu' in layers else 'F'})
         bx, by = [], []                                # the body, from the fab layer
         for kind in ('fp_line', 'fp_rect'):
             for g in kids(fp, kind):
