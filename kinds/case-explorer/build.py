@@ -135,7 +135,8 @@ def main():
     data = {'elements': man, 'lo': lo.round(3).tolist(), 'span': span, 'files': files, 'up': C.get('up', 'z'), 'views': C.get('views')}
     tpl = open(os.path.join(HERE, 'explorer.tpl.html')).read()
     css = open(os.path.join(HERE, '..', '..', 'house', 'house.css')).read()
-    page = (tpl.replace('/*HOUSE*/', css).replace('<!--TITLE-->', html.escape(C['title'])).replace('<!--MAST-->', mast)
+    housejs = open(os.path.join(HERE, '..', '..', 'house', 'house.js')).read()  # the Light and Dark buttons
+    page = (tpl.replace('/*HOUSE*/', css).replace('/*HOUSEJS*/', housejs).replace('<!--TITLE-->', html.escape(C['title'])).replace('<!--MAST-->', mast)
             .replace('<!--SECTIONS-->', S + foot).replace('/*DATA*/', json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')))
     open(os.path.join(out, 'explorer.html'), 'w').write(page)
     open(os.path.join(out, 'preview.html'), 'w').write('<!doctype html><html><head><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1">'

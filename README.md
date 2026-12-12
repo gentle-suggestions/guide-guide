@@ -48,4 +48,6 @@ A rule that holds for every kind goes in `house/README.md`, not in a kind.
 
 `house/house.css` changes first, then `house/sample.html` if an element was
 added, then the templates under `kinds/` that carry a pasted copy of it.
+`house/house.js`, the Light and Dark buttons, is read by each kind's
+`build.py` at build time, so a change to it needs no template edit.
 Pages already published are left alone unless someone asks.

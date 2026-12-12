@@ -4,6 +4,7 @@ The one look and voice for pages people read: guides, client reports,
 walkthroughs, status pages, findings.
 
 - `house.css` is the stylesheet.
+- `house.js` is the Light and Dark buttons. Every house page carries it.
 - `sample.html` shows every element it styles. Open it in a browser and copy
   the structure.
 
@@ -24,9 +25,14 @@ This folder is the one home of the house style. It moved here from
   shadows, no rounded panels, no filled backgrounds behind text.
 - **Schibsted Grotesk** from Google Fonts, Helvetica behind it. Code, paths
   and commands in the mono face.
-- **Light and dark both work.** Every colour is a token on `:root`; the dark
-  values are in the stylesheet. Never write a colour straight into an
-  element.
+- **Light and dark both work, and every page has the buttons.** Every colour
+  is a token on `:root`; the dark values are in the stylesheet. Never write
+  a colour straight into an element. `house.js` puts Light and Dark at the
+  top right of the page, above the masthead. A page opens in the reader's
+  system setting; a press switches it and is remembered in that browser.
+  A picture drawn in black on white that should turn with the page takes
+  its colours from the tokens, or is an `<img>` the page inverts under
+  `:root[data-theme="dark"]` and under the dark media query.
 - **Any other colour has a job and a key.** A guide may add colour only
   where colour is the data, such as the copper layers of a board, and the
   key sits on the control that picks it. Charts are drawn in ink: one line,
@@ -62,7 +68,10 @@ This folder is the one home of the house style. It moved here from
 ## Putting it on a page
 
 - An artifact cannot link a stylesheet. Paste the contents of `house.css`
-  inside `<style>` after `<title>`. A page that lives in a repo may link it.
+  inside `<style>` after `<title>`, and the contents of `house.js` inside
+  `<script>` straight after that. The script writes the buttons into the
+  first `.page`; the page has no markup for them. A page that lives in a
+  repo may link both files, as `sample.html` does.
 - The `<title>` is a name of two to four words. The description of the page
   goes in the Artifact tool's `description`.
 - The page works at phone width with a 16 px gutter and no sideways scroll.
@@ -78,4 +87,4 @@ This folder is the one home of the house style. It moved here from
 3. Does each number say simulated or measured, and its condition?
 4. Screenshot it wide and at phone width, light and dark. Look at the
    pictures.
-5. Use every control once.
+5. Use every control once, the Light and Dark buttons included.

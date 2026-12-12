@@ -172,7 +172,8 @@ def main():
     page_content = {k: C.get(k) for k in ('blocks', 'nets', 'charts', 'sheet_note', 'price_note', 'filter_hint')}
     js = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
     t = open(os.path.join(HERE, 'explorer.tpl.html')).read()
-    t = (t.replace('__TITLE__', html.escape(C['title'])).replace('__MAST__', mast).replace('__SECTIONS__', S)
+    housejs = open(os.path.join(HERE, '..', '..', 'house', 'house.js')).read()  # the Light and Dark buttons
+    t = (t.replace('__TITLE__', html.escape(C['title'])).replace('__MAST__', mast).replace('__SECTIONS__', S).replace('__HOUSEJS__', housejs)
           .replace('__DATA__', js(D)).replace('__CONTENT__', js(page_content)))
     open(os.path.join(out, 'explorer.html'), 'w').write(t)
     open(os.path.join(out, 'preview.html'), 'w').write(

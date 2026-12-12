@@ -28,6 +28,11 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--f
   padding-block:36px 72px;-webkit-font-smoothing:antialiased}
 .page{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px}
 .page > *{grid-column:1 / -1;min-width:0}
+/* light and dark: two words top right, in the space above the masthead. house.js beside house.css
+   puts them there and sets data-theme; the one in ink is the one showing */
+.theme{display:flex;justify-content:flex-end;margin-top:-30px;font-size:13px;line-height:18px}
+.theme button{font:inherit;color:var(--grey);background:none;border:0;padding:6px 0 6px 14px;cursor:pointer}
+.theme button[aria-pressed="true"]{color:var(--ink);font-weight:700}
 .meta{display:grid;grid-template-columns:subgrid;font-size:13px;line-height:1.35;color:var(--grey);padding-bottom:10px;border-bottom:1px solid var(--ink)}
 .meta div:nth-child(1){grid-column:1 / 4}
 .meta div:nth-child(2){grid-column:4 / 8}
@@ -155,6 +160,7 @@ dl.facts dt{color:var(--grey)} dl.facts dd{margin:0;overflow-wrap:anywhere}
 }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
+<script>__HOUSEJS__</script>
 <div class="page">
 __MAST__
 </div>
