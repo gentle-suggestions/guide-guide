@@ -1,41 +1,49 @@
 #!/usr/bin/env python3
-"""board_vmk.py NAME OUT --palette FILE [--paint WHAT=COLOUR ...] -- a board drawn by VMK in a document's palette
+"""board_vmk.py VERB NAME OUT --palette FILE [--paint WHAT=COLOUR ...] -- a board drawn by VMK in a document's palette
 
 VMK draws the board itself: its two-colour materials, its shadows, its pen. This gives each part a material made
-from one colour of a palette file, so a board in a page wears the page's colours. Run it in a work folder that
-holds NAME.obj (kinds/board-drawing/draw.py mesh: z up, mm, one OBJ group per solid). It writes there:
+from one colour of a palette file, so a board in a page wears the page's colours, and one part or a few can be
+picked out while the rest stay plain. Run it in a work folder that holds NAME.obj (kinds/board-drawing/draw.py
+mesh: z up, mm, one OBJ group per solid).
 
-  OUT.png          the still on nothing: the page behind it is clear, a shadow on the page is see-through black
-  OUT.stage.json   the camera, for draw.py's Projector and Fig
-  OUT.vmk          the scene as a bundle, every part painted
-  OUT.parts.json   each part: its number, its colour, its box in mm (the mesh's frame), the solids in it
+  board_vmk.py still NAME OUT ...   OUT.png, the still on nothing: the page behind it is clear, a shadow on the
+                                    page is see-through black
+  board_vmk.py boil NAME OUT ...    OUT.gif, the same view with the pen boiling, on the palette's ground
+  board_vmk.py scene NAME OUT ...   only the painted scene, for VMK's web viewer (<vmk-scene>, see the kind's README)
 
-With --fig DIR it also cuts the still to the drawing plus --pads and writes DIR/OUT.webp and DIR/OUT.fig.html, the
-figure for a page: an <svg class="board"> holding the picture, with each --label as data for the page to draw.
+Every verb writes OUT.vmk (the painted scene as a bundle; OUT.vmk/scene.vmk is the text a viewer loads),
+OUT.stage.json (the camera, for draw.py's Projector and Fig) and OUT.parts.json (each part: its number, its
+reference designators when --board is given, its colour, its box in mm in the mesh's frame, its solids).
 
 A palette file is the document's colours:
 
-  {"ground": "#f8f7f5", "ink": "#1c1b19", "shadow": 0.16,
+  {"ground": "#f8f7f5", "ink": "#1c1b19", "shadow": 0.16, "pulp": 0.51,
    "colours": {"white": "#fffefb", "salmon": ["#f3cdbc", "#7a4a3a"]}}
 
   ground   the page behind the board              ink      the pen's colour
   shadow   how far a shaded face, and the ground under a part, goes toward its dark (VMK's shadow_opacity)
-  colours  each one is the lit colour; its dark side is worked out from it, or given as the second of a pair
   pulp     how strongly every painted material wears the paper's flecks and fibres, 0 to 1 (VMK's `mat_pulp`;
            a VMK build without it draws flat colour)
+  colours  each one is the lit colour; its dark side is worked out from it, or given as the second of a pair
 
-  --paint WHAT=COLOUR   WHAT is `board`, `parts` (every part not named), a part's number, or a point of the
-                        mesh x,y,z in mm (a KiCad point x, y is x,-y,z): the part whose box is nearest it.
-                        Default: board=sage parts=white, when the palette has them, else its first two.
+  --paint WHAT=COLOUR   WHAT is `board`, `parts` (every part not named), or parts joined by +, each one a
+                        reference designator (J3; needs --board), a part's number from OUT.parts.json, or a
+                        point of the mesh x,y,z in mm (a KiCad point x, y is x,-y,z): the part nearest it.
+                        Everything not painted is the palette's `white`, or its first colour.
+  --board FILE          the .kicad_pcb the mesh was made from, read only, for reference designators
   --join MM             solids whose boxes come within this of each other are one part (default 0.02)
-  --fig DIR             write the figure for a page into DIR (the picture's address in the page is DIR's name)
-  --label TEXT=POINT[;POINT...]   a label and the parts it leads to, each a point as for --paint
+  --fig DIR             still only: cut the picture to the drawing plus --pads and write DIR/OUT.webp and
+                        DIR/OUT.fig.html, the figure for a page (the picture's address in it is DIR's name)
+  --label TEXT=WHAT[;WHAT...]   a label for the figure and the parts it leads to, each as for --paint
   --into PAGE           also put the figure into PAGE, between <!--BOARD:OUT--> and <!--/BOARD:OUT-->
   draw.py's own options pass through: --size --width --pads --shown --dist --persp --quat --lift --no-shadow
+  --frames
 
-Needs numpy (~/.vmk-venv/bin/python has it) and what draw.py needs: a VMK build (VMKBUILD).
+A boiling GIF is cut for a page with draw.py's Fig, as the kind's README says.
+
+Needs numpy and Pillow (~/.vmk-venv/bin/python has both) and what draw.py needs: a VMK build (VMKBUILD).
 """
-import json, os, subprocess, sys
+import json, math, os, re, subprocess, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,23 +67,45 @@ def dark_of(c, depth=0.30, rich=1.5):
     return tuple(round(255 * (1.055 * v ** (1 / 2.4) - 0.055 if v > 0.0031308 else 12.92 * v)) for v in out)
 
 
+def gap(pt, lo, hi):
+    """how far a point is from a box, 0 inside it; a point of two numbers is measured in plan"""
+    n = len(pt)
+    return float(np.linalg.norm(np.maximum(0, np.maximum(lo[:n] - pt, pt - hi[:n]))))
+
+
+def references(path, boxes, reach=2.0):
+    """{reference: part} from a .kicad_pcb: a footprint belongs to the part whose box, seen from above, holds
+    its origin or comes nearest it within `reach` mm (the smaller part when two hold it). A footprint with no
+    3D model (a mounting hole, a fiducial) finds no part and is left out."""
+    of = {}
+    for block in re.split(r"\n\s*\(footprint ", open(path).read())[1:]:
+        at = re.search(r"\(at ([-\d.]+) ([-\d.]+)", block)
+        ref = re.search(r'\(property "Reference" "([^"]+)"', block) or re.search(r'\(fp_text reference "([^"]+)"', block)
+        if not at or not ref:
+            continue
+        pt = np.array([float(at.group(1)), -float(at.group(2))])
+        best = min(range(len(boxes)), key=lambda k: (gap(pt, *boxes[k]), float(np.prod(boxes[k][1][:2] - boxes[k][0][:2]))),
+                   default=None)
+        if best is not None and gap(pt, *boxes[best]) <= reach:
+            of[ref.group(1)] = best
+    return of
+
+
 def main(argv):
-    mine = {"palette": "", "join": "0.02", "fig": "", "into": ""}
+    mine = {"palette": "", "join": "0.02", "fig": "", "into": "", "board": ""}
     paint, labels, rest, i = [], [], [], 0
     while i < len(argv):
         a = argv[i]
-        if a == "--paint":
-            paint.append(argv[i + 1]); i += 2
-        elif a == "--label":
-            labels.append(argv[i + 1]); i += 2
+        if a in ("--paint", "--label"):
+            (paint if a == "--paint" else labels).append(argv[i + 1]); i += 2
         elif a.startswith("--") and a[2:] in mine:
             mine[a[2:]] = argv[i + 1]; i += 2
         else:
             rest.append(a); i += 1
     o, rest = draw.options(rest)
-    if len(rest) != 2 or not mine["palette"]:
+    if len(rest) != 3 or rest[0] not in ("still", "boil", "scene") or not mine["palette"]:
         sys.exit(__doc__)
-    name, out = rest
+    verb, name, out = rest
     pal = json.load(open(mine["palette"]))
     colours = {k: (rgb(v), dark_of(rgb(v))) if isinstance(v, str) else (rgb(v[0]), rgb(v[1]))
                for k, v in pal["colours"].items()}
@@ -86,22 +116,35 @@ def main(argv):
     box = lambda members: (np.min([V[np.unique(groups[g][1])].min(0) for g in members], 0),
                            np.max([V[np.unique(groups[g][1])].max(0) for g in members], 0))
     boxes = [box(s) for s in sets]
-    wear = {"board": "sage" if "sage" in colours else names[0],
-            "parts": "white" if "white" in colours else names[min(1, len(names) - 1)]}
-    def nearest(point):
-        pt = np.array([float(t) for t in point.split(",")])
-        return int(np.argmin([float(np.linalg.norm(np.maximum(0, np.maximum(lo - pt, pt - hi)))) for lo, hi in boxes]))
-    picked = {}
+    refs = references(mine["board"], boxes) if mine["board"] else {}
+
+    def which(what):
+        """the parts a WHAT names: numbers, points and reference designators, joined by +"""
+        found = []
+        for w in what.split("+"):
+            if w in refs:
+                found.append(refs[w])
+            elif "," in w:
+                pt = np.array([float(t) for t in w.split(",")])
+                found.append(min(range(len(boxes)), key=lambda k: gap(pt, *boxes[k])))
+            elif w.isdigit() and 1 <= int(w) <= len(sets):
+                found.append(int(w) - 1)
+            else:
+                known = f"; the board's are {', '.join(sorted(refs))}" if refs else "; give --board to use reference designators"
+                sys.exit(f"board_vmk.py: no part {w}{known}")
+        return found
+
+    plain = "white" if "white" in colours else names[0]
+    wear, picked = {"board": plain, "parts": plain}, {}
     for p in paint:
-        what, _, col = p.partition("=")
+        what, _, col = p.rpartition("=")
         if col not in colours:
             sys.exit(f"board_vmk.py: the palette has no colour {col}; it has {', '.join(names)}")
         if what in wear:
             wear[what] = col
-        elif "," in what:
-            picked[nearest(what)] = col
         else:
-            picked[int(what) - 1] = col
+            for k in which(what):
+                picked[k] = col
     of_group = {board: wear["board"]}
     for k, s in enumerate(sets):
         for g in s:
@@ -133,7 +176,7 @@ def main(argv):
     head = [l for l in open(f"{name}.obj").readlines()[:8] if l.startswith("#")]
     cmds = [f"open_vmk {os.path.abspath(name + '.stage.vmk')}"]
     for k, n in enumerate(used):
-        path = os.path.abspath(f"{name}.{n}.obj")
+        path = os.path.abspath(f"{out}.{n}.obj")
         with open(path, "w") as f:
             f.writelines(head)
             at, count = {}, 0
@@ -155,26 +198,45 @@ def main(argv):
     open(f"{out}.repl.log", "w").write(r.stdout + r.stderr)
     if r.returncode or not os.path.exists(f"{bundle}/scene.vmk"):
         sys.exit(f"board_vmk.py: vmk_repl exit {r.returncode}; see {out}.repl.log")
-
-    target = os.path.abspath(f"{out}.png")
-    if os.path.exists(target):
-        os.remove(target)
-    env = {"VMK_SIZE": o["size"], "VMK_OPEN": bundle, "VMK_PNG_EXPORT": target + ",transparent"}
-    rc = draw.run_vmk("vmk26", env, "wait 260\nquit\n", out)
-    if rc or not os.path.exists(target):
-        sys.exit(f"board_vmk.py: VMK exit {rc} and no {target}; see {out}.log")
+    named = {}
+    for ref, k in refs.items():
+        named.setdefault(k, []).append(ref)
     json.dump({"board": wear["board"],
-               "parts": [{"n": k + 1, "colour": picked.get(k, wear["parts"]),
+               "parts": [{"n": k + 1, "refs": sorted(named.get(k, [])), "colour": picked.get(k, wear["parts"]),
                           "box": [[round(float(v), 3) for v in lo], [round(float(v), 3) for v in hi]],
                           "solids": [groups[g][0] for g in s]} for k, (s, (lo, hi)) in enumerate(zip(sets, boxes))]},
               open(f"{out}.parts.json", "w"), indent=1)
-    print(f"{target}  {os.path.getsize(target)} bytes; {len(sets)} parts, {len(used)} colours: {', '.join(used)}")
-    if mine["fig"]:
-        figure(out, target, st, pal, o, labels, boxes, nearest, mine)
+    said = f"{len(sets)} parts, {len(used)} colours: {', '.join(used)}"
+    if verb == "scene":
+        print(f"{bundle}  {os.path.getsize(bundle + '/scene.vmk') / 1e6:.1f} MB; {said}")
+        return
+
+    target = os.path.abspath(f"{out}.{'png' if verb == 'still' else 'gif'}")
+    if os.path.exists(target):
+        os.remove(target)
+    env = {"VMK_SIZE": o["size"], "VMK_OPEN": bundle}
+    if verb == "still":
+        env["VMK_PNG_EXPORT"] = target + ",transparent"
+        rc = draw.run_vmk("vmk26", env, "wait 260\nquit\n", out)
+    else:
+        # as draw.py boil: wiggle.app's boil is a knob in the scene, 60 mm out along x. Pick it, turn it, record.
+        kx, ky = (int(v) for v in draw.Projector(st, W, H)((60.0 + st["mx"], -st["mz"], 1.5 + st["y0"])))
+        s = ["wait 40", "key TAB", f"mouse {kx} {ky}", "wait 2", "click", "wait 3", f"mouse {kx + 60} {ky}",
+             "key R", "wait 2", "key Z", "wait 2"]
+        s += ["mouse %d %d" % (kx + 60 * math.cos(math.radians(a)), ky - 60 * math.sin(math.radians(a)))
+              for a in range(20, 340, 20)]
+        s += ["click", "wait 900", "quit"]
+        env["VMK_GIF_EXPORT"] = f"{target},{int(o['frames'])}"
+        rc = draw.run_vmk("wiggle", env, "\n".join(s) + "\n", out)
+    if rc or not os.path.exists(target):
+        sys.exit(f"board_vmk.py: VMK exit {rc} and no {target}; see {out}.log")
+    print(f"{target}  {os.path.getsize(target)} bytes; {said}")
+    if mine["fig"] and verb == "still":
+        figure(out, target, st, o, labels, boxes, which, mine)
 
 
-def figure(out, target, st, pal, o, labels, boxes, nearest, mine):
-    """Cut the still to the drawing plus the pads, as draw.py's Fig finds it, and write the page's figure."""
+def figure(out, target, st, o, labels, boxes, which, mine):
+    """Cut the still to the drawing plus the pads and write the page's figure."""
     from PIL import Image
     im = Image.open(target).convert("RGBA")
     b = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
@@ -184,14 +246,14 @@ def figure(out, target, st, pal, o, labels, boxes, nearest, mine):
     cut.paste(im, (-box[0], -box[1]))
     name = os.path.basename(out)
     os.makedirs(mine["fig"], exist_ok=True)
-    cut.save(f"{mine['fig']}/{name}.webp", quality=95, method=6, exact=False)
+    cut.save(f"{mine['fig']}/{name}.webp", quality=95, method=6)
     P = draw.Projector(st, *im.size)
     labs = []
     for l in labels:
-        text, _, pts = l.partition("=")
+        text, _, whats = l.partition("=")
         to = []
-        for pt in pts.split(";"):
-            lo, hi = boxes[nearest(pt)]
+        for k in which(whats.replace(";", "+")):
+            lo, hi = boxes[k]
             x, y = P(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2] + 0.3 * (hi[2] - lo[2])))
             to.append([round(x - box[0], 1), round(y - box[1], 1)])
         labs.append({"text": text, "to": to})
