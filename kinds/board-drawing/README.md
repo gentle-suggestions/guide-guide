@@ -17,8 +17,9 @@ the layout itself (copper, layers), use KiCad's own plot.
 
 ## The pen
 
-`pen.json`, the house pen: stroke 1.1 px, amplitude 1 px, 8.6 waves per 100 px, a redraw every 480 ms. Chris set
-it on 11 December 2026 on the live tuning page (below).
+`pen.json`, the house pen: stroke 1.1 px, amplitude 0.75 px, 8.6 waves per 100 px, a redraw every 480 ms. Chris set
+it on 11 December 2026 on the live tuning page (below), and set the amplitude to 0.75 px, from 1, later the
+same day.
 
 The numbers are CSS px as the drawing is shown on the page. VMK's pen is in the px of its own window, and a page
 shrinks a recording to fit its column, so `draw.py` draws each recording with the pen divided by that scale. It
@@ -67,7 +68,7 @@ when turning the board is the point; a GIF is the default, and the still is what
 - The viewer is `vmk-scene.js`, `vmk_viewer.js` and `vmk_viewer.wasm` from VMK's `scripts/build_web.sh`, built with
   `VMK_WEB_EMBED=1`: an artifact serves no `.data` file, so the fonts go inside the `.wasm`. It serves no `.vmk`
   either: the scene is text, so publish `scene.vmk` as `scene.vmk.txt`.
-- On the element: `src="scene.vmk.txt" poster="still.png" pen-width="1.1" pen-amp="1" pen-freq="8.6" boil="0.48"`.
+- On the element: `src="scene.vmk.txt" poster="still.png" pen-width="1.1" pen-amp="0.75" pen-freq="8.6" boil="0.48"`.
   One finger or a mouse drag turns the drawing about the point it starts on; two fingers pan and zoom. It draws at
   most 30 frames a second, and none while nothing moves and the pen holds still.
 - Stop a plain wheel reaching the viewer, so the page scrolls over it (the listener at the end of `tune.tpl.html`).
