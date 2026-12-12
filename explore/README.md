@@ -18,13 +18,22 @@ everything, and cut paper shapes for callouts, focus and graphs. Light only.
   and shadow, the pulp tile) and the marker strokes.
 - `index.html` is the specimen, with dials for the numbers. Published as
   the artifact "Paper and marker" (index.html, paper.css, paper.js, the two
-  fonts, the Open Gorton licence, and `board/p-dock-ink.png`).
+  fonts, the Open Gorton licence, and `board/p-dock.webp`).
 - `letters.py` turns words into one SVG path a letter, to cut from paper.
   `BodoniModa.ttf` (SIL Open Font License, beside it) is the specimen's
   example face.
-- `board_paper.py` turns a VMK board drawing (`../../kinds/board-drawing`)
-  into paper: every part's outline in the render, worked out from the mesh
-  and the render's camera, and the render's lines alone as ink to lay over
-  them. `board/` holds what it wrote for the Dock Mini drawing; `--into
-  index.html` puts the figure into the specimen. It runs with
-  `~/.vmk-venv/bin/python` (numpy, Pillow).
+- `board_vmk.py` has VMK draw a board in a document's palette: each part
+  gets a VMK material made from one palette colour, and VMK shades it,
+  throws its shadows and inks it as it does any drawing. `paper.palette.json`
+  is this look's palette (ground, ink, shadow strength, pulp amount, the
+  colours). `--fig board --into index.html` cuts the still and puts the
+  figure into the specimen; `board/p-dock.webp` is the Dock Mini. It runs
+  with `~/.vmk-venv/bin/python` and uses `../../kinds/board-drawing/draw.py`
+  for the stage and the camera. Pulp needs a VMK build of the branch
+  `claude/pulp` (worktree `~/.cache/vmk26/wt/pulp`, build
+  `~/.cache/vmk26/wt/pulp-build/build`, given as `VMKBUILD`): there a
+  material carries a pulp amount. Any other build draws flat colour.
+- `board_paper.py` was the first try, kept for its mesh reading and part
+  grouping, which `board_vmk.py` uses: every part's outline in a render,
+  cut from paper under the render's lines. It lost VMK's shadows and
+  shading, so the specimen no longer uses it.
