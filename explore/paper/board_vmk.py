@@ -35,6 +35,8 @@ A palette file is the document's colours:
   --fig DIR             cut the picture to the drawing plus --pads and write the figure for a page: DIR/OUT.webp
                         for a still, DIR/OUT.gif for a boil (redrawn every pen.json ms, on the palette's ground),
                         and DIR/OUT.fig.html (the picture's address in it is DIR's name)
+                        The figure's data-frame is "x y W H": where VMK's whole frame sits in the cut picture's
+                        px, so a <vmk-scene> of the same view (the `scene` verb, same options) can be laid under it
   --label TEXT=WHAT[;WHAT...]   a label for the figure and the parts it leads to, each as for --paint; TEXT is
                         everything before the first =
   --into PAGE           also put the figure into PAGE, between <!--BOARD:OUT--> and <!--/BOARD:OUT-->
@@ -282,7 +284,8 @@ def figure(verb, out, target, st, o, labels, boxes, which, mine, ground):
             to.append([round(x - box[0], 1), round(y - box[1], 1)])
         labs.append({"text": text, "to": to})
     w, h = cut.size
-    fig = (f"<svg class=\"board\" viewBox=\"0 0 {w} {h}\" data-labels='{json.dumps(labs)}'>"
+    fig = (f"<svg class=\"board\" viewBox=\"0 0 {w} {h}\" data-frame=\"{-box[0]} {-box[1]} {im.size[0]} {im.size[1]}\" "
+           f"data-labels='{json.dumps(labs)}'>"
            f"<image href=\"{os.path.basename(os.path.normpath(mine['fig']))}/{pic}\" width=\"{w}\" height=\"{h}\"/></svg>")
     open(f"{mine['fig']}/{name}.fig.html", "w").write(fig + "\n")
     print(f"{mine['fig']}/{pic}  {w} x {h}, {os.path.getsize(mine['fig'] + '/' + pic)} bytes")
