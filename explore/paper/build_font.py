@@ -11,7 +11,8 @@ Micro, degree and ohm are cut with the letters' bit; the rest with the punctuati
 
 Open Gorton cuts some marks much heavier than its letters: the parentheses with a 148 bit
 against 71, and | [ ] { } / \\ ' ! ? $ & < > = between. slim_mark() cuts each of those with the
-letters' bit, in both weights; the dots stay.
+letters' bit, in both weights; the dots stay. Its colon and semicolon stand 275 high, their
+parts less than half a dot apart; lift_dot() raises the upper dot to the x-height, 500.
 
 Open Gorton Bold thickens its letters and figures (a 71 bit becomes 131) and leaves its
 punctuation at regular weight. --marks 29 makes the punctuation bold (bold_mark()), and the
@@ -323,7 +324,7 @@ def bold_mark(ch, contours, adv, e, letter):
     (parentheses), against 71 for the letters. A mark thinner than the bold letters' bit (letter)
     is thickened up to it, by e each side at most, which is what the letters got; a mark already
     that heavy stays. Dots and wedges take e. Then the room a bold mark needs: the parts of
-    " : ; = keep their gap, ! and ? keep theirs by shortening the upper part, * is cut larger and
+    " and = keep their gap, ! and ? keep theirs by shortening the upper part, * is cut larger and
     @ with a lighter bit so their insides stay open."""
     if ch == "*":
         x0, y0, x1, y1 = _box([p for c in contours for p in c])
@@ -338,14 +339,12 @@ def bold_mark(ch, contours, adv, e, letter):
         return contours, adv
     out = thicken(contours, e)
     adv += 2 * e
-    if ch in '":;=!?' and len(out) == 2:
+    if ch in '"=!?' and len(out) == 2:
         byx = ch == '"'
         lo, hi = sorted(out, key=lambda c: _box(c)[0 if byx else 1])
         if byx:
             hi = [(x + 2 * e, y) for x, y in hi]
             adv += 2 * e
-        elif ch in ":;":
-            hi = [(x, y + 2 * e) for x, y in hi]
         elif ch == "=":
             lo, hi = [(x, y - e) for x, y in lo], [(x, y + e) for x, y in hi]
         else:
@@ -354,6 +353,23 @@ def bold_mark(ch, contours, adv, e, letter):
             hi = [(x, y1 + (y - y1) * k) for x, y in hi]
         out = [lo, hi]
     return out, adv
+
+
+def lift_dot(contours, top):
+    """A mark whose top part is a dot standing over the rest, all of it under the x-height (: ;),
+    has that dot raised to sit with its top at top. Open Gorton stands these marks 275 high against
+    700 capitals, with less than half a dot between the parts, which at text sizes close up into
+    one fleck on the line."""
+    if len(contours) < 2:
+        return contours
+    boxes = [_box(c) for c in contours]
+    hi = max(range(len(boxes)), key=lambda i: boxes[i][3])
+    x0, y0, x1, y1 = boxes[hi]
+    w, h = x1 - x0, y1 - y0
+    under = all(b[3] < (y0 + y1) / 2 and b[0] < x1 and b[2] > x0 for i, b in enumerate(boxes) if i != hi)
+    if y1 >= top or not under or max(w, h) > 1.3 * min(w, h):
+        return contours
+    return [[(x, y + top - y1) for x, y in c] if i == hi else c for i, c in enumerate(contours)]
 
 
 # ---- the signs Open Gorton lacks, drawn as strokes of a round bit
@@ -594,6 +610,7 @@ def build(src, out, style, normal_amp, field_amp, space, family, copyright, bold
     bp = BoundsPen(gs)
     gs[cmap[ord("I")]].draw(bp)
     letter = bp.bounds[2] - bp.bounds[0]        # the letters' bit
+    xheight = f["OS/2"].sxHeight + bp.bounds[3] - f["OS/2"].sCapHeight   # moved as the capitals' top is
     mark = {g: chr(cp) for cp, g in cmap.items() if cp > 32 and not chr(cp).isalnum()}
     thin = mark if marks else {}        # the marks a Bold left at regular weight
 
@@ -614,6 +631,8 @@ def build(src, out, style, normal_amp, field_amp, space, family, copyright, bold
                 contours, adv = slim_mark(contours, adv, letter)
             if name in thin and contours:
                 contours, adv = bold_mark(thin[name], contours, adv, marks, letter)
+            if name in mark and contours:
+                contours = lift_dot(contours, xheight)
             yield gi, name, contours, adv
         if not subset:      # the signs the source lacks
             for n, (name, (cps, contours, adv)) in enumerate(signs(f, gs, dict(cmap), hmtx, cff, marks).items()):
