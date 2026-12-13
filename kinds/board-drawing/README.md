@@ -86,10 +86,10 @@ when turning the board is the point; a GIF is the default, and the still is what
 | A VMK web site folder | `--site` or `VMKSITE`, for `tune`; built with `VMK_WEB_EMBED=1` |
 | Pillow | for `Fig` |
 
-As of 11 December 2026 two things this kind uses are on branches of VMK, not on its main: the pen that wobbles
-along runs of edges (`claude/pen-runs`), and the viewer's pen, boil, pivot and frame cap with the embed build
-(`claude/viewer-boil`, which holds both). With VMK's main, rings and arcs made of short edges stand still, and
-`tune` has no build to use.
+VMK's main has had the pen that wobbles along runs of edges and the viewer's pen, boil, pivot and frame cap
+since 12 December 2026, so the default build draws with them. A web viewer built with `VMK_WEB_EMBED=1` is at
+`~/.cache/vmk26/wt/pulp-build/build-web/site`; the shared web build (`~/.cache/vmk26/build-web`) dates from
+September and has none of it.
 
 ## Checks
 
