@@ -59,6 +59,13 @@ minutes; on the Mac it installs and builds nothing. On both it draws a test boar
 what is missing. In a cloud session the first run stops at VMK-26, which is private: add shieldyguy/VMK-26 to the
 session (the add_repo tool, read access), clone it where that tool says, and run `setup.sh` again.
 
+A board's mesh is made from its KiCad file by `draw.py mesh` (below). That needs KiCad and the parts library that
+holds the board's part models. The Mac has both. A cloud session has them in the environment named Open
+Electronics and not in the default one; there `setup.sh` also installs stepclean (private as well: add
+shieldyguy/stepclean the same way) and the STEP converter's libraries, about a minute more, and makes the
+example's mesh from its KiCad file as a test. The table's `mesh tools` row says whether a machine can; one that
+cannot draws a mesh made elsewhere.
+
 Make a work folder beside the page's folder and copy the board's mesh into it as `NAME.obj`; `board_vmk.py`
 reads and writes in the folder it is run in. Then, in the work folder:
 
@@ -97,8 +104,9 @@ Running it again replaces the figure in the page.
 - The work folder also gets `NAME.flat.obj`, `NAME.stage.vmk/`, one `OUT.<colour>.obj` per colour, `OUT.vmk/`,
   `OUT.stage.json`, `OUT.parts.json` (every part, its reference designators and its colour) and logs. None of
   them is published.
-- The mesh comes from `../../kinds/board-drawing/draw.py mesh BOARD.kicad_pcb NAME`, which needs KiCad and
-  stepclean. A machine without them (setup.sh's table says) uses a mesh made elsewhere. A fabbed board's files are
+- The mesh comes from `~/.vmk-venv/bin/python ../../kinds/board-drawing/draw.py mesh BOARD.kicad_pcb NAME`, run in
+  the work folder: `NAME.obj`, about half a minute. It stops and names the parts when a part's model file is not
+  in the machine's parts library (`GS_LIB`); `--partial` makes the mesh without them. A fabbed board's files are
   read where they are; write only into the work folder.
 - `example/` holds the Dock Mini's mesh and board file (copied 12 December 2026) to try all of this on. In its
   board file J2 is `USB-C`, J3 `OUT` and J4 `SUSTAIN` (two jacks on one footprint), J1 `DEBUG`, J5 `DSP_AUDIO`,

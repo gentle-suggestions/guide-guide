@@ -17,7 +17,7 @@ file. The markdown in this repo is for the agents who build the guides.
 | `kinds/case-explorer/` | An enclosure and what is in it as a 3D model the reader turns: each sheet metal part, board and piece of hardware can be shown, ghosted or hidden, pulled apart and picked. Under it the numbers, the hardware table, what is open and the drawings. `build.py` builds it from qfold's meshes. |
 | `kinds/board-drawing/` | Not a page but a figure for any page: a board's CAD as a hand-drawn line drawing by VMK'26, a still or a short loop with the pen boiling, cut to the page and labelled from the board's own coordinates. Holds the house pen (`pen.json`), a built copy of VMK's web viewer (`viewer/`) and how to put it in an artifact. |
 | `explore/paper/` | Paper and marker, a second look beside the house style: marker lettering, cut paper, and boards drawn by VMK in the page's colours with parts picked out. Used when Chris asks for it by name. `README.md` there is the guide to making a page in it. |
-| `setup.sh` | What a machine needs for VMK to draw a board, on the Mac or in a cloud session: it checks, on Linux installs and builds, and draws a test board. `setup.sh --check` prints the table only. |
+| `setup.sh` | What a machine needs for VMK to draw a board, on the Mac or in a cloud session: it checks, on Linux installs and builds, and draws a test board. Where there is KiCad it also checks (on Linux, installs) what makes a board's mesh from its KiCad file, and makes one as a test. `setup.sh --check` prints the table only. |
 
 ## Making a guide
 

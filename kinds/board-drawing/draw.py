@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """draw.py VERB ... — a board's CAD as a VMK line drawing for a page: the mesh, a still, a boiling GIF, a live viewer
 
-  draw.py mesh BOARD.kicad_pcb NAME         NAME.obj: KiCad's STEP, stepclean, VMK's STEP converter (z up, mm)
+  draw.py mesh BOARD.kicad_pcb NAME         NAME.obj: KiCad's STEP, stepclean, VMK's STEP converter (z up, mm).
+                                            It stops when a part's model file is not on the machine; --partial
+                                            makes the mesh without those parts
   draw.py still NAME OUT [options]          OUT.png: NAME.obj drawn on white paper in the house pen
   draw.py boil NAME OUT [options]           OUT.gif: the same view with the pen boiling, a looping recording
   draw.py scene NAME OUT.vmk [options]      the same drawing saved as a .vmk bundle, for the live viewer
@@ -25,7 +27,8 @@ Everything is read from and written to the folder it is run in. NAME.obj is a me
 group per part: VMK welds only inside a group, and a mesh with its groups stripped loses its thin walls.
 From Python: `from draw import Fig, Projector` cuts a render to its drawing and lays labels over it (README).
 
-Needs: KiCad and stepclean (mesh); a VMK build (VMKBUILD, default ~/.cache/vmk26/build); VMK's source (VMK) for
+Needs: for mesh, KiCad (KICAD_CLI) with the parts library's models (GS_LIB), stepclean (on the PATH or where
+setup.sh installs it) and OCP 7.9 and trimesh in ~/.vmk-venv; a VMK build (VMKBUILD, default ~/.cache/vmk26/build); VMK's source (VMK) for
 its STEP converter; for tune, a VMK web site folder built with VMK_WEB_EMBED=1 (--site or VMKSITE; default the
 built copy in viewer/, whose VERSION says which VMK it is). VMK opens a
 window, hidden, and needs the display awake: draw.py wakes it. On Linux VMK draws on a virtual screen (xvfb-run)
@@ -178,7 +181,7 @@ class Fig:
 def options(argv):
     o = {"size": "1100x800", "width": None, "pads": "40,40,40,40", "shown": None, "dist": "0.8", "persp": False,
          "quat": QUAT, "lift": "0", "no-shadow": False, "frames": "8", "site": os.environ.get("VMKSITE", f"{HERE}/viewer"),
-         "name": "A board"}
+         "name": "A board", "partial": False}
     rest, i = [], 0
     while i < len(argv):
         a = argv[i]
@@ -326,20 +329,34 @@ def record(kind, name, out, o):
     print(f"{target}  {os.path.getsize(target)} bytes")
 
 
-def mesh(board, name):
+def mesh(board, name, partial=False):
     conv = f"{VMK}/scripts/vmk_stepconv.py"
-    if not os.path.exists(conv):
-        sys.exit(f"draw.py: no {conv}; set VMK to VMK's source folder")
-    steps = [[KICAD, "pcb", "export", "step", "--force", "--subst-models", "--no-dnp",
-              "-D", f"GS_LIB={os.environ.get('GS_LIB', HOME + '/parts/kicad')}", "-o", f"{name}.step", board],
-             ["stepclean", "board", f"{name}.step"],
-             [f"{HOME}/.vmk-venv/bin/python3", conv, f"{name}.cleaned.step", f"{name}.obj", "--quality", "fine",
-              "--engine", "ocp"]]
-    for s in steps:
+    py = f"{HOME}/.vmk-venv/bin/python3"
+    clean = shutil.which("stepclean") or f"{HOME}/.cache/vmk26/stepclean-venv/bin/stepclean"
+    lack = [w for w, there in (("KiCad's kicad-cli (KICAD_CLI)", os.path.exists(KICAD)),
+                               ("stepclean", os.path.exists(clean)),
+                               (f"VMK's STEP converter {conv} (VMK)", os.path.exists(conv))) if not there]
+    if lack:
+        sys.exit(f"draw.py mesh: this machine has no {', no '.join(lack)}; setup.sh at the top of this repo says "
+                 f"what is missing and installs what it can")
+    lib = os.environ.get("GS_LIB", HOME + "/parts/kicad")
+    r = subprocess.run([KICAD, "pcb", "export", "step", "--force", "--subst-models", "--no-dnp",
+                        "-D", f"GS_LIB={lib}", "-o", f"{name}.step", board], capture_output=True, text=True)
+    said = r.stdout + r.stderr
+    gone = [l.split(" for ", 1)[1].rstrip(". ") for l in said.splitlines() if l.startswith("Could not add 3D model for ")]
+    if r.returncode or not os.path.exists(f"{name}.step"):
+        sys.exit(f"draw.py mesh: kicad-cli exit {r.returncode}\n{said[-1500:]}")
+    if gone:
+        print(f"draw.py mesh: {len(gone)} parts have a model named in the board file that is not on this machine "
+              f"(GS_LIB is {lib}): {' '.join(gone)}")
+        if not partial:
+            sys.exit("draw.py mesh: stopped, the drawing would lack them. --partial makes the mesh without them")
+    for s in ([clean, "board", f"{name}.step"],
+              [py, conv, f"{name}.cleaned.step", f"{name}.obj", "--quality", "fine", "--engine", "ocp"]):
         if subprocess.run(s).returncode:
             sys.exit(f"draw.py: failed: {' '.join(s[:4])} ...")
     groups = sum(1 for l in open(f"{name}.obj") if l.startswith("g "))
-    print(f"{name}.obj  {groups} groups")
+    print(f"{name}.obj  {groups} groups" + (f", without {len(gone)} parts" if gone else ""))
     if not groups:
         sys.exit("draw.py: the mesh has no OBJ groups; VMK would weld the parts together and lose thin walls")
 
@@ -390,7 +407,7 @@ def main():
     if len(rest) < need[verb]:
         sys.exit(f"draw.py {verb}: too few arguments; see draw.py --help")
     if verb == "mesh":
-        mesh(*rest[:2])
+        mesh(*rest[:2], partial=o["partial"])
     elif verb in ("still", "boil"):
         record(verb, rest[0], rest[1], o)
     elif verb == "scene":

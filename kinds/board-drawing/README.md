@@ -82,14 +82,17 @@ when turning the board is the point; a GIF is the default, and the still is what
 |---|---|
 | KiCad's `kicad-cli`, `stepclean` | for `mesh` |
 | A VMK build | `VMKBUILD`, default `~/.cache/vmk26/build`: `vmk26`, `wiggle`, `vmk_repl` (`.app` bundles on the Mac) |
-| VMK's source | `VMK`, for `scripts/vmk_stepconv.py`; `~/.vmk-venv` runs it |
+| VMK's source | `VMK`, for `scripts/vmk_stepconv.py`; `~/.vmk-venv` runs it, with `cadquery-ocp` 7.9 and `trimesh` |
 | A VMK web site folder | for `tune`: `viewer/` here, or `--site` / `VMKSITE` for another, built with `VMK_WEB_EMBED=1` |
 | Pillow | for `Fig` |
 
 `../../setup.sh` checks all of this on a machine and prints a table. In a cloud session (Ubuntu) it also installs
 the packages, clones and builds VMK and draws a test board; there VMK draws on a virtual screen (`xvfb-run`), and
 `draw.py` opens the window twice as large so the pictures are the size the Mac's are. `mesh` needs KiCad
-(`KICAD_CLI`) and stepclean wherever it runs.
+(`KICAD_CLI`), the parts library's models (`GS_LIB`), stepclean, and OCP 7.9 and trimesh in `~/.vmk-venv` (VMK's converter does not run on OCP 8) wherever it
+runs; on a Linux machine that has KiCad, `setup.sh` installs the last three and makes the example's mesh as a
+test. `mesh` stops when a part's model file is not on the machine and names the parts; `--partial` goes on
+without them.
 
 VMK's main has had the pen that wobbles along runs of edges and the viewer's pen, boil, pivot and frame cap
 since 12 December 2026, so the default build draws with them. `viewer/` is a built copy of the web viewer from
