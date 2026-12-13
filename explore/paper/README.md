@@ -108,6 +108,10 @@ Running it again replaces the figure in the page.
 strength and the pulp amount. A document with its own colours gets its own palette file and the same values in
 its page's `:root`.
 
+Piña is a second palette, an option and not the default: `pina.css`, linked after `paper.css`, and
+`pina.palette.json` for `--palette`. A light grey ground, a slate ink, grey paper, and teal and yellow as the two
+accents (`--grey`, `--teal`, `--yellow`; a board is painted `board=grey`, its parts stay `light`).
+
 A drawing the reader can turn: `../../kinds/board-drawing/README.md`, "A live drawing the reader can turn". The
 built viewer is in `../../kinds/board-drawing/viewer/`; the scene is `OUT.vmk/scene.vmk`, published as
 `scene.vmk.txt`.

@@ -9,6 +9,10 @@ drawn here, in its hand (signs()): micro, degree, ohm, plus-minus, minus, times,
 and em dashes, curly quotes, and an ellipsis of three full stops (Open Gorton's own is one dot).
 Micro, degree and ohm are cut with the letters' bit; the rest with the punctuation's.
 
+Open Gorton cuts some marks much heavier than its letters: the parentheses with a 148 bit
+against 71, and | [ ] { } / \\ ' ! ? $ & < > = between. slim_mark() cuts each of those with the
+letters' bit, in both weights; the dots stay.
+
 Open Gorton Bold thickens its letters and figures (a 71 bit becomes 131) and leaves its
 punctuation at regular weight. --marks 29 makes the punctuation bold (bold_mark()), and the
 drawn signs with it, so everything in the Bold is bold.
@@ -289,6 +293,31 @@ def bit_of(contours):
     return min(med(pos), med(neg))      # the paper is the nearer side
 
 
+def slim_mark(contours, adv, letter):
+    """A mark cut heavier than the letters, slimmed to the letters' bit. Open Gorton cuts
+    ( ) | [ ] { } / \\ ' ! ? $ & < > = with a bit up to twice the letters' (148 against 71 for the
+    parentheses). The strokes keep their left edge and their height, the advance narrows by what
+    came off, and a dot (the one under ! and ?, the full stop) stays as cut."""
+    e = (bit_of(contours) - letter) / 2
+    if e < 1:
+        return contours, adv
+    area = lambda c: sum(c[i - 1][0] * c[i][1] - c[i][0] * c[i - 1][1] for i in range(len(c))) / 2
+    ink = 1 if area(max(contours, key=lambda c: abs(area(c)))) > 0 else -1
+    def dot(c):         # filled, about round, no bigger than two bits
+        x0, y0, x1, y1 = _box(c)
+        w, h = x1 - x0, y1 - y0
+        return area(c) * ink > 0 and max(w, h) < 2 * (letter + 2 * e) and max(w, h) < 1.3 * min(w, h)
+    strokes = [c for c in contours if not dot(c)]
+    if not strokes:
+        return contours, adv
+    y0 = min(_box(c)[1] for c in strokes); y1 = max(_box(c)[3] for c in strokes)
+    slim = embolden(strokes, -e)
+    v0 = min(_box(c)[1] for c in slim); v1 = max(_box(c)[3] for c in slim)
+    k = (y1 - y0) / (v1 - v0)
+    slim = iter([[(x, y0 + (y - v0) * k) for x, y in c] for c in slim])
+    return [[(x - e, y) for x, y in c] if dot(c) else next(slim) for c in contours], adv - 2 * e
+
+
 def bold_mark(ch, contours, adv, e, letter):
     """A punctuation mark made bold. Open Gorton cuts its marks with many bits, from 44 (_) to 148
     (parentheses), against 71 for the letters. A mark thinner than the bold letters' bit (letter)
@@ -565,7 +594,8 @@ def build(src, out, style, normal_amp, field_amp, space, family, copyright, bold
     bp = BoundsPen(gs)
     gs[cmap[ord("I")]].draw(bp)
     letter = bp.bounds[2] - bp.bounds[0]        # the letters' bit
-    thin = {g: chr(cp) for cp, g in cmap.items() if marks and cp > 32 and not chr(cp).isalnum()}   # the marks a Bold left at regular weight
+    mark = {g: chr(cp) for cp, g in cmap.items() if cp > 32 and not chr(cp).isalnum()}
+    thin = mark if marks else {}        # the marks a Bold left at regular weight
 
     order, glyphs, metrics, variations = [], {}, {}, {}
     base, alts = [], [[] for _ in range(ALTS - 1)]
@@ -580,6 +610,8 @@ def build(src, out, style, normal_amp, field_amp, space, family, copyright, bold
             adv = space if space and name == cmap.get(32) else hmtx[name][0]   # Open Gorton's space is a whole letter wide
             if bolder and contours:
                 contours, adv = embolden(contours, bolder), adv + 2 * bolder
+            if name in mark and contours:
+                contours, adv = slim_mark(contours, adv, letter)
             if name in thin and contours:
                 contours, adv = bold_mark(thin[name], contours, adv, marks, letter)
             yield gi, name, contours, adv

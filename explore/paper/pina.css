@@ -1,0 +1,10 @@
+/* Piña: a palette option for paper and marker, not its default. Link it after paper.css.
+   Five colours: 393E41 D3D0CB E7E5DF 44BBA4 E7BB41. The lightest is the ground, the darkest the ink,
+   the grey is the paper and a board's body, teal and yellow are the two accents. --soft is the ink
+   lightened for captions. pina.palette.json holds the same colours for board_vmk.py. */
+:root{
+  --ground:#e7e5df;
+  --ink:#393e41;
+  --soft:#666a6c;
+  --white:#d3d0cb; --grey:#d3d0cb; --teal:#44bba4; --yellow:#e7bb41;
+}
