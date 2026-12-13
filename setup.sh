@@ -12,6 +12,10 @@
 #                     (~/.cache/vmk26/stepclean-venv), and OCP 7.9 and trimesh into ~/.vmk-venv for VMK's STEP
 #                     converter (the two need different OCP versions; 570 and 360 MB, a minute in all); then
 #                     it makes the example board's mesh from its KiCad file and counts its OBJ groups.
+#                     The Open Electronics environment's setup script runs this as a session starts, when
+#                     guide-guide is among the session's repositories. The environment's variables are not
+#                     set then; that script takes KICAD_CLI and GS_LIB from /opt/gs/env.sh, which the tools'
+#                     bootstrap writes. Its output is at the end of /var/log/gs-setup.log.
 #                     The Mac: installs nothing and builds nothing (the build there is shared, VMK's
 #                     scripts/build.sh makes it); it draws the example and prints the table.
 #   setup.sh --check  changes nothing and draws nothing: the table only

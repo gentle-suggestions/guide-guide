@@ -117,13 +117,15 @@ It needs KiCad, the parts library that holds the board's part models, stepclean 
 libraries. `setup.sh`'s `mesh tools` row says whether the machine has them and what is missing.
 
 - The Mac has all of it.
-- A cloud session needs the environment named Open Electronics, which names where KiCad and the library go
-  (`KICAD_CLI`, `GS_LIB`), and five private repositories of shieldyguy, each added with add_repo (read) and
-  cloned where that tool says: VMK-26, stepclean, tools, parts (6 GB, a minute) and kicad (added, not cloned).
-  KiCad and the library are on the machine only when tools was attached as the session started. In a session
-  started from this repo alone: `bash <tools>/cloud/bootstrap.sh --only repos fork env` installs them, 20
-  seconds. Then `setup.sh`: it installs stepclean and the converter's libraries, about a minute more, and makes
-  the example's mesh from its board file as a test.
+- A cloud session needs the environment named Open Electronics and six repositories of shieldyguy selected when
+  the session starts: guide-guide, tools, VMK-26, stepclean, parts (6 GB) and kicad. The environment's setup
+  script then installs KiCad and the library and runs `setup.sh`, three and a half minutes. `setup.sh --check` shows whether the session started ready; the table from the start
+  is at the end of `/var/log/gs-setup.log`.
+- A cloud session on Open Electronics started without them: add each with add_repo (read) and clone VMK-26,
+  stepclean, tools and parts where that tool says (kicad is added, not cloned). Then
+  `bash <tools>/cloud/bootstrap.sh --only repos fork env` installs KiCad and the library, 20 seconds, and
+  `setup.sh` installs stepclean and the converter's libraries, about a minute more, and makes the example's
+  mesh from its board file as a test.
 - A machine without KiCad draws a mesh made elsewhere.
 
 `paper.palette.json` is this look's palette: the same six colours as `paper.css`, the ground, the ink, the shadow
