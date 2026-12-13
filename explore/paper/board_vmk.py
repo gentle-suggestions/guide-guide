@@ -34,7 +34,8 @@ A palette file is the document's colours:
   --join MM             solids whose boxes come within this of each other are one part (default 0.02)
   --fig DIR             still only: cut the picture to the drawing plus --pads and write DIR/OUT.webp and
                         DIR/OUT.fig.html, the figure for a page (the picture's address in it is DIR's name)
-  --label TEXT=WHAT[;WHAT...]   a label for the figure and the parts it leads to, each as for --paint
+  --label TEXT=WHAT[;WHAT...]   a label for the figure and the parts it leads to, each as for --paint; TEXT is
+                        everything before the first =
   --into PAGE           also put the figure into PAGE, between <!--BOARD:OUT--> and <!--/BOARD:OUT-->
   draw.py's own options pass through: --size --width --pads --shown --dist --persp --quat --lift --no-shadow
   --frames
@@ -92,6 +93,8 @@ def references(path, boxes, reach=2.0):
 
 
 def main(argv):
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        print(__doc__); return
     mine = {"palette": "", "join": "0.02", "fig": "", "into": "", "board": ""}
     paint, labels, rest, i = [], [], [], 0
     while i < len(argv):

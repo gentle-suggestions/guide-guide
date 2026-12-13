@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TITLE</title>
+<title>TITLE</title><!-- the page's title, here and in the h1 -->
 <link rel="stylesheet" href="paper.css">
 <style>
 /* this page's own layout; the look itself is paper.css */
@@ -35,6 +35,7 @@ section{display:flex;flex-direction:column;gap:16px;min-width:0}
   <section>
     <div class="head"><h2>The numbers</h2><div class="rule"></div></div>
     <p>A paragraph in marker lettering. Paper is for the few things the reader should pick up.</p>
+    <!-- number tiles: only for numbers the work's own files give; a page without them drops the row -->
     <div class="tiles">
       <div class="paper" style="--paper:var(--sky)"><b>$0.00</b><span class="small">what the number is</span></div>
       <div class="paper"><b>0 %</b><span class="small">what the number is</span></div>
@@ -57,6 +58,8 @@ section{display:flex;flex-direction:column;gap:16px;min-width:0}
       <div class="paper" style="--paper:var(--sage)"><span class="tag">Not checked</span><h3>What is not known</h3><p class="small">What would settle it.</p></div>
     </div>
   </section>
+
+  <p class="small soft">Where this page came from: the files it was made from, and the date.</p>
 </main>
 <script src="paper.js"></script>
 </body>
