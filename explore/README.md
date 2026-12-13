@@ -1,8 +1,11 @@
 # explore
 
-A candidate look for guides, worked on beside the house style and not part
-of it. Nothing under `house/` or `kinds/` reads this folder, and no guide is
-built from it. A guide is still made with `house/` and its kind.
+A second look for pages, worked on beside the house style and not part of
+it. Nothing under `house/` or `kinds/` reads this folder. A guide is still
+made with `house/` and its kind unless Chris asks for this look.
+
+To make a page in it: `paper/README.md`. The rest of this file says what
+each file in `paper/` is.
 
 ## paper/: paper and marker
 
@@ -15,7 +18,9 @@ everything, and cut paper shapes for callouts, focus and graphs. Light only.
   axes, so wiggled text is real text; `--wiggle` sets the amount.
 - `paper.css` is the look: the tokens, the type, the boil and the drift.
 - `paper.js` draws the paper (cut, folds, the one black layer that is shade
-  and shadow, the pulp tile) and the marker strokes.
+  and shadow, the pulp tile), the marker strokes and a board picture's
+  labels.
+- `starter.html` is the page to start a new one from.
 - `index.html` is the specimen, with dials for the numbers. Published as
   the artifact "Paper and marker" (index.html, paper.css, paper.js, the two
   fonts, the Open Gorton licence, and `board/p-dock.webp`).
@@ -36,11 +41,11 @@ everything, and cut paper shapes for callouts, focus and graphs. Light only.
   is the Dock Mini. It runs with `~/.vmk-venv/bin/python` and uses
   `../../kinds/board-drawing/draw.py` for the stage and the camera.
   Pulp is in VMK's main since 2026-12-12: a material carries a pulp amount.
-  The default build (`~/.cache/vmk26/build`, VMK's `scripts/build.sh`) has
-  it. A web viewer with pulp is at
-  `~/.cache/vmk26/wt/pulp-build/build-web/site`; the shared web build
-  (`~/.cache/vmk26/build-web`) dates from September and has no pulp. An
-  older build draws flat colour.
+  The default build (`~/.cache/vmk26/build`) has it, and so does the built
+  web viewer in `../kinds/board-drawing/viewer/`. An older build draws flat
+  colour. `../setup.sh` checks a machine, and on a cloud session builds VMK.
+- `example/` is the Dock Mini's mesh and board file, copied 12 December
+  2026, for trying `board_vmk.py` and for `setup.sh`'s test drawing.
 - `board_paper.py` was the first try, kept for its mesh reading and part
   grouping, which `board_vmk.py` uses: every part's outline in a render,
   cut from paper under the render's lines. It lost VMK's shadows and

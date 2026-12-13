@@ -24,10 +24,6 @@ section{display:flex;flex-direction:column;gap:16px;min-width:0}
 .shapes b{font:700 17px/1.2 var(--f)}
 .paths{display:block;width:100%;height:auto;overflow:visible}
 .paths .paper{cursor:pointer}
-.board{display:block;width:100%;height:auto;overflow:visible}
-.board .labels{pointer-events:none}
-.board .labels text{font-family:var(--f);font-weight:700;fill:var(--ink);letter-spacing:.03em}
-.board .labels path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:1.5}
 .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
 .notes .paper{display:flex;flex-direction:column;gap:6px}
 .tag{font-size:12px;color:var(--soft)}
@@ -236,27 +232,6 @@ figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
     function tell(t){ b.querySelector('b').textContent=t; Paper.reseed(b) }
     function done(ok){ tell(ok?'Copied':'Select the line below'); setTimeout(function(){ tell('Copy settings') },1600) }
     try{ navigator.clipboard.writeText(text).then(function(){ done(true) },function(){ done(false) }) }catch(err){ done(false) }
-  });
-
-  // the board: a VMK picture; its labels are marker, sized to the page, each led to its parts
-  document.querySelectorAll('.board').forEach(function(svg){
-    var LABELS=JSON.parse(svg.dataset.labels||'[]'), H=svg.viewBox.baseVal.height;
-    var g=el('g',{'class':'labels'}); svg.appendChild(g);
-    Paper.onredraw(function(){
-      while(g.firstChild) g.removeChild(g.firstChild);
-      var k=svg.clientWidth/svg.viewBox.baseVal.width, w=Paper.num(svg,'--wiggle',.07);
-      if(!k||svg.clientWidth<520) return;          // too small to label
-      LABELS.forEach(function(L,i){
-        var x=0, size=13/k, y=H-14/k;
-        L.to.forEach(function(t){ x+=t[0]/L.to.length });
-        x+=60/k;                                   // the text sits right of its parts, under the board
-        L.to.forEach(function(t,j){
-          var p=el('path',{});
-          g.appendChild(p); Paper.mark(p,[[x+(j-(L.to.length-1)/2)*40/k,y-size*1.25],t],{amp:2*w/k,wave:45/k,seed:61+i*3+j});
-        });
-        g.appendChild(el('text',{x:x,y:y,'font-size':size.toFixed(1),'text-anchor':'middle'},L.text));
-      });
-    });
   });
 
   // a drawn path is cut again when it is tapped

@@ -214,7 +214,7 @@ def main(argv):
     target = os.path.abspath(f"{out}.{'png' if verb == 'still' else 'gif'}")
     if os.path.exists(target):
         os.remove(target)
-    env = {"VMK_SIZE": o["size"], "VMK_OPEN": bundle}
+    env = {"VMK_SIZE": f"{W}x{H}", "VMK_OPEN": bundle}
     if verb == "still":
         env["VMK_PNG_EXPORT"] = target + ",transparent"
         rc = draw.run_vmk("vmk26", env, "wait 260\nquit\n", out)

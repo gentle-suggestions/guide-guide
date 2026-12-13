@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE</title>
+<link rel="stylesheet" href="paper.css">
+<style>
+/* this page's own layout; the look itself is paper.css */
+body{padding:30px 18px 90px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:58px}
+header{display:flex;flex-direction:column;gap:16px;padding-top:10px}
+header p{font-size:17px;line-height:1.5;max-width:46ch}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+.head{display:flex;flex-direction:column;gap:4px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.tiles b{display:block;font:700 26px/1.15 var(--f)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
+.notes .paper{display:flex;flex-direction:column;gap:6px}
+.tag{font-size:12px;color:var(--soft)}
+@media (max-width:640px){
+  main{gap:46px}
+  .notes{grid-template-columns:1fr;gap:20px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 class="boil">TITLE</h1>
+    <p>What this page is about, in a sentence or two.</p>
+  </header>
+
+  <section>
+    <div class="head"><h2>The numbers</h2><div class="rule"></div></div>
+    <p>A paragraph in marker lettering. Paper is for the few things the reader should pick up.</p>
+    <div class="tiles">
+      <div class="paper" style="--paper:var(--sky)"><b>$0.00</b><span class="small">what the number is</span></div>
+      <div class="paper"><b>0 %</b><span class="small">what the number is</span></div>
+      <div class="paper" style="--paper:var(--salmon)"><b>0 mA</b><span class="small">what the number is</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>The board</h2><div class="rule"></div></div>
+    <p>What the reader is looking at, and which parts are picked out.</p>
+    <!--BOARD:board-->
+    <!--/BOARD:board-->
+  </section>
+
+  <section>
+    <div class="head"><h2>What is open</h2><div class="rule"></div></div>
+    <div class="notes">
+      <div class="paper" style="--paper:var(--butter)"><span class="tag">Your word</span><h3>A decision</h3><p class="small">What it is and what it waits for.</p></div>
+      <div class="paper"><span class="tag">Clean</span><h3>A check that passed</h3><p class="small">What was checked and what it found.</p></div>
+      <div class="paper" style="--paper:var(--sage)"><span class="tag">Not checked</span><h3>What is not known</h3><p class="small">What would settle it.</p></div>
+    </div>
+  </section>
+</main>
+<script src="paper.js"></script>
+</body>
+</html>

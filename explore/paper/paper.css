@@ -83,3 +83,10 @@ svg .paper.is-drawn{opacity:0}   /* the drawn path stays, unseen, to be measured
 .rule{position:relative;height:12px}
 .rule svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .mk{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* a board drawn by VMK (board_vmk.py --fig writes the <svg class="board">): the picture, and over it
+   the labels, which paper.js draws in marker and leads to their parts */
+.board{display:block;width:100%;height:auto;overflow:visible}
+.board .labels{pointer-events:none}
+.board .labels text{font-family:var(--f);font-weight:700;fill:var(--ink);letter-spacing:.03em}
+.board .labels path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:1.5}

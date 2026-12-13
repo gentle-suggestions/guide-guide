@@ -19,6 +19,8 @@
            SVG group: the area under a graph, or a strip along it (Paper.band()).
    Marker  Paper.line() turns a polyline into a wobbling marker stroke; class "rule" is a ruled
            line across its box. Inside a .boil element a stroke is redrawn every frame of the boil.
+   Board   <svg class="board" data-labels='...'> is a picture of a board drawn by VMK (board_vmk.py
+           --fig writes it); its labels are drawn here in marker, each led to its parts.
 
    The numbers come from CSS custom properties on the element or anything above it:
      --wiggle   0..1   how unsteady the cut and the strokes are (the same number the type uses)
@@ -773,6 +775,32 @@
     var p = params(el);
     mark(svg.firstChild, [[2, H / 2], [W - 2, H / 2]], { amp: 2.4 * p.wiggle, wave: 45, seed: p.seed });
   }
+  /* A board picture's labels: <svg class="board" data-labels='[{"text": "USB-C", "to": [[x, y]]}]'>, as
+     board_vmk.py --fig writes it, x and y in the picture's own px. Each label is marker lettering under
+     the board with a marker line to each of its parts, sized to the page; a board shown narrower than
+     520 px has none. */
+  function drawBoard(svg) {
+    var labels, g = svg.querySelector('g.labels');
+    try { labels = JSON.parse(svg.dataset.labels || '[]'); } catch (e) { return; }
+    if (!g) { g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'labels'); svg.appendChild(g); }
+    while (g.firstChild) g.removeChild(g.firstChild);
+    var vb = svg.viewBox.baseVal, k = svg.clientWidth / vb.width, w = num(svg, '--wiggle', 0.07);
+    if (!k || svg.clientWidth < 520) return;
+    labels.forEach(function (L, i) {
+      var x = 0, size = 13 / k, y = vb.height - 14 / k;
+      L.to.forEach(function (t) { x += t[0] / L.to.length; });
+      x += 60 / k;                                   // the text sits right of its parts, under the board
+      L.to.forEach(function (t, j) {
+        var p = document.createElementNS(NS, 'path');
+        g.appendChild(p);
+        mark(p, [[x + (j - (L.to.length - 1) / 2) * 40 / k, y - size * 1.25], t], { amp: 2 * w / k, wave: 45 / k, seed: 61 + i * 3 + j });
+      });
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('font-size', size.toFixed(1)); t.setAttribute('text-anchor', 'middle');
+      t.textContent = L.text;
+      g.appendChild(t);
+    });
+  }
   var hooks = [], queued = false;
   function redraw() {
     if (queued) return;
@@ -782,6 +810,7 @@
       pulp();
       document.querySelectorAll('.paper:not(.paper-copy)').forEach(drawOne);
       document.querySelectorAll('.rule').forEach(drawRule);
+      document.querySelectorAll('svg.board[data-labels]').forEach(drawBoard);
       hooks.forEach(function (h) { h(); });
     });
   }
@@ -789,7 +818,7 @@
     redraw();
     if (window.ResizeObserver) {
       ro = new ResizeObserver(redraw);
-      document.querySelectorAll('.paper:not(.paper-copy),.rule').forEach(function (el) { if (el instanceof SVGElement) el = el.ownerSVGElement; if (el) { el.dataset.paperSeen = '1'; ro.observe(el); } });
+      document.querySelectorAll('.paper:not(.paper-copy),.rule,svg.board').forEach(function (el) { if (el instanceof SVGElement && !el.classList.contains('board')) el = el.ownerSVGElement; if (el) { el.dataset.paperSeen = '1'; ro.observe(el); } });
     } else addEventListener('resize', redraw);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
     var still = matchMedia('(prefers-reduced-motion:reduce)');

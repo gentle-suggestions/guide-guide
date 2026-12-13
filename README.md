@@ -15,7 +15,9 @@ file. The markdown in this repo is for the agents who build the guides.
 | `house/` | The house style: the stylesheet, a sample page that shows every element, and the rules for words, numbers and colour that every guide follows. Read `house/README.md` before making any guide. |
 | `kinds/circuit-explorer/` | The first kind: an interactive page for one circuit board. Click a part, a net or a block and it lights up on the board, on the schematic and in the lists; under that sit the results, the knobs, what is open, and the renders. `README.md` there is the guide to building one; `build.py` builds it. |
 | `kinds/case-explorer/` | An enclosure and what is in it as a 3D model the reader turns: each sheet metal part, board and piece of hardware can be shown, ghosted or hidden, pulled apart and picked. Under it the numbers, the hardware table, what is open and the drawings. `build.py` builds it from qfold's meshes. |
-| `kinds/board-drawing/` | Not a page but a figure for any page: a board's CAD as a hand-drawn line drawing by VMK'26, a still or a short loop with the pen boiling, cut to the page and labelled from the board's own coordinates. Holds the house pen (`pen.json`) and how to put VMK's live viewer in an artifact. |
+| `kinds/board-drawing/` | Not a page but a figure for any page: a board's CAD as a hand-drawn line drawing by VMK'26, a still or a short loop with the pen boiling, cut to the page and labelled from the board's own coordinates. Holds the house pen (`pen.json`), a built copy of VMK's web viewer (`viewer/`) and how to put it in an artifact. |
+| `explore/paper/` | Paper and marker, a second look beside the house style: marker lettering, cut paper, and boards drawn by VMK in the page's colours with parts picked out. Used when Chris asks for it by name. `README.md` there is the guide to making a page in it. |
+| `setup.sh` | What a machine needs for VMK to draw a board, on the Mac or in a cloud session: it checks, on Linux installs and builds, and draws a test board. `setup.sh --check` prints the table only. |
 
 ## Making a guide
 

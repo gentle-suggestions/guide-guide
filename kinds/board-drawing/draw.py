@@ -9,7 +9,7 @@
   draw.py pen                               the house pen (pen.json)
 
 Options of still, boil and scene:
-  --size WxH      the window, in points; the picture is twice that on this Mac's screen (default 1100x800)
+  --size WxH      half the picture's size in px (default 1100x800): VMK's window in points on the Mac's screen
   --width PX      the width the figure is shown at on the page, in CSS px (default: the page column, 880).
                   The pen is set in px as shown, so this decides how fat it is drawn in the recording
   --pads L,T,R,B  the margin Fig leaves round the drawing, in picture px (default 40,40,40,40)
@@ -26,16 +26,23 @@ group per part: VMK welds only inside a group, and a mesh with its groups stripp
 From Python: `from draw import Fig, Projector` cuts a render to its drawing and lays labels over it (README).
 
 Needs: KiCad and stepclean (mesh); a VMK build (VMKBUILD, default ~/.cache/vmk26/build); VMK's source (VMK) for
-its STEP converter; for tune, a VMK web site folder built with VMK_WEB_EMBED=1 (--site or VMKSITE). VMK opens a
-window, hidden, and needs the display awake: draw.py wakes it."""
+its STEP converter; for tune, a VMK web site folder built with VMK_WEB_EMBED=1 (--site or VMKSITE; default the
+built copy in viewer/, whose VERSION says which VMK it is). VMK opens a
+window, hidden, and needs the display awake: draw.py wakes it. On Linux VMK draws on a virtual screen (xvfb-run)
+and the pictures come out the same size; ../../setup.sh builds VMK there and checks what is missing."""
 import json, math, os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PEN = json.load(open(f"{HERE}/pen.json"))
 HOME = os.path.expanduser("~")
-VMK = os.environ.get("VMK", f"{HOME}/Library/CloudStorage/GoogleDrive-declareupdate@gmail.com/My Drive/Lunch/VMK'26")
+MAC = sys.platform == "darwin"
+VMK = os.environ.get("VMK") or (f"{HOME}/Library/CloudStorage/GoogleDrive-declareupdate@gmail.com/My Drive/Lunch/VMK'26"
+                                if MAC else f"{HOME}/VMK-26")
 VMKBUILD = os.environ.get("VMKBUILD", f"{HOME}/.cache/vmk26/build")
-KICAD = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+KICAD = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+# A point of VMK's window is two picture px on the Mac's screen and one on a Linux virtual screen. There the
+# window is opened twice as large, so the picture is the same size, and what the stage sets in points is doubled.
+K = 1 if MAC else 2
 HOUSE = os.path.normpath(f"{HERE}/../../house")
 QUAT = "-0.236354038 -0.286333203 -0.0731128752 0.925637424"
 COLUMN = 880                                # the house page's column, CSS px
@@ -167,7 +174,7 @@ class Fig:
 
 def options(argv):
     o = {"size": "1100x800", "width": None, "pads": "40,40,40,40", "shown": None, "dist": "0.8", "persp": False,
-         "quat": QUAT, "lift": "0", "no-shadow": False, "frames": "8", "site": os.environ.get("VMKSITE"),
+         "quat": QUAT, "lift": "0", "no-shadow": False, "frames": "8", "site": os.environ.get("VMKSITE", f"{HERE}/viewer"),
          "name": "A board"}
     rest, i = [], 0
     while i < len(argv):
@@ -193,7 +200,7 @@ def stage(name, out, o):
     house pen at this figure's scale, and OUT.stage.json, the camera a Projector reads. Returns that dict."""
     if not os.path.exists(f"{name}.obj"):
         sys.exit(f"draw.py: no {name}.obj here; `draw.py mesh BOARD.kicad_pcb {name}` makes one")
-    W, H = map(int, o["size"].split("x"))
+    W, H = (K * int(v) for v in o["size"].split("x"))
     lo, hi, lines, pts = [1e30] * 3, [-1e30] * 3, [], []
     for line in open(f"{name}.obj"):
         if line.startswith("v "):
@@ -223,12 +230,12 @@ def stage(name, out, o):
     # on the page: the figure's width over the drawing's own width (the model's outline, as the camera sees it,
     # plus the pads Fig will leave), so a recording the page shrinks is drawn with a pen that much fatter.
     if o["shown"]:
-        shown = float(o["shown"])
+        shown = float(o["shown"]) / K
     else:
         P = Projector(st, W, H)
         xs = [P(p)[0] for p in pts]
         pl, _, pr, _ = (float(v) for v in o["pads"].split(","))
-        shown = float(o["width"] or COLUMN) / ((max(xs) - min(xs)) + (pl + pr) / 2)
+        shown = float(o["width"] or COLUMN) / ((max(xs) - min(xs)) + (pl + pr) * K / 2)
     b = f"{name}.stage.vmk"
     os.makedirs(b, exist_ok=True)
     open(f"{b}/scene.vmk", "w").write(f"""vmk26 5
@@ -256,8 +263,8 @@ shadow_enabled {0 if o["no-shadow"] else 1}
 shadow_opacity 0.12
 shadow_self_angle 0
 shadow_pivot 0.5
-shadow_noise_amp 0.26
-shadow_noise_freq 8.1
+shadow_noise_amp {0.26 * K:.2f}
+shadow_noise_freq {8.1 / K:.2f}
 show_ink 1
 ink_width {PEN["width"] / shown:.3f}
 ink_color 20 20 20 255
@@ -268,21 +275,27 @@ step_extrude 25
 light_dir 0.5 1 0.75
 """)
     json.dump(st, open(f"{out}.stage.json", "w"))
-    print(f"{out}: shown {shown:.2f} (pen {PEN['width'] / shown:.2f} px, amplitude {PEN['amp'] / shown:.2f} px, "
+    print(f"{out}: shown {shown * K:.2f} (pen {PEN['width'] / shown:.2f} px, amplitude {PEN['amp'] / shown:.2f} px, "
           f"{PEN['freq'] * shown:.2f} waves per 100 px in the recording)")
     return st, (W, H)
 
 
 def run_vmk(app, env, script, log):
-    binary = f"{VMKBUILD}/{app}.app/Contents/MacOS/{app}"
+    binary = f"{VMKBUILD}/{app}.app/Contents/MacOS/{app}" if MAC else f"{VMKBUILD}/{app}"
     if not os.path.exists(binary):
         sys.exit(f"draw.py: no {binary}; set VMKBUILD to a VMK build folder")
     open(f"{log}.in", "w").write(script)
-    subprocess.Popen(["caffeinate", "-u", "-t", "4"])          # VMK draws nothing on a sleeping display
-    time.sleep(2)
+    if MAC:
+        subprocess.Popen(["caffeinate", "-u", "-t", "4"])          # VMK draws nothing on a sleeping display
+        time.sleep(2)
+        cmd = ["caffeinate", "-d", "nice", binary]
+    elif os.environ.get("DISPLAY"):
+        cmd = [binary]
+    else:                                                          # no screen: a virtual one, larger than any window
+        cmd = ["xvfb-run", "-a", "-s", "-screen 0 4096x3072x24", binary]
     e = dict(os.environ, VMK_WINDOW="hidden", VMK_SEED="7", VMK_SCRIPT=os.path.abspath(f"{log}.in"), **env)
     with open(f"{log}.log", "w") as lf:
-        return subprocess.run(["caffeinate", "-d", "nice", binary], env=e, stdout=lf, stderr=subprocess.STDOUT).returncode
+        return subprocess.run(cmd, env=e, stdout=lf, stderr=subprocess.STDOUT).returncode
 
 
 def record(kind, name, out, o):
@@ -290,7 +303,7 @@ def record(kind, name, out, o):
     target = os.path.abspath(f"{out}.{'png' if kind == 'still' else 'gif'}")
     if os.path.exists(target):
         os.remove(target)
-    env = {"VMK_SIZE": o["size"], "VMK_OPEN": os.path.abspath(f"{name}.stage.vmk"),
+    env = {"VMK_SIZE": f"{W}x{H}", "VMK_OPEN": os.path.abspath(f"{name}.stage.vmk"),
            "VMK_IMPORT": os.path.abspath(f"{name}.flat.obj")}
     if kind == "still":
         env["VMK_PNG_EXPORT"] = target
@@ -315,7 +328,7 @@ def mesh(board, name):
     if not os.path.exists(conv):
         sys.exit(f"draw.py: no {conv}; set VMK to VMK's source folder")
     steps = [[KICAD, "pcb", "export", "step", "--force", "--subst-models", "--no-dnp",
-              "-D", f"GS_LIB={HOME}/parts/kicad", "-o", f"{name}.step", board],
+              "-D", f"GS_LIB={os.environ.get('GS_LIB', HOME + '/parts/kicad')}", "-o", f"{name}.step", board],
              ["stepclean", "board", f"{name}.step"],
              [f"{HOME}/.vmk-venv/bin/python3", conv, f"{name}.cleaned.step", f"{name}.obj", "--quality", "fine",
               "--engine", "ocp"]]

@@ -65,14 +65,14 @@ VMK's web viewer runs in an artifact: `<vmk-scene>` with a `.vmk` scene, where W
 when turning the board is the point; a GIF is the default, and the still is what a browser without WebAssembly gets.
 
 - `draw.py scene NAME OUT.vmk` saves the staged drawing as a bundle.
-- The viewer is `vmk-scene.js`, `vmk_viewer.js` and `vmk_viewer.wasm` from VMK's `scripts/build_web.sh`, built with
-  `VMK_WEB_EMBED=1`: an artifact serves no `.data` file, so the fonts go inside the `.wasm`. It serves no `.vmk`
-  either: the scene is text, so publish `scene.vmk` as `scene.vmk.txt`.
+- The viewer is `vmk-scene.js`, `vmk_viewer.js` and `vmk_viewer.wasm`; a built copy is in `viewer/`. It is VMK's
+  `scripts/build_web.sh` with `VMK_WEB_EMBED=1`: an artifact serves no `.data` file, so the fonts go inside the
+  `.wasm`. It serves no `.vmk` either: the scene is text, so publish `scene.vmk` as `scene.vmk.txt`.
 - On the element: `src="scene.vmk.txt" poster="still.png" pen-width="1.1" pen-amp="0.75" pen-freq="8.6" boil="0.48"`.
   One finger or a mouse drag turns the drawing about the point it starts on; two fingers pan and zoom. It draws at
   most 30 frames a second, and none while nothing moves and the pen holds still.
 - Stop a plain wheel reaching the viewer, so the page scrolls over it (the listener at the end of `tune.tpl.html`).
-- `draw.py tune OUTDIR SCENE.vmk POSTER.png --site SITE --name "Board name"` builds the tuning page: the viewer
+- `draw.py tune OUTDIR SCENE.vmk POSTER.png --name "Board name"` builds the tuning page: the viewer
   with sliders for the four numbers and the line to copy. The one the pen was set on:
   https://claude.ai/artifact/6cibe8LDuD6e2oDAnjE4Qe. A new pen goes into `pen.json`.
 
@@ -81,15 +81,22 @@ when turning the board is the point; a GIF is the default, and the still is what
 | Thing | Where |
 |---|---|
 | KiCad's `kicad-cli`, `stepclean` | for `mesh` |
-| A VMK build | `VMKBUILD`, default `~/.cache/vmk26/build`: `vmk26.app`, `wiggle.app`, `vmk_repl` |
+| A VMK build | `VMKBUILD`, default `~/.cache/vmk26/build`: `vmk26`, `wiggle`, `vmk_repl` (`.app` bundles on the Mac) |
 | VMK's source | `VMK`, for `scripts/vmk_stepconv.py`; `~/.vmk-venv` runs it |
-| A VMK web site folder | `--site` or `VMKSITE`, for `tune`; built with `VMK_WEB_EMBED=1` |
+| A VMK web site folder | for `tune`: `viewer/` here, or `--site` / `VMKSITE` for another, built with `VMK_WEB_EMBED=1` |
 | Pillow | for `Fig` |
 
+`../../setup.sh` checks all of this on a machine and prints a table. In a cloud session (Ubuntu) it also installs
+the packages, clones and builds VMK and draws a test board; there VMK draws on a virtual screen (`xvfb-run`), and
+`draw.py` opens the window twice as large so the pictures are the size the Mac's are. `mesh` needs KiCad
+(`KICAD_CLI`) and stepclean wherever it runs.
+
 VMK's main has had the pen that wobbles along runs of edges and the viewer's pen, boil, pivot and frame cap
-since 12 December 2026, so the default build draws with them. A web viewer built with `VMK_WEB_EMBED=1` is at
-`~/.cache/vmk26/wt/pulp-build/build-web/site`; the shared web build (`~/.cache/vmk26/build-web`) dates from
-September and has none of it.
+since 12 December 2026, so the default build draws with them. `viewer/` is a built copy of the web viewer from
+that main, made with `VMK_WEB_EMBED=1`; its `VERSION` names the commit. To replace it: VMK's
+`VMK_WEB_EMBED=1 scripts/build_web.sh`, then copy `vmk-scene.js`, `vmk_viewer.js` and `vmk_viewer.wasm` from
+`build-web/site` and write the new `VERSION`. VMK's shared web build on the Mac (`~/.cache/vmk26/build-web`)
+dates from September and has none of it.
 
 ## Checks
 
