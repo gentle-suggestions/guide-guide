@@ -56,18 +56,13 @@ painted, so one part or a few are picked out and the rest stay plain. `board_vmk
 
 Once on a machine: `../../setup.sh`. On a cloud session it installs what VMK needs and builds it, about two
 minutes; on the Mac it installs and builds nothing. On both it draws a test board and prints a table that says
-what is missing. In a cloud session the first run stops at VMK-26, which is private: add shieldyguy/VMK-26 to the
-session (the add_repo tool, read access), clone it where that tool says, and run `setup.sh` again.
+what is missing. In a cloud session the first run cannot clone VMK-26, which is private, and its table says
+so: add shieldyguy/VMK-26 to the session (the add_repo tool, read access), clone it where that tool says, and run
+`setup.sh` again.
 
-A board's mesh is made from its KiCad file by `draw.py mesh` (below). That needs KiCad and the parts library that
-holds the board's part models. The Mac has both. A cloud session has them in the environment named Open
-Electronics and not in the default one; there `setup.sh` also installs stepclean (private as well: add
-shieldyguy/stepclean the same way) and the STEP converter's libraries, about a minute more, and makes the
-example's mesh from its KiCad file as a test. The table's `mesh tools` row says whether a machine can; one that
-cannot draws a mesh made elsewhere.
-
-Make a work folder beside the page's folder and copy the board's mesh into it as `NAME.obj`; `board_vmk.py`
-reads and writes in the folder it is run in. Then, in the work folder:
+Make a work folder beside the page's folder; `board_vmk.py` and `draw.py` read and write in the folder they are
+run in. The board's mesh goes in it as `NAME.obj`: copied from where one is, or made from the board's KiCad file
+(next). Then, in the work folder:
 
 ```
 PY=~/.vmk-venv/bin/python; P=<this folder>; PAGE=<the page's folder>
@@ -76,7 +71,8 @@ $PY $P/board_vmk.py still NAME board --palette $P/paper.palette.json --board BOA
     --size 1000x700 --dist 0.9 --pads 40,40,40,70 --fig $PAGE/board --into $PAGE/index.html
 ```
 
-For the example board that is, word for word, after `cp $P/example/dock-mini.obj .`: NAME is `dock-mini` and
+For the example board that is, word for word, after `cp $P/example/dock-mini.obj .` (or after making that mesh
+from the board file): NAME is `dock-mini` and
 BOARD.kicad_pcb is `$P/example/dock-mini.kicad_pcb`. A still takes about 10 seconds on the Mac and 45 in a cloud
 session, and prints nothing while VMK draws.
 
@@ -101,16 +97,34 @@ Running it again replaces the figure in the page.
 - `scene` in place of `still` saves only `OUT.vmk`, the painted scene, for the live viewer.
 - The pen is sized for a figure shown as wide as an 880 px column, which suits the starter's 860. A figure shown
   narrower passes `--width PX`, the CSS width it is shown at.
-- The work folder also gets `NAME.flat.obj`, `NAME.stage.vmk/`, one `OUT.<colour>.obj` per colour, `OUT.vmk/`,
-  `OUT.stage.json`, `OUT.parts.json` (every part, its reference designators and its colour) and logs. None of
-  them is published.
-- The mesh comes from `~/.vmk-venv/bin/python ../../kinds/board-drawing/draw.py mesh BOARD.kicad_pcb NAME`, run in
-  the work folder: `NAME.obj`, about half a minute. It stops and names the parts when a part's model file is not
-  in the machine's parts library (`GS_LIB`); `--partial` makes the mesh without them. A fabbed board's files are
-  read where they are; write only into the work folder.
+- The work folder also gets `OUT.png` (the whole picture, before the cut), `NAME.flat.obj`, `NAME.stage.vmk/`,
+  one `OUT.<colour>.obj` per colour, `OUT.vmk/`, `OUT.stage.json`, `OUT.parts.json` (every part, its reference
+  designators and its colour), `OUT.in` and logs; from `draw.py mesh`, `NAME.step` and `NAME.cleaned.step`. None
+  of them is published. Neither is `PAGE/board/OUT.fig.html`, the figure's markup, which `--into` has already
+  put in the page.
 - `example/` holds the Dock Mini's mesh and board file (copied 12 December 2026) to try all of this on. In its
   board file J2 is `USB-C`, J3 `OUT` and J4 `SUSTAIN` (two jacks on one footprint), J1 `DEBUG`, J5 `DSP_AUDIO`,
   J6 `DSP_LINK`, SW1 `BOOT`.
+
+### A mesh from a KiCad file
+
+In the work folder: `$PY $P/../../kinds/board-drawing/draw.py mesh BOARD.kicad_pcb NAME` writes `NAME.obj`, in
+about 40 seconds. The board file is only read, where it is. The mesh has one OBJ group per solid body, so the
+example's 27 placed parts are 105 groups. `mesh` stops and names the parts when a part's model file is not in
+the machine's parts library (`GS_LIB`); `--partial` makes the mesh without them.
+
+It needs KiCad, the parts library that holds the board's part models, stepclean and the STEP converter's
+libraries. `setup.sh`'s `mesh tools` row says whether the machine has them and what is missing.
+
+- The Mac has all of it.
+- A cloud session needs the environment named Open Electronics, which names where KiCad and the library go
+  (`KICAD_CLI`, `GS_LIB`), and five private repositories of shieldyguy, each added with add_repo (read) and
+  cloned where that tool says: VMK-26, stepclean, tools, parts (6 GB, a minute) and kicad (added, not cloned).
+  KiCad and the library are on the machine only when tools was attached as the session started. In a session
+  started from this repo alone: `bash <tools>/cloud/bootstrap.sh --only repos fork env` installs them, 20
+  seconds. Then `setup.sh`: it installs stepclean and the converter's libraries, about a minute more, and makes
+  the example's mesh from its board file as a test.
+- A machine without KiCad draws a mesh made elsewhere.
 
 `paper.palette.json` is this look's palette: the same six colours as `paper.css`, the ground, the ink, the shadow
 strength and the pulp amount. A document with its own colours gets its own palette file and the same values in

@@ -11,7 +11,7 @@
 #                     (../stepclean) when it is not on the machine, into its own environment
 #                     (~/.cache/vmk26/stepclean-venv), and OCP 7.9 and trimesh into ~/.vmk-venv for VMK's STEP
 #                     converter (the two need different OCP versions; 570 and 360 MB, a minute in all); then
-#                     it makes the example board's mesh from its KiCad file and counts the parts.
+#                     it makes the example board's mesh from its KiCad file and counts its OBJ groups.
 #                     The Mac: installs nothing and builds nothing (the build there is shared, VMK's
 #                     scripts/build.sh makes it); it draws the example and prints the table.
 #   setup.sh --check  changes nothing and draws nothing: the table only
@@ -90,10 +90,12 @@ if [ -f "$VMK/CMakeLists.txt" ]; then row "VMK source" yes "$VMK"; else row "VMK
 have=""; lack=""
 for a in vmk26 wiggle vmk_repl; do if [ -x "$(bin $a)" ]; then have="$have $a"; else lack="$lack $a"; fi; done
 if [ -z "$lack" ]; then row "VMK build" yes "$BUILD:$have"; else row "VMK build" MISSING "$BUILD has no$lack"; ok=0; fi
-if [ -x "$BUILD/vmk_repl" ] && printf 'help\nquit\n' | "$BUILD/vmk_repl" 2>/dev/null | grep -q mat_pulp; then
-  row "pulp" yes "this VMK has a pulp amount on a material"
-else
-  row "pulp" no "this VMK draws flat colour; build VMK's main of 12 December 2026 or later"
+if [ -x "$BUILD/vmk_repl" ]; then
+  if printf 'help\nquit\n' | "$BUILD/vmk_repl" 2>/dev/null | grep -q mat_pulp; then
+    row "pulp" yes "this VMK has a pulp amount on a material"
+  else
+    row "pulp" no "this VMK draws flat colour; build VMK's main of 12 December 2026 or later"
+  fi
 fi
 if "$PY" -c "import numpy, PIL" 2>/dev/null; then row "Python" yes "$PY (numpy, Pillow)"; else row "Python" MISSING "$PY with numpy and Pillow"; ok=0; fi
 if [ $MAC = 1 ]; then row "screen" yes "the Mac's own; it must be awake and unlocked"
@@ -102,13 +104,16 @@ else row "screen" MISSING "xvfb-run"; ok=0; fi
 V="$HERE/kinds/board-drawing/viewer"
 if [ -f "$V/vmk_viewer.wasm" ]; then row "web viewer" yes "$V ($(cut -d, -f1 "$V/VERSION"))"; else row "web viewer" MISSING "$V"; fi
 lack=""
-[ -x "$KICAD" ] || lack="$lack, no KiCad (KICAD_CLI)"
+if [ ! -x "$KICAD" ]; then
+  if [ -n "${KICAD_CLI:-}" ]; then lack="$lack, no KiCad (KICAD_CLI names $KICAD, which is not on this machine)"
+  else lack="$lack, no KiCad (KICAD_CLI is not set)"; fi
+fi
 [ -n "$(clean)" ] || lack="$lack, no stepclean"
 "$PY" -c "import OCP, trimesh" 2>/dev/null || lack="$lack, no OCP and trimesh in ~/.vmk-venv"
 [ -f "$VMK/scripts/vmk_stepconv.py" ] || lack="$lack, no VMK source"
 mesh=0
 if [ -z "$lack" ]; then mesh=1; row "mesh tools" yes "kicad-cli, stepclean, OCP: draw.py mesh makes a board's mesh from its KiCad file"
-else row "mesh tools" no "${lack#, }: draw.py mesh cannot run here; bring NAME.obj from a machine that has them"; fi
+else row "mesh tools" no "${lack#, }. draw.py mesh cannot run here: bring NAME.obj from a machine that has them, or see explore/paper/README.md, A mesh from a KiCad file"; fi
 
 if [ $CHECK = 0 ] && [ $ok = 1 ]; then
   T="$(mktemp -d)"; SECONDS=0
@@ -133,13 +138,15 @@ if [ $CHECK = 0 ] && [ $mesh = 1 ]; then
   (cd "$T" && "$PY" "$HERE/kinds/board-drawing/draw.py" mesh dock-mini.kicad_pcb try >mesh.out 2>&1)
   got=$(grep -c '^g ' "$T/try.obj" 2>/dev/null); got=${got:-0}
   if [ "$got" = "$want" ]; then
-    row "test mesh" yes "the example board's mesh from its KiCad file, $got parts, in $SECONDS s"
+    row "test mesh" yes "the example board's mesh from its KiCad file, $got OBJ groups as in the shipped mesh, in $SECONDS s"
     rm -rf "${T:?}"
   elif grep -q "parts have a model named in the board file" "$T/mesh.out"; then
     row "test mesh" no "the example's part models are not all in this machine's parts library (GS_LIB); $T/mesh.out names them. A board whose models are there will do"
   else
-    row "test mesh" FAILED "$got parts of $want; see $T/mesh.out"; ok=0
+    row "test mesh" FAILED "$got OBJ groups of $want; see $T/mesh.out"; ok=0
   fi
 fi
 [ $ok = 1 ] || { echo "not ready: see the rows marked MISSING or FAILED"; exit 1; }
-[ $CHECK = 1 ] || echo "ready"
+if [ $CHECK = 0 ]; then
+  if [ $mesh = 1 ]; then echo "ready"; else echo "ready to draw a mesh that is here; not to make one from a KiCad file (the mesh tools row)"; fi
+fi

@@ -92,7 +92,8 @@ the packages, clones and builds VMK and draws a test board; there VMK draws on a
 (`KICAD_CLI`), the parts library's models (`GS_LIB`), stepclean, and OCP 7.9 and trimesh in `~/.vmk-venv` (VMK's converter does not run on OCP 8) wherever it
 runs; on a Linux machine that has KiCad, `setup.sh` installs the last three and makes the example's mesh as a
 test. `mesh` stops when a part's model file is not on the machine and names the parts; `--partial` goes on
-without them.
+without them. What a cloud session needs for KiCad and the library: `../../explore/paper/README.md`, "A mesh
+from a KiCad file".
 
 VMK's main has had the pen that wobbles along runs of edges and the viewer's pen, boil, pivot and frame cap
 since 12 December 2026, so the default build draws with them. `viewer/` is a built copy of the web viewer from

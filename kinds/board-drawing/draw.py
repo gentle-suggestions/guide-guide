@@ -340,9 +340,13 @@ def mesh(board, name, partial=False):
         sys.exit(f"draw.py mesh: this machine has no {', no '.join(lack)}; setup.sh at the top of this repo says "
                  f"what is missing and installs what it can")
     lib = os.environ.get("GS_LIB", HOME + "/parts/kicad")
+    prl = os.path.splitext(board)[0] + ".kicad_prl"      # kicad-cli writes one beside the board; a board is only read
+    had = os.path.exists(prl)
     r = subprocess.run([KICAD, "pcb", "export", "step", "--force", "--subst-models", "--no-dnp",
                         "-D", f"GS_LIB={lib}", "-o", f"{name}.step", board], capture_output=True, text=True)
     said = r.stdout + r.stderr
+    if not had and os.path.exists(prl):
+        os.remove(prl)
     gone = [l.split(" for ", 1)[1].rstrip(". ") for l in said.splitlines() if l.startswith("Could not add 3D model for ")]
     if r.returncode or not os.path.exists(f"{name}.step"):
         sys.exit(f"draw.py mesh: kicad-cli exit {r.returncode}\n{said[-1500:]}")
