@@ -35,10 +35,12 @@ everything, and cut paper shapes for callouts, focus and graphs. Light only.
   cuts the still and puts the figure into the specimen; `board/p-dock.webp`
   is the Dock Mini. It runs with `~/.vmk-venv/bin/python` and uses
   `../../kinds/board-drawing/draw.py` for the stage and the camera.
-  Pulp needs a VMK build of the branch `claude/pulp` (worktree
-  `~/.cache/vmk26/wt/pulp`; native build `~/.cache/vmk26/wt/pulp-build/build`,
-  given as `VMKBUILD`; web viewer `~/.cache/vmk26/wt/pulp-build/build-web/site`):
-  there a material carries a pulp amount. Any other build draws flat colour.
+  Pulp is in VMK's main since 2026-12-12: a material carries a pulp amount.
+  The default build (`~/.cache/vmk26/build`, VMK's `scripts/build.sh`) has
+  it. A web viewer with pulp is at
+  `~/.cache/vmk26/wt/pulp-build/build-web/site`; the shared web build
+  (`~/.cache/vmk26/build-web`) dates from September and has no pulp. An
+  older build draws flat colour.
 - `board_paper.py` was the first try, kept for its mesh reading and part
   grouping, which `board_vmk.py` uses: every part's outline in a render,
   cut from paper under the render's lines. It lost VMK's shadows and
