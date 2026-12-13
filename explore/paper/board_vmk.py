@@ -32,15 +32,14 @@ A palette file is the document's colours:
                         Everything not painted is the palette's `white`, or its first colour.
   --board FILE          the .kicad_pcb the mesh was made from, read only, for reference designators
   --join MM             solids whose boxes come within this of each other are one part (default 0.02)
-  --fig DIR             still only: cut the picture to the drawing plus --pads and write DIR/OUT.webp and
-                        DIR/OUT.fig.html, the figure for a page (the picture's address in it is DIR's name)
+  --fig DIR             cut the picture to the drawing plus --pads and write the figure for a page: DIR/OUT.webp
+                        for a still, DIR/OUT.gif for a boil (redrawn every pen.json ms, on the palette's ground),
+                        and DIR/OUT.fig.html (the picture's address in it is DIR's name)
   --label TEXT=WHAT[;WHAT...]   a label for the figure and the parts it leads to, each as for --paint; TEXT is
                         everything before the first =
   --into PAGE           also put the figure into PAGE, between <!--BOARD:OUT--> and <!--/BOARD:OUT-->
   draw.py's own options pass through: --size --width --pads --shown --dist --persp --quat --lift --no-shadow
   --frames
-
-A boiling GIF is cut for a page with draw.py's Fig, as the kind's README says.
 
 Needs numpy and Pillow (~/.vmk-venv/bin/python has both) and what draw.py needs: a VMK build (VMKBUILD).
 """
@@ -234,22 +233,44 @@ def main(argv):
     if rc or not os.path.exists(target):
         sys.exit(f"board_vmk.py: VMK exit {rc} and no {target}; see {out}.log")
     print(f"{target}  {os.path.getsize(target)} bytes; {said}")
-    if mine["fig"] and verb == "still":
-        figure(out, target, st, o, labels, boxes, which, mine)
+    if mine["fig"]:
+        figure(verb, out, target, st, o, labels, boxes, which, mine, g)
 
 
-def figure(out, target, st, o, labels, boxes, which, mine):
-    """Cut the still to the drawing plus the pads and write the page's figure."""
+def figure(verb, out, target, st, o, labels, boxes, which, mine, ground):
+    """Cut the still or the boil to the drawing plus the pads and write the page's figure."""
     from PIL import Image
-    im = Image.open(target).convert("RGBA")
-    b = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
-    pads = [int(v) for v in o["pads"].split(",")]
-    box = (b[0] - pads[0], b[1] - pads[1], b[2] + pads[2], b[3] + pads[3])
-    cut = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]), (0, 0, 0, 0))
-    cut.paste(im, (-box[0], -box[1]))
     name = os.path.basename(out)
     os.makedirs(mine["fig"], exist_ok=True)
-    cut.save(f"{mine['fig']}/{name}.webp", quality=95, method=6)
+    if verb == "still":
+        im = Image.open(target).convert("RGBA")
+        drawn = np.asarray(im.getchannel("A")) > 8
+    else:
+        gif, frames = Image.open(target), []
+        for i in range(gif.n_frames):
+            gif.seek(i)
+            frames.append(gif.convert("RGB"))
+        im = frames[0]
+        drawn = np.abs(np.asarray(im).astype(int) - np.array(ground)).max(2) > 24
+    # the drawing's box, from the rows and columns that hold more than a speck
+    ys, xs = np.where(drawn.sum(1) >= 3)[0], np.where(drawn.sum(0) >= 3)[0]
+    pads = [int(v) for v in o["pads"].split(",")]
+    box = (int(xs.min()) - pads[0], int(ys.min()) - pads[1], int(xs.max()) + 1 + pads[2], int(ys.max()) + 1 + pads[3])
+    size = (box[2] - box[0], box[3] - box[1])
+    if verb == "still":
+        cut = Image.new("RGBA", size, (0, 0, 0, 0))
+        cut.paste(im, (-box[0], -box[1]))
+        pic = f"{name}.webp"
+        cut.save(f"{mine['fig']}/{pic}", quality=95, method=6)
+    else:
+        cuts = []
+        for f in frames:
+            c = Image.new("RGB", size, ground)
+            c.paste(f, (-box[0], -box[1]))
+            cuts.append(c.quantize(255, dither=Image.Dither.NONE))
+        cut, pic = cuts[0], f"{name}.gif"
+        cut.save(f"{mine['fig']}/{pic}", save_all=True, append_images=cuts[1:], duration=draw.PEN["ms"], loop=0,
+                 optimize=True, disposal=1)
     P = draw.Projector(st, *im.size)
     labs = []
     for l in labels:
@@ -262,9 +283,9 @@ def figure(out, target, st, o, labels, boxes, which, mine):
         labs.append({"text": text, "to": to})
     w, h = cut.size
     fig = (f"<svg class=\"board\" viewBox=\"0 0 {w} {h}\" data-labels='{json.dumps(labs)}'>"
-           f"<image href=\"{os.path.basename(os.path.normpath(mine['fig']))}/{name}.webp\" width=\"{w}\" height=\"{h}\"/></svg>")
+           f"<image href=\"{os.path.basename(os.path.normpath(mine['fig']))}/{pic}\" width=\"{w}\" height=\"{h}\"/></svg>")
     open(f"{mine['fig']}/{name}.fig.html", "w").write(fig + "\n")
-    print(f"{mine['fig']}/{name}.webp  {w} x {h}, {os.path.getsize(mine['fig'] + '/' + name + '.webp')} bytes")
+    print(f"{mine['fig']}/{pic}  {w} x {h}, {os.path.getsize(mine['fig'] + '/' + pic)} bytes")
     if mine["into"]:
         page = open(mine["into"]).read()
         a, z = f"<!--BOARD:{name}-->", f"<!--/BOARD:{name}-->"

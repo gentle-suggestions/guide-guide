@@ -1,24 +1,31 @@
 #!/usr/bin/env bash
 # setup.sh [--check] -- what a machine needs for VMK to draw a board (kinds/board-drawing, explore/paper), then a test drawing
 #
-#   setup.sh          Ubuntu 24.04 (a cloud session): installs the packages, clones shieldyguy/VMK-26 to ~/VMK-26
-#                     when it is not on the machine, builds vmk26, wiggle and vmk_repl into ~/.cache/vmk26/build,
-#                     makes ~/.vmk-venv with numpy and Pillow, then draws the example board and prints the table.
-#                     Run it again any time: it does only what is missing, and rebuilds only what changed.
+#   setup.sh          Ubuntu 24.04 (a cloud session): installs the packages, clones shieldyguy/VMK-26 beside this
+#                     repo (../vmk-26) when it is not on the machine, builds vmk26, wiggle and vmk_repl into
+#                     ~/.cache/vmk26/build, makes ~/.vmk-venv with numpy and Pillow, then draws the example board
+#                     and prints the table. About two minutes the first time. Run it again any time: it does
+#                     only what is missing, and rebuilds only what changed.
 #                     The Mac: installs nothing and builds nothing (the build there is shared, VMK's
 #                     scripts/build.sh makes it); it draws the example and prints the table.
 #   setup.sh --check  changes nothing and draws nothing: the table only
 #
-# VMK-26 is private: in a cloud session, add the repository to the session first if the clone is refused.
-# VMK names VMK's source folder and VMKBUILD its build folder, as for draw.py.
+# VMK-26 is private. In a cloud session whose clone is refused: add shieldyguy/VMK-26 to the session (the
+# add_repo tool, read access), clone it where that tool says (beside this repo), and run setup.sh again.
+# VMK's source is looked for beside this repo (vmk-26 or VMK-26) and at ~/VMK-26; VMK names another folder,
+# and VMKBUILD another build folder, as for draw.py. The apt log is /tmp/guide-setup-apt.log.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CHECK=0; [ "${1:-}" = "--check" ] && CHECK=1
 MAC=0; [ "$(uname)" = "Darwin" ] && MAC=1
 if [ -z "${VMK:-}" ]; then
-  VMK="$HOME/VMK-26"
+  VMK="$(dirname "$HERE")/vmk-26"
+  for d in "$(dirname "$HERE")/vmk-26" "$(dirname "$HERE")/VMK-26" "$HOME/VMK-26" "$HOME/vmk-26"; do
+    [ -f "$d/CMakeLists.txt" ] && { VMK="$d"; break; }
+  done
   [ $MAC = 1 ] && VMK="$HOME/Library/CloudStorage/GoogleDrive-declareupdate@gmail.com/My Drive/Lunch/VMK'26"
 fi
+export VMK
 ROOT="$HOME/.cache/vmk26"
 BUILD="${VMKBUILD:-$ROOT/build}"
 PY="$HOME/.vmk-venv/bin/python"
@@ -36,7 +43,7 @@ if [ $CHECK = 0 ] && [ $MAC = 0 ]; then
   fi
   if [ ! -f "$VMK/CMakeLists.txt" ]; then
     echo "setup: cloning VMK-26 to $VMK"
-    git clone -q --depth 1 https://github.com/shieldyguy/VMK-26.git "$VMK" || echo "setup: the clone was refused; VMK-26 is private, add it to this session and run setup.sh again"
+    git clone -q --depth 1 https://github.com/shieldyguy/VMK-26.git "$VMK" || echo "setup: the clone was refused. VMK-26 is private: add shieldyguy/VMK-26 to this session (add_repo, read), clone it to $VMK, and run setup.sh again"
   fi
   if [ -f "$VMK/CMakeLists.txt" ]; then
     echo "setup: building VMK (a few minutes the first time); log $ROOT/setup-build.log"
@@ -70,7 +77,7 @@ if [ -x "$K" ] && command -v stepclean >/dev/null 2>&1; then row "mesh tools" ye
 else row "mesh tools" no "no kicad-cli or no stepclean: draw.py mesh cannot run here; bring NAME.obj from a machine that has them"; fi
 
 if [ $CHECK = 0 ] && [ $ok = 1 ]; then
-  T="$(mktemp -d)"
+  T="$(mktemp -d)"; SECONDS=0
   cp "$HERE/explore/paper/example/dock-mini.obj" "$T/"
   if (cd "$T" && "$PY" "$HERE/explore/paper/board_vmk.py" still dock-mini try --palette "$HERE/explore/paper/paper.palette.json" \
         --board "$HERE/explore/paper/example/dock-mini.kicad_pcb" --paint J2=salmon --size 500x350 --dist 0.9 >try.out 2>&1) \
@@ -79,7 +86,8 @@ import sys
 from PIL import Image
 im = Image.open('$T/try.png'); n = len(im.convert('RGB').getcolors(1 << 24) or [])
 sys.exit(0 if im.size == (1000, 700) and n > 200 else 1)"; then
-    row "test drawing" yes "$T/try.png"
+    row "test drawing" yes "the example board, drawn in $SECONDS s"
+    rm -rf "${T:?}"
   else
     row "test drawing" FAILED "see $T/try.out and $T/try.log"; ok=0
   fi

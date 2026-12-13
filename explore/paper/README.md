@@ -9,15 +9,17 @@ Use it when Chris asks for this look by name. Any other page is the house style 
 `../../house/README.md` says about words, numbers, the title and the footer holds here too; what it says about
 colour, themes and layout does not.
 
-Everything a page needs is in this folder and runs on the Mac and in a cloud session.
+A page needs only this folder. A board picture also needs `../../setup.sh`, `../../kinds/board-drawing/draw.py`
+and VMK (the private repository shieldyguy/VMK-26). All of it runs on the Mac and in a cloud session.
 
 ## A page
 
 1. Make a folder for the page and copy into it: `paper.css`, `paper.js`, `WiggleGorton-Regular.woff2`,
    `WiggleGorton-Bold.woff2`, `open-gorton-LICENSE.txt`, and `starter.html` as `index.html`.
 2. Write the page in `index.html`. The starter has the layout (one column, sections with a ruled heading, a row
-   of number tiles, a board, three notes, a footer line); change the words, the `<title>` too, and delete what
-   the page does not need. Number tiles are for numbers the work's own files give: with none, drop the row. A
+   of number tiles, a board, three notes, a footer line); change the words and delete what the page does not
+   need. The `<title>` is a name of two to four words; the heading says the conclusion, short, and the grey line
+   under the lead says what is still open. Number tiles are for numbers the work's own files give: with none, drop the row. A
    sheet with no `--paper` is white, which is the plain choice; colour is for the one or two that matter most.
 3. A board, if the page is about one: see Boards below. The figure goes between the `<!--BOARD:name-->` marks.
 4. Look at it (Checks), then publish the folder's files as one artifact.
@@ -52,8 +54,10 @@ VMK draws the board: its shading, its shadows, its pen, and the paper's pulp on 
 gives each part a VMK material made from one colour of a palette file. Everything is the palette's white unless
 painted, so one part or a few are picked out and the rest stay plain. `board_vmk.py --help` is the reference.
 
-Once on a machine: `../../setup.sh`. On a cloud session it installs what VMK needs and builds it; on the Mac it
-installs and builds nothing. On both it draws a test board and prints a table that says what is missing.
+Once on a machine: `../../setup.sh`. On a cloud session it installs what VMK needs and builds it, about two
+minutes; on the Mac it installs and builds nothing. On both it draws a test board and prints a table that says
+what is missing. In a cloud session the first run stops at VMK-26, which is private: add shieldyguy/VMK-26 to the
+session (the add_repo tool, read access), clone it where that tool says, and run `setup.sh` again.
 
 Make a work folder beside the page's folder and copy the board's mesh into it as `NAME.obj`; `board_vmk.py`
 reads and writes in the folder it is run in. Then, in the work folder:
@@ -61,9 +65,13 @@ reads and writes in the folder it is run in. Then, in the work folder:
 ```
 PY=~/.vmk-venv/bin/python; P=<this folder>; PAGE=<the page's folder>
 $PY $P/board_vmk.py still NAME board --palette $P/paper.palette.json --board BOARD.kicad_pcb \
-    --paint J2=salmon --paint J3+J4=sky --label "USB-C=J2" --label "Out and sustain jacks=J3;J4" \
+    --paint J2=salmon --paint J3+J4=sky --label "USB-C=J2" --label "Sustain=J4" --label "Out=J3" \
     --size 1000x700 --dist 0.9 --pads 40,40,40,70 --fig $PAGE/board --into $PAGE/index.html
 ```
+
+For the example board that is, word for word, after `cp $P/example/dock-mini.obj .`: NAME is `dock-mini` and
+BOARD.kicad_pcb is `$P/example/dock-mini.kicad_pcb`. A still takes about 10 seconds on the Mac and 45 in a cloud
+session, and prints nothing while VMK draws.
 
 These numbers suit a board shown as wide as the column. `--size` is half the picture VMK draws, in px; the
 figure is then cut to the drawing plus `--pads` (left, top, right, bottom, in picture px; the 70 leaves room
@@ -75,10 +83,20 @@ Running it again replaces the figure in the page.
 - `--fig PAGE/board --into PAGE/index.html` cuts the picture to the drawing, writes `PAGE/board/board.webp` and puts
   the figure between `<!--BOARD:board-->` and `<!--/BOARD:board-->` in the page. The name in the marks is OUT, the
   second word of the command.
-- `--label TEXT=WHAT;WHAT` adds a label under the board with a marker line to each part it names. TEXT is
-  everything before the first `=`. A label says what the board's own file says the part is.
-- `boil` in place of `still` records `board.gif`, the same view with the pen boiling; `scene` saves only `board.vmk`,
-  the painted scene, for the live viewer.
+- `--label TEXT=WHAT` adds a label under the board with a marker line to its part (`WHAT;WHAT` leads one label
+  to several). TEXT is everything before the first `=`. A label says what the board's own file says the part
+  is, and two parts that differ get a label each.
+- A board that boils: the same line with `boil` in place of `still` and its own OUT, say `board-w`. It records
+  the view with the pen redrawn 8 ways, and `--fig` cuts it as it cuts a still: `$PAGE/board/board-w.gif`, a
+  redraw every 480 ms, on the palette's ground, put between `<!--BOARD:board-w-->` marks. About 20 seconds on the
+  Mac, two and a half minutes in a cloud session. It plays for a reader who asked for reduced motion too; a page
+  that must honour that uses the still.
+- `scene` in place of `still` saves only `OUT.vmk`, the painted scene, for the live viewer.
+- The pen is sized for a figure shown as wide as an 880 px column, which suits the starter's 860. A figure shown
+  narrower passes `--width PX`, the CSS width it is shown at.
+- The work folder also gets `NAME.flat.obj`, `NAME.stage.vmk/`, one `OUT.<colour>.obj` per colour, `OUT.vmk/`,
+  `OUT.stage.json`, `OUT.parts.json` (every part, its reference designators and its colour) and logs. None of
+  them is published.
 - The mesh comes from `../../kinds/board-drawing/draw.py mesh BOARD.kicad_pcb NAME`, which needs KiCad and
   stepclean. A machine without them (setup.sh's table says) uses a mesh made elsewhere. A fabbed board's files are
   read where they are; write only into the work folder.
@@ -91,7 +109,7 @@ strength and the pulp amount. A document with its own colours gets its own palet
 its page's `:root`.
 
 A drawing the reader can turn: `../../kinds/board-drawing/README.md`, "A live drawing the reader can turn". The
-built viewer is in `../../kinds/board-drawing/viewer/`; the scene is `board.vmk/scene.vmk`, published as
+built viewer is in `../../kinds/board-drawing/viewer/`; the scene is `OUT.vmk/scene.vmk`, published as
 `scene.vmk.txt`.
 
 ## Publishing
@@ -101,9 +119,9 @@ file under `board/`. Update a published page in place, at the same link.
 
 ## Checks
 
-- The page at desktop width and at phone width (390 px). Light only: there is no dark theme. Headless Chrome
-  lays a window out no narrower than 500 px, so for the phone put the page in a 390 px wide `<iframe>` on a
-  scratch page and screenshot that, or use a browser's device mode.
+- The page at desktop width and at phone width (390 px). Light only: there is no dark theme. Playwright
+  with a 390 px viewport does it. Chrome's own `--headless --screenshot` lays a window out no narrower than
+  500 px: there, put the page in a 390 px wide `<iframe>` on a scratch page and screenshot that.
 - Every sheet of paper is drawn (a flat rectangle of colour means `paper.js` did not run or the content is bare
   text), and its words are readable where the sheet folds.
 - Each board label's line ends on its part. Under 520 px the labels are left off: the text beside the board must

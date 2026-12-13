@@ -36,8 +36,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PEN = json.load(open(f"{HERE}/pen.json"))
 HOME = os.path.expanduser("~")
 MAC = sys.platform == "darwin"
-VMK = os.environ.get("VMK") or (f"{HOME}/Library/CloudStorage/GoogleDrive-declareupdate@gmail.com/My Drive/Lunch/VMK'26"
-                                if MAC else f"{HOME}/VMK-26")
+# VMK's source: on the Mac its Drive folder; elsewhere a clone beside this repo (where a cloud session puts one) or at home
+VMK = os.environ.get("VMK") or next(
+    (p for p in ([f"{HOME}/Library/CloudStorage/GoogleDrive-declareupdate@gmail.com/My Drive/Lunch/VMK'26"] if MAC else
+                 [os.path.normpath(f"{HERE}/../../../{n}") for n in ("vmk-26", "VMK-26")] + [f"{HOME}/VMK-26", f"{HOME}/vmk-26"])
+     if os.path.exists(f"{p}/CMakeLists.txt")), f"{HOME}/VMK-26")
 VMKBUILD = os.environ.get("VMKBUILD", f"{HOME}/.cache/vmk26/build")
 KICAD = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 # A point of VMK's window is two picture px on the Mac's screen and one on a Linux virtual screen. There the
