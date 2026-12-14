@@ -30,6 +30,15 @@ screens", https://claude.ai/artifact/DvdbRtJe5bqkHTBm7bka6v. Its README says wha
 
 Chris's answer on seeing them: it is either plan first or thing first.
 
+The 4x4 USB audio dongle proposal (`~/Desktop/shieldy/ant/crwe/4x4-usb-audio-dongle/proposal`, 14 December
+2026), a proposal with no drawing yet. Its first version was the document: a lede, the plan strip, a ten-row
+spec, the predictions third and the cost last. Chris: "we need the punchline way earlier in the document.
+-crystal- clear". What passed: the name; one large sentence of what happens ("Claude designs a very small USB
+audio interface and predicts, by simulation, how quiet it will be. We build it and measure."); beside it on a
+laptop and under it on a phone, the two predictions as teal notes and the time and cost as yellow ones. All of
+it is on the first screen at 390 x 760 and 1280 x 800. The plan strip, the spec and the rest follow, and the
+sections the top replaced (predictions, cost) are gone.
+
 ## Open
 
 - Which of the two, or what decides between them for a given page. Neither has been chosen.
