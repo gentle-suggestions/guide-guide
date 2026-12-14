@@ -32,6 +32,10 @@ A palette file is the document's colours:
                         Everything not painted is the palette's `white`, or its first colour.
   --board FILE          the .kicad_pcb the mesh was made from, read only, for reference designators
   --join MM             solids whose boxes come within this of each other are one part (default 0.02)
+  --wobble AMP,FREQ     the wobble of a shadow's edge: AMP in mm of the mesh, FREQ in waves per 100 mm (VMK's
+                        shadow_noise_amp and shadow_noise_freq). Default: the stage's, which suits a board. A big
+                        scene drawn small (furniture, a room) wants it smaller and tighter, 0.12,16: at the
+                        stage's size its shadows swing from one drawing to the next and the light seems to move
   --fig DIR             cut the picture to the drawing plus --pads and write the figure for a page: DIR/OUT.webp
                         for a still, DIR/OUT.gif for a boil (redrawn every pen.json ms, on the palette's ground),
                         and DIR/OUT.fig.html (the picture's address in it is DIR's name)
@@ -96,7 +100,7 @@ def references(path, boxes, reach=2.0):
 def main(argv):
     if not argv or argv[0] in ("-h", "--help", "help"):
         print(__doc__); return
-    mine = {"palette": "", "join": "0.02", "fig": "", "into": "", "board": ""}
+    mine = {"palette": "", "join": "0.02", "fig": "", "into": "", "board": "", "wobble": ""}
     paint, labels, rest, i = [], [], [], 0
     while i < len(argv):
         a = argv[i]
@@ -173,6 +177,11 @@ def main(argv):
         if a not in text:
             sys.exit(f"board_vmk.py: draw.py's stage has no line {a.strip()!r}; it has changed")
         text = text.replace(a, c)
+    if mine["wobble"]:
+        for key, v in zip(("shadow_noise_amp", "shadow_noise_freq"), mine["wobble"].split(",")):
+            text, n = re.subn(rf"^{key} .*$", f"{key} {float(v)}", text, flags=re.M)
+            if n != 1:
+                sys.exit(f"board_vmk.py: draw.py's stage has no single {key} line; it has changed")
     open(b, "w").write(text)
 
     # one OBJ per colour, in the stage's frame (y up, centred, standing on y = 0), each solid still its own group
