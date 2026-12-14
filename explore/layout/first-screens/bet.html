@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The bet first</title>
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="pina.css">
+<link rel="stylesheet" href="fs.css">
+<style>
+/* the bet first: every number Claude gave beside the empty place for the bench's */
+.card{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:8px 10px;align-items:stretch}
+.card .col{font:700 12px/1.2 var(--f);color:var(--soft)}
+.thing{display:flex;flex-direction:column;gap:6px}
+@media (min-width:900px){
+  .first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;gap:14px 44px;align-content:center}
+  .kicker,h1,.card{grid-column:1}
+  h1{font-size:clamp(34px,3.4vw,44px)}
+  .card{align-self:start;margin-top:8px;gap:9px 12px}
+  .said{flex-direction:row;align-items:baseline;gap:14px}
+  .said b{min-width:5.4em;font-size:21px}
+  .said span{font-size:12.5px}
+  .thing{grid-column:2;grid-row:1 / span 3;align-self:center}
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="first">
+    <p class="kicker">Claude in the real world. Project proposal, 12 December 2026.</p>
+    <h1 class="boil">Claude predicts how these boards sound. Then we measure.</h1>
+    <div class="card">
+      <span class="col">Claude says</span><span class="col">The bench says</span>
+      <div class="paper said" style="--paper:var(--teal)"><b>1.0 V</b><span>the loudest signal at the jack, rms</span></div><span class="slot" aria-label="not measured yet">?</span>
+      <div class="paper said" style="--paper:var(--teal)"><b>0.005 %</b><span>distortion of a 1 kHz tone</span></div><span class="slot" aria-label="not measured yet">?</span>
+      <div class="paper said" style="--paper:var(--teal)"><b>0.84 V</b><span>clipping level into 32 ohm headphones</span></div><span class="slot" aria-label="not measured yet">?</span>
+      <div class="paper said"><b>29 µV</b><span>noise with nothing playing</span></div><span class="slot" aria-label="not measured yet">?</span>
+      <div class="paper said"><b>1505 Hz</b><span>a tone in that noise, from the processor</span></div><span class="slot" aria-label="not measured yet">?</span>
+      <div class="paper said" style="--paper:var(--yellow)"><b>1/1,000</b><span>of the USB power noise reaches the jack, at 1 kHz</span></div><span class="slot" aria-label="not measured yet">?</span>
+    </div>
+    <figure class="thing">
+      <img src="art/boards.webp" width="2560" height="1600" alt="Line drawing of two small circuit boards joined by two ribbon cables. The sound path is teal, the power path yellow.">
+      <figcaption class="cap">The DSP G474 makes the sound. The Dock Mini has the headphone amplifier, the jack and the USB-C power input. Two 200 mm cables join them.</figcaption>
+    </figure>
+  </section>
+  <section class="rest" data-skip="pred"></section>
+</main>
+<script src="paper.js"></script>
+<script src="fs.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First screens</title>
+<meta name="claude:search" content="Three versions of the first screen of a project proposal about audio predictions for two circuit boards, shown as phone and laptop pictures beside the current version. Each opens live: one leads with the predicted numbers and empty boxes for the measurements, one with a labelled line drawing of the boards, one with a three-step strip. Marker lettering on pale grey with teal and yellow paper shapes. A layout comparison, or contact sheet.">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="pina.css">
+<style>
+/* the sheet: four entries, each a phone picture and a laptop picture; the three new ones open live */
+body{padding:26px 18px 90px}
+main{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+header{display:flex;flex-direction:column;gap:14px;padding-top:8px}
+header p{font-size:16px;line-height:1.5;max-width:56ch}
+.entry{display:flex;flex-direction:column;gap:18px;min-width:0}
+.what{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.what h2{font-size:24px}
+.what p{flex:1 1 100%;font-size:15px;line-height:1.45;max-width:60ch}
+.dot{display:inline-grid;width:32px;height:32px;flex:none}
+.dot b{font:700 15px/1 var(--f)}
+.shots{display:flex;gap:24px;align-items:flex-start}
+.shots img{display:block;width:100%;height:auto;outline:1.5px solid var(--ink)}
+.shots .p{flex:0 0 24.3%} .shots .p img{border-radius:14px}
+.shots .w{flex:1;min-width:0} .shots .w img{border-radius:6px}
+.shots figure{margin:0;display:flex;flex-direction:column;gap:7px}
+.shots figcaption{font-size:11.5px;color:var(--soft)}
+@media (max-width:700px){
+  main{gap:48px}
+  .shots{flex-direction:column;gap:18px}
+  .shots .p{flex:none;width:62%}
+  .shots .w{flex:none;width:100%}
+}
+#stage{position:fixed;inset:0;background:var(--ground);z-index:10}
+#stage[hidden]{display:none}
+#stage iframe{display:block;width:100%;height:100%;border:0}
+#back{position:fixed;right:12px;bottom:14px;z-index:11;font-size:13px;padding:10px 14px 11px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="small soft">Layout exploration, 13 December 2026.</p>
+    <h1 class="boil">One proposal, opened three ways</h1>
+    <p>The audio predictions proposal, with the same words, numbers and drawings each time. Only what the reader meets first changes: the bet, the thing, or the plan. The rest waits under it as closed tabs that say what is inside.</p>
+    <p class="soft">Open: which of these a reader needs first, to know we mean the same thing.</p>
+  </header>
+
+  <section class="entry">
+    <div class="what"><span class="paper dot" data-shape="circle" style="--paper:var(--teal)"><b>1</b></span><h2>The bet first</h2>
+      <button type="button" class="paper" data-open="bet"><b>Open it</b></button>
+      <p>Six numbers Claude gave, each beside an empty box for the bench. The drawing comes second.</p></div>
+    <div class="shots"><figure class="p"><img src="shots/bet-p.webp" width="780" height="1520" alt="The bet first, on a phone: a headline, then six paper strips with predicted numbers, each beside an empty dashed box."><figcaption>Phone</figcaption></figure>
+      <figure class="w"><img src="shots/bet-w.webp" width="1600" height="1000" alt="The bet first, on a laptop: the six numbers and empty boxes on the left, the drawing of the two boards on the right."><figcaption>Laptop</figcaption></figure></div>
+  </section>
+
+  <section class="entry">
+    <div class="what"><span class="paper dot" data-shape="circle" style="--paper:var(--yellow)"><b>2</b></span><h2>The thing first</h2>
+      <button type="button" class="paper" data-open="thing"><b>Open it</b></button>
+      <p>The drawing fills the screen and the sentences sit on it: on a laptop led to their parts, on a phone by number.</p></div>
+    <div class="shots"><figure class="p"><img src="shots/thing-p.webp" width="780" height="1520" alt="The thing first, on a phone: a headline, the drawing of the two boards with three numbered rings, and three numbered sentences."><figcaption>Phone</figcaption></figure>
+      <figure class="w"><img src="shots/thing-w.webp" width="1600" height="1000" alt="The thing first, on a laptop: the headline on the left, the drawing large on the right with three sentences led to their parts."><figcaption>Laptop</figcaption></figure></div>
+  </section>
+
+  <section class="entry">
+    <div class="what"><span class="paper dot" data-shape="circle" style="--paper:var(--teal)"><b>3</b></span><h2>The plan first</h2>
+      <button type="button" class="paper" data-open="plan"><b>Open it</b></button>
+      <p>Three panels: predict, measure, compare. The panel titles are the headline.</p></div>
+    <div class="shots"><figure class="p"><img src="shots/plan-p.webp" width="780" height="1520" alt="The plan first, on a phone: three panels stacked, each a numbered word, a sentence and a picture."><figcaption>Phone</figcaption></figure>
+      <figure class="w"><img src="shots/plan-w.webp" width="1600" height="1000" alt="The plan first, on a laptop: three panels side by side with paper arrows between them."><figcaption>Laptop</figcaption></figure></div>
+  </section>
+
+  <section class="entry">
+    <div class="what"><span class="paper dot" data-shape="circle"><b>0</b></span><h2>As it is now</h2>
+      <p>A title and a sentence, then sections in reading order. Pictures only; the page itself is the audio predictions proposal.</p></div>
+    <div class="shots"><figure class="p"><img src="shots/now-p.webp" width="780" height="1520" alt="The proposal as it is now, on a phone: a title, a sentence, a section heading and the drawing."><figcaption>Phone</figcaption></figure>
+      <figure class="w"><img src="shots/now-w.webp" width="1600" height="1000" alt="The proposal as it is now, on a laptop: a title, a sentence, a section heading and the drawing in one column."><figcaption>Laptop</figcaption></figure></div>
+  </section>
+
+  <p class="small soft">Made from the audio predictions proposal of 12 December 2026: its words, its six numbers and its two drawings. The lettering is Wiggle Gorton, made from Open Gorton by dakotafelder (MIT licence, <a href="open-gorton-LICENSE.txt">here</a>).</p>
+</main>
+
+<div id="stage" hidden><iframe id="live" title="The page, live"></iframe><button type="button" class="paper" id="back"><b>Back to all four</b></button></div>
+
+<script src="paper.js"></script>
+<script>
+(function(){
+  var PAGES={bet:'bet.html',thing:'thing.html',plan:'plan.html'};
+  var stage=document.getElementById('stage'), live=document.getElementById('live'), shown='';
+  function show(name){
+    if(!PAGES[name]) name='';
+    if(name===shown) return;
+    shown=name;
+    if(name){ live.src=PAGES[name]; stage.hidden=false; document.body.style.overflow='hidden'; Paper.redraw() }
+    else { stage.hidden=true; live.removeAttribute('src'); document.body.style.overflow='' }
+  }
+  function go(name){ try{ location.hash=name||'sheet' }catch(e){} show(name) }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-open]'); if(b){ go(b.dataset.open); return }
+    if(e.target.closest('#back')) go('');
+  });
+  window.addEventListener('hashchange',function(){ show(location.hash.slice(1)) });
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
