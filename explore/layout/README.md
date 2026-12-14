@@ -30,7 +30,7 @@ screens", https://claude.ai/artifact/DvdbRtJe5bqkHTBm7bka6v. Its README says wha
 
 Chris's answer on seeing them: it is either plan first or thing first.
 
-The 4x4 USB audio dongle proposal (`~/Desktop/shieldy/ant/crwe/4x4-usb-audio-dongle/proposal`, 14 December
+The 4x4 USB audio interface proposal (`~/Desktop/shieldy/ant/crwe/4x4-usb-audio-interface/proposal`, 14 December
 2026), a proposal with no drawing yet. Its first version was the document: a lede, the plan strip, a ten-row
 spec, the predictions third and the cost last. Chris: "we need the punchline way earlier in the document.
 -crystal- clear". What passed: the name; one large sentence of what happens ("Claude designs a very small USB
