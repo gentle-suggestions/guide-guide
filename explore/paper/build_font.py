@@ -15,7 +15,8 @@ letters' bit, in both weights; the dots stay. Its colon and semicolon stand 275 
 parts less than half a dot apart; lift_dot() raises the upper dot to the x-height, 500.
 
 Open Gorton Bold thickens its letters and figures (a 71 bit becomes 131) and leaves its
-punctuation at regular weight. --marks 29 makes the punctuation bold (bold_mark()), and the
+punctuation at regular weight. Its A keeps a bar 77 thick; widen_bars() cuts it 131, the legs'
+bit, about the same middle line. --marks 29 makes the punctuation bold (bold_mark()), and the
 drawn signs with it, so everything in the Bold is bold.
 
 A TrueType source with lower case reads too (--subset, --embolden, --family, --copyright).
@@ -99,6 +100,102 @@ def outline_points(glyph, glyphset):
     pen = DecomposingRecordingPen(glyphset)
     glyph.draw(pen)
     return ops_points(pen.value)
+
+
+def widen_bars(glyph, glyphset, letter):
+    """A letter's outline as pen operations, with any crossbar cut thinner than the letters' bit
+    widened to it about its middle line. Open Gorton Bold cuts the A's bar 77 thick against 131
+    for its legs; no other letter or figure of either weight has such a bar. A bar is two
+    straight level edges, ink between them and paper beyond each, less than 0.85 of the bit apart.
+    Each edge moves out by half what is missing, and the corners at its ends slide with it along
+    the straight strokes they join, so the bar meets the legs as before and the legs shorten
+    under it."""
+    pen = DecomposingRecordingPen(glyphset)
+    glyph.draw(pen)
+    ops = pen.value
+    # each contour: points [[x, y]], and segments (op, indices of its control points and end)
+    shapes, pts, segs = [], None, None
+    for op, args in ops:
+        if op == "moveTo":
+            pts, segs = [list(args[0])], []
+            shapes.append((pts, segs))
+        elif op in ("lineTo", "curveTo"):
+            idx = []
+            for p in args:
+                pts.append(list(p)); idx.append(len(pts) - 1)
+            segs.append((op, idx))
+        elif op in ("closePath", "endPath"):
+            if segs and pts[segs[-1][1][-1]] == pts[0]:     # the last end is the start
+                op_, idx = segs[-1]
+                pts.pop(idx[-1]); segs[-1] = (op_, idx[:-1] + [0])
+            elif segs:
+                segs.append(("lineTo", [0]))
+        else:
+            return ops                  # quadratic or open outlines: left as drawn
+    if not shapes or any(len(s[1]) < 3 for s in shapes):
+        return ops
+    polys = [[tuple(p) for p in c] for c in ops_points(ops)]
+    def inside(x, y):
+        w = 0
+        for c in polys:
+            for i in range(len(c)):
+                (x0, y0), (x1, y1) = c[i - 1], c[i]
+                if (y0 <= y) != (y1 <= y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+                    w += 1 if y1 > y0 else -1
+        return w != 0
+    end = lambda segs, i: segs[i % len(segs)][1][-1]
+    level = []                          # (y, x0, x1, shape, segment)
+    for si, (pts, segs) in enumerate(shapes):
+        for i, (op, idx) in enumerate(segs):
+            a, b = pts[end(segs, i - 1)], pts[idx[-1]]
+            if op == "lineTo" and abs(a[1] - b[1]) < 0.5 and abs(a[0] - b[0]) > letter / 2:
+                level.append((a[1], min(a[0], b[0]), max(a[0], b[0]), si, i))
+    def slide(si, i, dy, before):
+        """Move the corner at one end of level edge i by dy, along the straight stroke past it."""
+        pts, segs = shapes[si]
+        n = len(segs)
+        j = (i - 1) % n if before else (i + 1) % n          # the corner, or the stroke itself
+        k = (j - 1) % n if before else (j + 1) % n          # the stroke past a rounded corner
+        if segs[j][0] == "lineTo":
+            move = [end(segs, i - 1) if before else end(segs, i)]
+            a, b = pts[end(segs, j - 1)], pts[end(segs, j)]
+        elif segs[k][0] == "lineTo":
+            move = [end(segs, j - 1)] + segs[j][1] if before else [end(segs, i)] + segs[j][1]
+            a, b = pts[end(segs, k - 1)], pts[end(segs, k)]
+        else:
+            return False
+        if abs(b[1] - a[1]) < 1:
+            return False
+        dx = (b[0] - a[0]) / (b[1] - a[1]) * dy
+        for m in set(move):
+            pts[m][0] += dx; pts[m][1] += dy
+        return True
+    changed = False
+    for lo in level:
+        for hi in level:
+            gap = hi[0] - lo[0]
+            x0, x1 = max(lo[1], hi[1]), min(lo[2], hi[2])
+            if not 0 < gap < 0.85 * letter or x1 - x0 < letter / 2:
+                continue
+            xm = (x0 + x1) / 2
+            if not inside(xm, (lo[0] + hi[0]) / 2) or inside(xm, lo[0] - 2) or inside(xm, hi[0] + 2):
+                continue
+            e = (letter - gap) / 2
+            keep = [[p[:] for p in pts] for pts, _ in shapes]
+            if all(slide(edge[3], edge[4], dy, side) for edge, dy in ((lo, -e), (hi, e)) for side in (True, False)):
+                changed = True
+            else:
+                for (pts, _), k in zip(shapes, keep):
+                    pts[:] = k
+    if not changed:
+        return ops
+    out = []
+    for pts, segs in shapes:
+        out.append(("moveTo", (tuple(pts[0]),)))
+        for op, idx in segs:
+            out.append((op, tuple(tuple(pts[m]) for m in idx)))
+        out.append(("closePath", ()))
+    return out
 
 
 def poly_points(polys):
@@ -621,7 +718,7 @@ def build(src, out, style, normal_amp, field_amp, space, family, copyright, bold
         for gi, name in enumerate(src_order):
             if name not in wanted:
                 continue
-            contours = outline_points(gs[name], gs)
+            contours = outline_points(gs[name], gs) if name in mark else ops_points(widen_bars(gs[name], gs, letter))
             if cff:
                 contours = [list(reversed(c)) for c in contours]
             adv = space if space and name == cmap.get(32) else hmtx[name][0]   # Open Gorton's space is a whole letter wide
