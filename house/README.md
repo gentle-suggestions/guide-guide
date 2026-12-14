@@ -40,10 +40,20 @@ This folder is the one home of the house style. It moved here from
 
 ## The words
 
-- **The title says the conclusion in one sentence.** Its grey second line
-  says what is still open. A reader who stops at the title has the point
-  and the caveat.
-- **Lead with the answer**, then the reasons. One idea to a sentence.
+- **The title is the thing's name.** Not a sentence, not a headline that
+  sells, not two beats ("X, then Y"). The same goes for the tab title.
+- **The point comes next, in one sentence, on the first screen**: what
+  happens or what was found, in words a reader outside the field gets. No
+  scene-setting before it. What is still open is a grey line under it.
+  Then the reasons. One idea to a sentence.
+- **A label names its topic.** No slogans.
+- **State the fact once.** No adjectives that sell, no stakes, no "why this
+  matters".
+- **Write for a reader who knows the project.** Leave out what they know.
+  A proposal says what is proposed; it does not carry every number.
+- **Nothing about the page on the page**: how it was made, how to use it,
+  asides in parentheses.
+- **An empty space can stay empty.**
 - **Plain words.** A term the reader may not know is explained the first
   time it appears, in their words. No session shorthand, no internal names
   for things the reader never saw.
@@ -53,8 +63,7 @@ This folder is the one home of the house style. It moved here from
 - **Say what is not done.** Not built, not measured, not checked, not
   accepted: each gets a line, in the same weight as the good news.
 - **What changed says what it was**: "73.5 %; it was 43.5 % before R16".
-- **The footer says where the page came from**: which files it was drawn
-  from and what built it.
+- **The footer says which files the page was drawn from**, in one line.
 
 ## Numbers and tables
 
@@ -82,7 +91,8 @@ This folder is the one home of the house style. It moved here from
 
 ## Before sending any guide
 
-1. Read the title alone. Does it say the conclusion and what is open?
+1. Read the title, the tab title and the first sentence. Is the title a
+   name, and does the sentence give the point with nothing ahead of it?
 2. Is every red thing something the reader must do or decide?
 3. Does each number say simulated or measured, and its condition?
 4. Screenshot it wide and at phone width, light and dark. Look at the

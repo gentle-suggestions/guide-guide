@@ -21,8 +21,8 @@ and VMK (the private repository shieldyguy/VMK-26). All of it runs on the Mac an
    `WiggleGorton-Bold.woff2`, `open-gorton-LICENSE.txt`, and `starter.html` as `index.html`.
 2. Write the page in `index.html`. The starter has the layout (one column, sections with a ruled heading, a row
    of number tiles, a board, three notes, a footer line); change the words and delete what the page does not
-   need. The `<title>` is a name of two to four words; the heading says the conclusion, short, and the grey line
-   under the lead says what is still open. Number tiles are for numbers the work's own files give: with none, drop the row. A
+   need. The `<title>` is a name of two to four words; the heading is the thing's name, the point is one large
+   sentence under it, and a grey line under that says what is still open. Number tiles are for numbers the work's own files give: with none, drop the row. A
    sheet with no `--paper` is white, which is the plain choice; colour is for the one or two that matter most.
 3. A board, if the page is about one: see Boards below. The figure goes between the `<!--BOARD:name-->` marks.
 4. Look at it (Checks), then publish the folder's files as one artifact.
