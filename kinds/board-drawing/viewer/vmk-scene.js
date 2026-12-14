@@ -38,6 +38,21 @@
 //   turns        drag-orbit rate: full turns per viewport height (default 1)
 //   debug        show the engine's sizes and drawn-frame counter
 //
+// The orbit point. Every orbit turns about one point fixed in the scene: the
+// model's centre to start. Pan and zoom leave it where it is, so it may sit
+// off-centre. A double tap or double click puts it on the surface there, or
+// back on the model's centre off the model. Each orbit is a turntable:
+// sideways turns about the world's up axis, up-down changes elevation,
+// stopped short of straight up and down, no roll.
+//
+// EVENT `vmk-pivot` (bubbles, composed, cancelable), fired when the point is
+// set and on each frame after while the mark shows (about 0.9 s), then once
+// more with `end`. detail: { x, y } the point in the frame's own px, { clientX,
+// clientY } the same in the window's (scroll and CSS transforms applied),
+// `set` true on the first, `end` true on the last. A listener that calls
+// preventDefault() on the first draws the mark itself; otherwise the element
+// draws a small ring in --vmk-ink.
+//
 // The element WRITES one attribute back: `look=panel`, when the opened file
 // is a vmquito document. It shapes the box (4:3, the panel's) and a page can
 // style off it. Setting it by hand does nothing but lie about the file.
@@ -53,7 +68,8 @@
 // Gestures (the desktop grammar, via the input seam)
 //   scroll pan / Shift+scroll orbit / Cmd+scroll zoom toward the cursor
 //   trackpad pinch: zoom about the cursor
-//   one finger or mouse drag: orbit, viewport-relative
+//   one finger or mouse drag: orbit about the orbit point, viewport-relative
+//   double tap or double click: put the orbit point there
 //   two fingers: pan + zoom about the midpoint, together (orbit_camera_gesture)
 //
 // UNITS: the engine's wheel unit is one raylib notch; a Mac trackpad reports
@@ -136,6 +152,9 @@
     .status { position: absolute; left: 8px; bottom: 6px; font: 11px/1.4 system-ui, sans-serif;
               color: rgba(0,0,0,.55); pointer-events: none; display: none; }
     :host([debug]) .status { display: block; }
+    /* the orbit point, when no page marks it (vmk-pivot) */
+    .pivot { position: absolute; z-index: 1; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+             border: 1.5px solid var(--vmk-ink, #1c1b19); pointer-events: none; display: none; }
   `;
 
   class VmkScene extends HTMLElement {
@@ -145,10 +164,11 @@
     constructor() {
       super();
       const root = this.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><div class="frame" part="frame"><img part="poster" alt=""><canvas part="canvas"></canvas><div class="status"></div></div><figcaption part="caption"></figcaption>`;
+      root.innerHTML = `<style>${CSS}</style><div class="frame" part="frame"><img part="poster" alt=""><canvas part="canvas"></canvas><div class="status"></div><div class="pivot"></div></div><figcaption part="caption"></figcaption>`;
       this.frame = root.querySelector('.frame');
       this.poster = root.querySelector('img');
       this.statusEl = root.querySelector('.status');
+      this.pivotEl = root.querySelector('.pivot');
       this.captionEl = root.querySelector('figcaption');
       this.canvas = null;
       this.freshCanvas();
@@ -305,7 +325,8 @@
         pen:     w('vmkv_set_pen', null, ['number', 'number']),
         penWidth: w('vmkv_set_pen_width', null, ['number']),
         fps:     w('vmkv_set_fps', null, ['number']),
-        grab:    w('vmkv_grab', null, ['number', 'number']),
+        setPivot: w('vmkv_set_pivot', null, ['number', 'number']),
+        pivotPx: w('vmkv_pivot_px', 'string', []),
         boil:    w('vmkv_set_boil', null, ['number']),
         info:    w('vmkv_info', 'string', []),
         frameNow: w('vmkv_frame_now', null, []),
@@ -374,6 +395,36 @@
     }
     say(s) { this.statusEl.textContent = s; }
 
+    // The orbit point moved: the engine sets it on its next frame, so the mark
+    // follows the engine's own answer (vmkv_pivot_px) while the view glides,
+    // as vmk-pivot events, then goes. A page that takes the first one draws
+    // the mark; else the ring here does.
+    showPivot() {
+      const until = performance.now() + 900, ring = this.pivotEl;
+      let frames = 0, first = true, own = true, last = null;
+      const say = (end) => {
+        const r = this.frame.getBoundingClientRect(), k = this.frame.clientWidth ? r.width / this.frame.clientWidth : 1;
+        const e = new CustomEvent('vmk-pivot', { bubbles: true, composed: true, cancelable: true,
+          detail: { x: last[0], y: last[1], clientX: r.left + last[0] * k, clientY: r.top + last[1] * k, set: first, end } });
+        this.dispatchEvent(e);
+        if (first && e.defaultPrevented) own = false;
+        first = false;
+        ring.style.display = own && !end ? 'block' : 'none';
+        ring.style.left = last[0] + 'px'; ring.style.top = last[1] + 'px';
+      };
+      cancelAnimationFrame(this.pivotRaf);
+      const step = (now) => {
+        if (!this.api) return;
+        if (++frames > 2) {
+          const xy = (this.api.pivotPx() || '').split(' ').map(Number);
+          if (xy.length === 2 && xy.every(Number.isFinite)) { last = xy; say(false); }
+        }
+        if (now < until) this.pivotRaf = requestAnimationFrame(step);
+        else if (last) say(true);
+      };
+      this.pivotRaf = requestAnimationFrame(step);
+    }
+
     // --- spin: a slow turntable until the first touch --------------------
     startSpin() {
       const tps = parseFloat(this.getAttribute('spin') || '0');
@@ -406,7 +457,14 @@
       const rel = (x, y) => { const r = this.frame.getBoundingClientRect(), k = r.width > 0 ? this.frame.clientWidth / r.width : 1;
                               return [(x - r.left) * k, (y - r.top) * k]; };
 
-      let orbitWheelAt = -1e9;
+      // A double tap or double click puts the orbit point there.
+      const setPoint = (px, py) => { this.api.setPivot(px, py); this.api.pointer(px, py); this.showPivot(); };
+      c.addEventListener('dblclick', (e) => {
+        if (!this.api) return;
+        e.preventDefault(); setPoint(...rel(e.clientX, e.clientY));
+      });
+      let lastTap = null;   // [time, x, y] of the last one-finger touch down
+
       c.addEventListener('wheel', (e) => {
         if (!this.api) return;
         e.preventDefault(); this.userTouched();
@@ -416,12 +474,7 @@
         const dx = WHEEL_SIGN * e.deltaX * k, dy = WHEEL_SIGN * e.deltaY * k;
         if (e.ctrlKey && !e.metaKey) this.api.gesture(0, 0, Math.exp(-e.deltaY * 0.01), px, py);   // trackpad pinch
         else if (e.metaKey || e.ctrlKey) this.api.zoom(dy * WHEEL);
-        else if (e.shiftKey) {
-          // A wheel has no button-down: a pause of a quarter second starts a new orbit.
-          if (e.timeStamp - orbitWheelAt > 250) this.api.grab(px, py);
-          orbitWheelAt = e.timeStamp;
-          this.api.orbit(dx * WHEEL, dy * WHEEL);
-        }
+        else if (e.shiftKey) this.api.orbit(dx * WHEEL, dy * WHEEL);
         else this.api.pan(dx * WHEEL, dy * WHEEL);
       }, { passive: false });
 
@@ -449,16 +502,20 @@
         const p = [...touches.values()];
         return [[(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1])];
       };
-      // One finger down is an orbit starting: the pivot goes under that finger.
-      // Also when a pinch ends with one finger still down.
-      const twoBegin = () => {
-        if (touches.size === 2) [mid, dist] = spread(); else mid = null;
-        if (touches.size === 1 && this.api) { const p = [...touches.values()][0]; this.api.grab(p[0], p[1]); }
-      };
+      const twoBegin = () => { if (touches.size === 2) [mid, dist] = spread(); else mid = null; };
       c.addEventListener('touchstart', (e) => {
         if (!this.api) return;
         e.preventDefault(); this.userTouched();
         for (const t of e.changedTouches) touches.set(t.identifier, rel(t.clientX, t.clientY));
+        // A second tap within 300 ms and 30 px of the first is a double tap:
+        // it sets the point, and that finger does not orbit.
+        if (e.touches.length === 1) {
+          const t = e.changedTouches[0], p = touches.get(t.identifier);
+          if (lastTap && e.timeStamp - lastTap[0] < 300 && Math.hypot(p[0] - lastTap[1], p[1] - lastTap[2]) < 30) {
+            setPoint(p[0], p[1]); lastTap = null; touches.delete(t.identifier); return;
+          }
+          lastTap = [e.timeStamp, p[0], p[1]];
+        } else lastTap = null;
         twoBegin();
       }, { passive: false });
       c.addEventListener('touchmove', (e) => {
@@ -488,7 +545,6 @@
       c.addEventListener('mousedown', (e) => {
         if (e.button !== 0 || !this.api) return;
         drag = [e.clientX, e.clientY]; this.userTouched();
-        const [px, py] = rel(e.clientX, e.clientY); this.api.grab(px, py);
       });
       window.addEventListener('mousemove', (e) => {
         if (!this.api) return;

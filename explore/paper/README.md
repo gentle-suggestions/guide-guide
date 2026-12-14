@@ -141,8 +141,8 @@ built viewer is in `../../kinds/board-drawing/viewer/`; the scene is `OUT.vmk/sc
 `scene.vmk.txt`.
 A double tap on a live board moves the point it turns round, and paper.js marks that point with a small paper
 circle (`--pivot` across, 14 px; `--pivot-paper` its colour, one of the palette's: salmon, and teal in Piña),
-cut again each time. It needs a viewer that fires `vmk-pivot`: VMK's branch
-`claude/orbit-point` has it; the copy in `viewer/` does not yet.
+cut again each time. The viewer in `viewer/` fires `vmk-pivot`, which paper.js answers; a page's own older
+copy of the viewer does not.
 
 ## Publishing
 
