@@ -140,7 +140,8 @@ A drawing the reader can turn: `../../kinds/board-drawing/README.md`, "A live dr
 built viewer is in `../../kinds/board-drawing/viewer/`; the scene is `OUT.vmk/scene.vmk`, published as
 `scene.vmk.txt`.
 A double tap on a live board moves the point it turns round, and paper.js marks that point with a small paper
-circle (`--pivot` across, 14 px), cut again each time. It needs a viewer that fires `vmk-pivot`: VMK's branch
+circle (`--pivot` across, 14 px; `--pivot-paper` its colour, one of the palette's: salmon, and teal in Piña),
+cut again each time. It needs a viewer that fires `vmk-pivot`: VMK's branch
 `claude/orbit-point` has it; the copy in `viewer/` does not yet.
 
 ## Publishing

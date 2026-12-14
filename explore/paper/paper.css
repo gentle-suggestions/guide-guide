@@ -23,6 +23,7 @@
   --shade:.025;                 /* one pass of the same black on a facet turned from the light; up to three */
   --pulp:.51;
   --pivot:14px;                 /* the paper dot on the point a live board turns round */
+  --pivot-paper:var(--salmon);  /* its colour: one of the palette's; a palette file names its own */
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -64,7 +65,7 @@ a{color:inherit}
 .paper:not(.is-drawn){background:var(--paper)}
 .paper[data-shape]{display:grid;place-items:center;text-align:center;padding:0}
 .vmk-pivot{position:absolute;z-index:10;width:var(--pivot);height:var(--pivot);margin:calc(var(--pivot) / -2) 0 0 calc(var(--pivot) / -2);
-  pointer-events:none;--paper:var(--teal,var(--salmon))}   /* Piña's teal, else salmon */
+  pointer-events:none;--paper:var(--pivot-paper)}
 .vmk-pivot.gone{opacity:0;transition:opacity .9s ease-in}
 .paper > .paper-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
 /* the content is printed on the sheet: one copy per facet, clipped and moved with it */

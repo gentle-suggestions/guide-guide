@@ -7,4 +7,5 @@
   --ink:#393e41;
   --soft:#666a6c;
   --white:#d3d0cb; --grey:#d3d0cb; --teal:#44bba4; --yellow:#e7bb41;
+  --pivot-paper:var(--teal);
 }
