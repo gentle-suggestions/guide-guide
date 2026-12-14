@@ -21,6 +21,8 @@
            line across its box. Inside a .boil element a stroke is redrawn every frame of the boil.
    Board   <svg class="board" data-labels='...'> is a picture of a board drawn by VMK (board_vmk.py
            --fig writes it); its labels are drawn here in marker, each led to its parts.
+   Pivot   a live board (<vmk-scene>) marks the point it turns round with a small paper circle,
+           --pivot across, cut again each time the point is set (the vmk-pivot event).
 
    The numbers come from CSS custom properties on the element or anything above it:
      --wiggle   0..1   how unsteady the cut and the strokes are (the same number the type uses)
@@ -851,5 +853,21 @@
     reseed: function (el) { el.dataset.paperCut = (+el.dataset.paperCut || 0) + 1; this.draw(el); },
     onredraw: function (fn) { hooks.push(fn); }
   };
+  /* The point a live board turns round (<vmk-scene> fires vmk-pivot as it moves): a small paper
+     circle over the scene, cut again each time the point is set, following it while the view
+     glides, then fading. Cancelling the event tells the scene not to draw its own ring. */
+  var dot = null;
+  document.addEventListener('vmk-pivot', function (e) {
+    var d = e.detail;
+    e.preventDefault();
+    if (!dot) {
+      dot = document.createElement('div');
+      dot.className = 'paper vmk-pivot gone'; dot.dataset.shape = 'circle'; dot.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(dot);
+    }
+    dot.style.left = (d.clientX + scrollX) + 'px'; dot.style.top = (d.clientY + scrollY) + 'px';
+    if (d.set) { dot.classList.remove('gone'); window.Paper.reseed(dot); }
+    if (d.end) dot.classList.add('gone');
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
