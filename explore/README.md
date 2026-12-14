@@ -53,6 +53,11 @@ everything, and cut paper shapes for callouts, focus and graphs. Light only.
   palette's colours by eye: VMK's viewer draws a painted scene live, a
   picker for each colour changes the drawing and the page together, and
   the page gives back the palette file and the CSS to save.
+- `solids.py` builds a model that is not a board from closed solids and
+  writes the mesh VMK imports; `example/bench.py` is a worked example,
+  an electronics bench with its devices, in five scenes.
+- `single.py` folds a page's folder into one html file that opens from
+  disk with no network, for a reader who cannot open the artifact.
 - `example/` is the Dock Mini's mesh and board file, copied 12 December
   2026, for trying `board_vmk.py` and for `setup.sh`'s test drawing.
 - `board_paper.py` was the first try, kept for its mesh reading and part

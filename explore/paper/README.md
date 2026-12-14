@@ -164,6 +164,14 @@ a comma. Publish every file in `dials/` as one private artifact, or serve the fo
 follows a dial when its lit colour is one of the palette's, so the scenes must have been painted with the
 palette given. `dials.py --help` is the reference. It needs no VMK build, only the built viewer.
 
+Something that is not a board, a bench, a device, a room: `solids.py` builds it from closed boxes, cylinders,
+rings, balls, prisms and hoses and writes the mesh VMK imports, one group a solid. Solids that touch are one
+part, so a small gap sets two things apart, and a part is painted by a point inside it
+(`--paint X,Y,Z=orange`). Something big is written scaled down (`write(path, scale=1/22)`): the boil's knob
+stands 60 units from the model's middle, so a drawn model is narrower than about 96 units. Draw it with
+`--wobble 0.12,16`. `example/bench.py` is a worked example, Chris's electronics bench with twelve devices on
+it; it prints the words to paint each scene with, and its header has the command.
+
 A drawing the reader can turn: `../../kinds/board-drawing/README.md`, "A live drawing the reader can turn". The
 built viewer is in `../../kinds/board-drawing/viewer/`; the scene is `OUT.vmk/scene.vmk`, published as
 `scene.vmk.txt`.
@@ -176,6 +184,11 @@ copy of the viewer does not.
 
 One artifact: `index.html`, `paper.css`, `paper.js`, the two `.woff2` files, `open-gorton-LICENSE.txt`, and every
 file under `board/`. Update a published page in place, at the same link.
+
+For a reader who cannot open the artifact, one file to attach to a message: `python3 single.py PAGE OUT.html`
+folds the page's stylesheets, script, fonts and pictures into a single html file that opens from disk with no
+network. A boil carries its still for reduced motion. A page with a live `<vmk-scene>` cannot be folded; it
+says so.
 
 ## Checks
 
