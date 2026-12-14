@@ -60,8 +60,14 @@ This folder is the one home of the house style. It moved here from
 - **Every number carries how it was got and under what condition**:
   simulated or measured, at what temperature, with which model, on how many
   units. A number without that is not put on the page.
+- **Nothing on the page is excused.** What is shown is meant. No caption,
+  aside or sentence that takes back the thing beside it or lowers what the
+  reader expects of it: "a sketch, not a design", "rough", "for illustration
+  only". A caption says what the picture shows, or is left out.
 - **Say what is not done.** Not built, not measured, not checked, not
-  accepted: each gets a line, in the same weight as the good news.
+  accepted: each gets a line, in the same weight as the good news. That is
+  the state of the work, said once where the reader decides on it. It is not
+  a caveat hung on each picture and number.
 - **What changed says what it was**: "73.5 %; it was 43.5 % before R16".
 - **The footer says which files the page was drawn from**, in one line.
 
@@ -93,8 +99,10 @@ This folder is the one home of the house style. It moved here from
 
 1. Read the title, the tab title and the first sentence. Is the title a
    name, and does the sentence give the point with nothing ahead of it?
-2. Is every red thing something the reader must do or decide?
-3. Does each number say simulated or measured, and its condition?
-4. Screenshot it wide and at phone width, light and dark. Look at the
+2. Read every caption and grey line. Does one excuse the thing beside it?
+   Cut it.
+3. Is every red thing something the reader must do or decide?
+4. Does each number say simulated or measured, and its condition?
+5. Screenshot it wide and at phone width, light and dark. Look at the
    pictures.
-5. Use every control once, the Light and Dark buttons included.
+6. Use every control once, the Light and Dark buttons included.
