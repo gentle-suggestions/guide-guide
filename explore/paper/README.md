@@ -94,10 +94,12 @@ Running it again replaces the figure in the page.
   is, and two parts that differ get a label each.
 - A board that boils: the same line with `boil` in place of `still` and its own OUT, say `board-w`. It records
   the view with the pen redrawn 8 ways, and `--fig` cuts it as it cuts a still: `$PAGE/board/board-w.gif`, a
-  redraw every 480 ms, on the palette's ground, put between `<!--BOARD:board-w-->` marks. About 20 seconds on the
+  redraw every 480 ms (or the palette's `ms`), on the palette's ground, put between `<!--BOARD:board-w-->` marks. About 20 seconds on the
   Mac, two and a half minutes in a cloud session. It plays for a reader who asked for reduced motion too; a page
   that must honour that uses the still.
 - `scene` in place of `still` saves only `OUT.vmk`, the painted scene, for the live viewer.
+- `--wobble AMP,FREQ` sets how a shadow's edge wobbles (mm of the mesh, waves per 100 mm). Leave it out for a
+  board. A big scene drawn small, furniture or a room, wants `--wobble 0.12,16`: see Traps.
 - The pen is sized for a figure shown as wide as an 880 px column, which suits the starter's 860. A figure shown
   narrower passes `--width PX`, the CSS width it is shown at.
 - The work folder also gets `OUT.png` (the whole picture, before the cut), `NAME.flat.obj`, `NAME.stage.vmk/`,
@@ -139,6 +141,37 @@ Piña is a second palette, an option and not the default: `pina.css`, linked aft
 `pina.palette.json` for `--palette`. A light grey ground, a slate ink, grey paper, and teal and yellow as the two
 accents (`--grey`, `--teal`, `--yellow`; a board is painted `board=grey`, its parts stay `light`).
 
+Highlighter is a third palette, also an option: `highlighter.css`, linked after `paper.css`, and
+`highlighter.palette.json`. A cool white ground and a navy ink, blue enough to see in the lettering, the rules
+and a drawing's outlines. Orange is the one mark, yellow the second, for what is there but is not the subject,
+and grey is for wood, furniture and quiet paper (`--orange`, `--yellow`, `--grey`). Its shadow is 0.18, its
+pulp 0.6, and it boils a little slower than the house pen: 510 ms a drawing (`"ms"` in the palette file for a
+board's GIF, `--boil:1.53s` in the CSS for the lettering). Chris dialled it on 13 and 14 December 2026, with the page below.
+
+Choosing a palette's colours by eye: `dials.py` builds a page with VMK's viewer drawing a scene live, a colour
+picker for the ground, the ink, the small print and each colour of the palette, and sliders for the shadow and
+the pulp. The drawing and the page take each change as it is made, and the page shows the palette file and the
+`:root` block for the values on the dials, each with a copy button. Paint a scene or two with the palette
+first (`still` writes the bundle and the poster the page starts from), then, in the work folder:
+
+```
+$PY $P/dials.py dials --palette $P/highlighter.palette.json --css $P/highlighter.css \
+    "Board=board.vmk" "Bench=bench.vmk"
+```
+
+Each `NAME=OUT.vmk` is a scene under a button called NAME; `OUT.png` beside it is its poster, or name one after
+a comma. Publish every file in `dials/` as one private artifact, or serve the folder and open it. A material
+follows a dial when its lit colour is one of the palette's, so the scenes must have been painted with the
+palette given. `dials.py --help` is the reference. It needs no VMK build, only the built viewer.
+
+Something that is not a board, a bench, a device, a room: `solids.py` builds it from closed boxes, cylinders,
+rings, balls, prisms and hoses and writes the mesh VMK imports, one group a solid. Solids that touch are one
+part, so a small gap sets two things apart, and a part is painted by a point inside it
+(`--paint X,Y,Z=orange`). Something big is written scaled down (`write(path, scale=1/22)`): the boil's knob
+stands 60 units from the model's middle, so a drawn model is narrower than about 96 units. Draw it with
+`--wobble 0.12,16`. `example/bench.py` is a worked example, Chris's electronics bench with twelve devices on
+it; it prints the words to paint each scene with, and its header has the command.
+
 A drawing the reader can turn: `../../kinds/board-drawing/README.md`, "A live drawing the reader can turn". The
 built viewer is in `../../kinds/board-drawing/viewer/`; the scene is `OUT.vmk/scene.vmk`, published as
 `scene.vmk.txt`.
@@ -151,6 +184,11 @@ copy of the viewer does not.
 
 One artifact: `index.html`, `paper.css`, `paper.js`, the two `.woff2` files, `open-gorton-LICENSE.txt`, and every
 file under `board/`. Update a published page in place, at the same link.
+
+For a reader who cannot open the artifact, one file to attach to a message: `python3 single.py PAGE OUT.html`
+folds the page's stylesheets, script, fonts and pictures into a single html file that opens from disk with no
+network. A boil carries its still for reduced motion. A page with a live `<vmk-scene>` cannot be folded; it
+says so.
 
 ## Checks
 
@@ -173,4 +211,8 @@ file under `board/`. Update a published page in place, at the same link.
   hand-written script must do the same.
 - **A still for a page is exported clear.** `board_vmk.py` writes the still on nothing, so the page's ground shows
   through and a shadow is see-through black. An opaque picture leaves a faint box on the page.
+- **A big scene drawn small swings its shadows.** The stage's shadow wobble is sized for a board. A bench or a
+  room, scaled down to fit the stage, gets waves as long as its furniture, so from one drawing of a boil to the
+  next whole shadow edges move and the light seems to dance. `--wobble 0.12,16` is a smaller, tighter tremor
+  that reads as the pen's.
 - **VMK draws nothing on a sleeping or locked Mac.** A cloud session has no such limit: it draws on a virtual screen.

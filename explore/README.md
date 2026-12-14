@@ -45,6 +45,19 @@ everything, and cut paper shapes for callouts, focus and graphs. Light only.
   The default build (`~/.cache/vmk26/build`) has it, and so does the built
   web viewer in `../kinds/board-drawing/viewer/`. An older build draws flat
   colour. `../setup.sh` checks a machine, and on a cloud session builds VMK.
+- `pina.css` and `pina.palette.json`, and `highlighter.css` and
+  `highlighter.palette.json`, are two more palettes, options and not the
+  default: Piña is slate on light grey with teal and yellow; Highlighter
+  is navy on a cool white with orange, yellow and a neutral grey.
+- `dials.py` (with `dials.tpl.html`) builds a page for choosing a
+  palette's colours by eye: VMK's viewer draws a painted scene live, a
+  picker for each colour changes the drawing and the page together, and
+  the page gives back the palette file and the CSS to save.
+- `solids.py` builds a model that is not a board from closed solids and
+  writes the mesh VMK imports; `example/bench.py` is a worked example,
+  an electronics bench with its devices, in five scenes.
+- `single.py` folds a page's folder into one html file that opens from
+  disk with no network, for a reader who cannot open the artifact.
 - `example/` is the Dock Mini's mesh and board file, copied 12 December
   2026, for trying `board_vmk.py` and for `setup.sh`'s test drawing.
 - `board_paper.py` was the first try, kept for its mesh reading and part

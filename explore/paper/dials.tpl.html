@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Dials</title>
+<meta name="claude:search" content="A colour tuning page for a palette of the paper and marker look. A hand-drawn 3D line drawing runs live and can be turned by dragging; a colour picker for the page, the line, the small print and each colour of the palette, and sliders for the shadow and the paper grain, change the drawing and the page around it as they move. The chosen values are shown as a palette file and a CSS block to copy. A palette editor or theme picker.">
+<link rel="stylesheet" href="paper.css">
+<style>
+:root{/*ROOT*/}
+body{padding:22px 18px 80px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:34px}
+header{display:flex;flex-direction:column;gap:12px}
+header p{font-size:16px;line-height:1.5;max-width:46ch}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+.head{display:flex;flex-direction:column;gap:4px}
+.stage{position:sticky;top:0;z-index:5;background:var(--ground);padding:6px 0 8px;display:flex;flex-direction:column;gap:6px}
+vmk-scene{display:block}
+.btns{display:flex;flex-wrap:wrap;gap:4px 20px}
+.btns button{font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.btns button[aria-pressed="true"]{font-weight:700;text-decoration-thickness:2px}
+.dials{display:grid;grid-template-columns:minmax(0,1fr) 56px 7.5em;gap:14px 14px;align-items:center}
+.dials label{font-weight:700;font-size:15px;line-height:1.25}
+.dials .u{display:block;color:var(--soft);font-size:12.5px;font-weight:400}
+.dials input[type=color]{width:56px;height:40px;padding:0;border:1.5px solid var(--ink);border-radius:6px;background:none;cursor:pointer}
+.dials input[type=text]{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-bottom:1.5px solid var(--ink);padding:4px 0;width:100%;min-width:0;border-radius:0}
+.dials input[type=range]{grid-column:2 / 4;width:100%;margin:0;accent-color:var(--ink)}
+.dials input:focus-visible,.btns button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.dials output{font-weight:400;font-size:13px;color:var(--soft);margin-left:.6em}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tiles b{display:block;font:700 20px/1.15 var(--f)}
+pre{margin:0;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);white-space:pre-wrap;word-break:break-word;user-select:all;-webkit-user-select:all}
+@media (max-width:640px){ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} .dials{grid-template-columns:minmax(0,1fr) 52px 6.2em;gap:14px 10px} }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="vmk-scene.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Colour dials</h1>
+    <p>VMK draws the scene live below. Turn a dial and the drawing, and the page around it, take the colour. Drag the drawing to turn it; pinch to zoom.</p>
+  </header>
+
+  <div class="stage">
+    <vmk-scene id="scene" boil="1" alt="The scene as a line drawing"></vmk-scene>
+    <div class="btns" id="scenes"></div>
+    <p class="small soft" id="cant" hidden>This browser did not start the viewer, so the drawing is a still and only the page changes.</p>
+  </div>
+
+  <section>
+    <div class="head"><h2>Dials</h2><div class="rule"></div></div>
+    <div class="dials" id="dials"></div>
+    <div class="btns">
+      <button type="button" id="reset">Back to where it started</button>
+      <button type="button" id="view">Back to the starting view</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>The page in these colours</h2><div class="rule"></div></div>
+    <div class="tiles" id="tiles"></div>
+    <p>Body text looks like this, in the line's colour.</p>
+    <p class="small soft">Small print looks like this: captions, labels and the grey line under a lead.</p>
+  </section>
+
+  <section>
+    <div class="head"><h2>The palette file</h2><div class="rule"></div></div>
+    <pre id="json"></pre>
+    <div class="btns"><button type="button" id="copy-json">Copy the palette file</button></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>The page's colours</h2><div class="rule"></div></div>
+    <pre id="css"></pre>
+    <div class="btns"><button type="button" id="copy-css">Copy the CSS</button></div>
+    <p class="small soft">A material's shadow side is worked out from its colour the way the drawing tool does it, so it is not a dial. Cast shadows are see-through black, so they take their tint from what they fall on.</p>
+  </section>
+</main>
+<script>
+(function(){
+  var START=/*START*/, SCENES=/*SCENES*/, PEN=/*PEN*/, NAME=/*NAME*/;
+  var NAMES=Object.keys(START.colours);
+  // a dial: [key into the state, label, what it colours]. A palette colour's key is 'c:'+its name.
+  var DIALS=[['ground','Page','behind everything'],['ink','Line','lettering, rules, outlines'],['soft','Small print','captions and labels']]
+    .concat(NAMES.map(function(n){ return ['c:'+n,n.charAt(0).toUpperCase()+n.slice(1),'the palette\'s '+n] }));
+  var SLIDES=[['shadow','Shadow','how dark a shaded face and a cast shadow go',0,0.4,0.01],['pulp','Grain','how much paper fleck the colours wear',0,1,0.01]];
+  var $=function(id){ return document.getElementById(id) }, sc=$('scene'), root=document.documentElement;
+  var KEY='paper-dials:'+NAME, st={}, first={}, cur=Object.keys(SCENES)[0], texts={}, queued=false;
+  first.ground=START.ground; first.ink=START.ink; first.soft=START.soft; first.shadow=START.shadow; first.pulp=START.pulp;
+  NAMES.forEach(function(n){ first['c:'+n]=START.colours[n] });
+  for(var k in first) st[k]=first[k];
+  var hex=function(s){ return /^#[0-9a-f]{6}$/i.test(s) };
+  try{ var s=JSON.parse(localStorage.getItem(KEY)||'null');
+       if(s){ DIALS.forEach(function(d){ if(hex(s[d[0]])) st[d[0]]=s[d[0]].toLowerCase() });
+              SLIDES.forEach(function(d){ if(s[d[0]]>=d[3]&&s[d[0]]<=d[4]) st[d[0]]=+s[d[0]] });
+              if(SCENES[s.scene]) cur=s.scene } }catch(e){}
+  var rgb=function(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)] };
+  // board_vmk.py's dark_of(): the same hue, much darker and a little richer
+  function darkOf(c){
+    var lin=c.map(function(v){ return v>10?Math.pow((v/255+0.055)/1.055,2.4):v/255/12.92 });
+    var y=0.2126*lin[0]+0.7152*lin[1]+0.0722*lin[2];
+    return lin.map(function(v){ v=Math.max(0,(y+(v-y)*1.5)*0.30); return Math.round(255*(v>0.0031308?1.055*Math.pow(v,1/2.4)-0.055:12.92*v)) });
+  }
+  function scene(){                                   // the scene's text in the colours on the dials
+    var roles=SCENES[cur].roles, t=texts[cur];
+    t=t.replace(/^materials (\d+)\n([\s\S]*?)(?=^camera )/m,function(_,n,body){
+      return 'materials '+n+'\n'+body.trim().split('\n').map(function(l,i){
+        if(!roles[i]) return l;                       // the page, or a material that is not one of the palette's
+        var c=rgb(st['c:'+roles[i]]), tail=l.split(/\s+/).slice(9).join(' ');
+        return i+' '+c.join(' ')+' 255 '+darkOf(c).join(' ')+' 255 '+tail }).join('\n')+'\n' });
+    return t.replace(/^bg .*$/m,'bg '+rgb(st.ground).join(' ')+' 255')
+            .replace(/^ink_color .*$/m,'ink_color '+rgb(st.ink).join(' ')+' 255')
+            .replace(/^shadow_opacity .*$/m,'shadow_opacity '+st.shadow)
+            .replace(/^mat_pulp (\d+) .*$/gm,'mat_pulp $1 '+st.pulp);
+  }
+  function camNow(){                                  // the engine's bring-up dump names its camera; read that one line
+    var got=null, old=console.log;
+    console.log=function(a,b){ if(a==='[vmk]'&&/^cam /.test(b)) got=b; else old.apply(console,arguments) };
+    try{ sc.module._vmkv_dump() }catch(e){} finally{ console.log=old }
+    var m=got&&got.match(/^cam target=\(([^)]*)\).* dist=(\S+) .* q=\(([^)]*)\).* ortho=(\d)/);
+    if(!m) return null;
+    var v=(m[1]+' '+m[2]+' '+m[3]).split(/\s+/).map(Number);
+    return v.length===8&&v.every(isFinite)?'camera '+v.join(' ')+' '+m[4]:null;
+  }
+  var keepView=false, last=0;
+  function paint(){                                   // hand VMK the recoloured scene
+    queued=false;
+    if(!sc.api||!sc.module||!texts[cur]) return;
+    var wait=140-(Date.now()-last);                   // a dragged picker fires many times a second; a scene is a few hundred KB
+    if(wait>0){ queued=true; setTimeout(paint,wait); return }
+    last=Date.now();
+    try{ var t=scene(), cam=keepView&&camNow();
+         if(cam) t=t.replace(/^camera .*$/m,cam);
+         sc.module.FS.writeFile('/dials.vmk',t); sc.api.open('/dials.vmk'); sc.applyPen(); sc.resize(); keepView=true }catch(e){ console.log('dials: '+e) }
+  }
+  function paletteFile(){
+    var c={}; NAMES.forEach(function(n){ c[n]=st['c:'+n] });
+    var f={name:NAME,ground:st.ground,ink:st.ink,shadow:st.shadow,pulp:st.pulp};
+    for(var k in START.more) f[k]=START.more[k];      // what the palette holds that has no dial, as it was
+    f.colours=c;
+    return JSON.stringify(f,null,1);
+  }
+  function cssBlock(){
+    return ':root{\n  --ground:'+st.ground+';\n  --ink:'+st.ink+';\n  --soft:'+st.soft+';\n  '
+      +NAMES.map(function(n){ return '--'+n+':'+st['c:'+n]+';' }).join(' ')+'\n}';
+  }
+  function show(redraw){
+    root.style.setProperty('--ground',st.ground); root.style.setProperty('--ink',st.ink); root.style.setProperty('--soft',st.soft);
+    NAMES.forEach(function(n){ root.style.setProperty('--'+n,st['c:'+n]) });
+    DIALS.forEach(function(d,i){ $('c-'+i).value=st[d[0]]; if(document.activeElement!==$('h-'+i)) $('h-'+i).value=st[d[0]] });
+    SLIDES.forEach(function(d){ $('s-'+d[0]).value=st[d[0]]; $('o-'+d[0]).textContent=(+st[d[0]]).toFixed(2) });
+    $('json').textContent=paletteFile(); $('css').textContent=cssBlock();
+    Object.keys(SCENES).forEach(function(n){ $('b-'+n).setAttribute('aria-pressed',String(n===cur)) });
+    try{ var keep={scene:cur}; for(var k in st) keep[k]=st[k]; localStorage.setItem(KEY,JSON.stringify(keep)) }catch(e){}
+    if(redraw!==false&&!queued){ queued=true; requestAnimationFrame(paint) }
+  }
+  function fit(){ sc.setAttribute('height',Math.round(Math.min(sc.clientWidth*SCENES[cur].aspect,Math.max(220,innerHeight*0.46)))+'px') }
+  function open(n){
+    cur=n; keepView=false; fit();
+    sc.setAttribute('poster',SCENES[n].poster); sc.setAttribute('src',SCENES[n].src);      // the element loads it; vmk-live follows
+    if(!texts[n]) fetch(SCENES[n].src).then(function(r){ return r.text() }).then(function(t){ texts[n]=t; show() });
+    show(false);
+  }
+  // build the dials, the scene buttons and a sheet of paper for each colour, before paper.js cuts the sheets
+  var h='';
+  DIALS.forEach(function(d,i){ h+='<label for="h-'+i+'">'+d[1]+'<span class="u">'+d[2]+'</span></label><input type="color" id="c-'+i+'" aria-label="'+d[1]+' colour"><input type="text" id="h-'+i+'" maxlength="7" autocapitalize="off" autocomplete="off" spellcheck="false">' });
+  SLIDES.forEach(function(d){ h+='<label for="s-'+d[0]+'">'+d[1]+'<output id="o-'+d[0]+'" for="s-'+d[0]+'"></output><span class="u">'+d[2]+'</span></label><input type="range" id="s-'+d[0]+'" min="'+d[3]+'" max="'+d[4]+'" step="'+d[5]+'">' });
+  $('dials').innerHTML=h;
+  $('scenes').innerHTML=Object.keys(SCENES).map(function(n){ return '<button type="button" id="b-'+n+'"></button>' }).join('');
+  Object.keys(SCENES).forEach(function(n){ $('b-'+n).textContent=SCENES[n].name });
+  $('tiles').innerHTML=NAMES.map(function(n){ return '<div class="paper" style="--paper:var(--'+n+')"><b>'+n+'</b><span class="small">a sheet of it</span></div>' }).join('');
+  DIALS.forEach(function(d,i){
+    $('c-'+i).addEventListener('input',function(){ st[d[0]]=this.value.toLowerCase(); show() });
+    $('h-'+i).addEventListener('input',function(){ var v=this.value.trim(); if(v[0]!=='#') v='#'+v; if(hex(v)){ st[d[0]]=v.toLowerCase(); show() } });
+    $('h-'+i).addEventListener('blur',function(){ this.value=st[d[0]] });
+  });
+  SLIDES.forEach(function(d){ $('s-'+d[0]).addEventListener('input',function(){ st[d[0]]=+this.value; show() }) });
+  Object.keys(SCENES).forEach(function(n){ $('b-'+n).addEventListener('click',function(){ open(n) }) });
+  $('reset').addEventListener('click',function(){ for(var k in first) st[k]=first[k]; show() });
+  $('view').addEventListener('click',function(){ keepView=false; show() });
+  [['copy-json','json','Copy the palette file'],['copy-css','css','Copy the CSS']].forEach(function(c){
+    $(c[0]).addEventListener('click',function(){
+      var b=this, t=$(c[1]).textContent;
+      function done(ok){ b.textContent=ok?'Copied':'Could not copy; select the text above'; setTimeout(function(){ b.textContent=c[2] },2500) }
+      try{ navigator.clipboard.writeText(t).then(function(){ done(true) },function(){ done(false) }) }catch(e){ done(false) }
+    });
+  });
+  // a wheel over the drawing scrolls the page; a pinch, or a wheel with Shift or Cmd, still reaches the viewer
+  window.addEventListener('wheel',function(e){ if(sc.contains(e.target)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey) e.stopPropagation() },{capture:true,passive:true});
+  var live=false;
+  sc.addEventListener('vmk-live',function(){ live=true; keepView=false; show() });
+  setTimeout(function(){ if(!live) $('cant').hidden=false },15000);
+  sc.setAttribute('pen-width',PEN.width); sc.setAttribute('pen-amp',PEN.amp); sc.setAttribute('pen-freq',PEN.freq);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) sc.setAttribute('boil','0');
+  addEventListener('resize',fit);
+  open(cur);
+})();
+</script>
+<script src="paper.js"></script>
+</body>
+</html>
