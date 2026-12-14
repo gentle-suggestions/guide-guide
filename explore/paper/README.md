@@ -9,6 +9,9 @@ Use it when Chris asks for this look by name. Any other page is the house style 
 `../../house/README.md` says about words, numbers, the title and the footer holds here too; what it says about
 colour, themes and layout does not.
 
+The starter's arrangement, one column in reading order, is being reworked: `../layout/README.md` says what has
+been tried and what is in and out.
+
 A page needs only this folder. A board picture also needs `../../setup.sh`, `../../kinds/board-drawing/draw.py`
 and VMK (the private repository shieldyguy/VMK-26). All of it runs on the Mac and in a cloud session.
 

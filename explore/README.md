@@ -4,8 +4,9 @@ A second look for pages, worked on beside the house style and not part of
 it. Nothing under `house/` or `kinds/` reads this folder. A guide is still
 made with `house/` and its kind unless Chris asks for this look.
 
-To make a page in it: `paper/README.md`. The rest of this file says what
-each file in `paper/` is.
+To make a page in it: `paper/README.md`. How a page is arranged is an open
+question, and `layout/README.md` says where it stands. The rest of this
+file says what each file in `paper/` is.
 
 ## paper/: paper and marker
 
