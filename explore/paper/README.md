@@ -94,7 +94,7 @@ Running it again replaces the figure in the page.
   is, and two parts that differ get a label each.
 - A board that boils: the same line with `boil` in place of `still` and its own OUT, say `board-w`. It records
   the view with the pen redrawn 8 ways, and `--fig` cuts it as it cuts a still: `$PAGE/board/board-w.gif`, a
-  redraw every 480 ms, on the palette's ground, put between `<!--BOARD:board-w-->` marks. About 20 seconds on the
+  redraw every 480 ms (or the palette's `ms`), on the palette's ground, put between `<!--BOARD:board-w-->` marks. About 20 seconds on the
   Mac, two and a half minutes in a cloud session. It plays for a reader who asked for reduced motion too; a page
   that must honour that uses the still.
 - `scene` in place of `still` saves only `OUT.vmk`, the painted scene, for the live viewer.
@@ -144,8 +144,9 @@ accents (`--grey`, `--teal`, `--yellow`; a board is painted `board=grey`, its pa
 Highlighter is a third palette, also an option: `highlighter.css`, linked after `paper.css`, and
 `highlighter.palette.json`. A cool white ground and a navy ink, blue enough to see in the lettering, the rules
 and a drawing's outlines. Orange is the one mark, yellow the second, for what is there but is not the subject,
-and grey is for wood, furniture and quiet paper (`--orange`, `--yellow`, `--grey`). Its shadow is 0.18 and its
-pulp 0.6. Chris dialled it on 13 and 14 December 2026, with the page below.
+and grey is for wood, furniture and quiet paper (`--orange`, `--yellow`, `--grey`). Its shadow is 0.18, its
+pulp 0.6, and it boils a little slower than the house pen: 510 ms a drawing (`"ms"` in the palette file for a
+board's GIF, `--boil:1.53s` in the CSS for the lettering). Chris dialled it on 13 and 14 December 2026, with the page below.
 
 Choosing a palette's colours by eye: `dials.py` builds a page with VMK's viewer drawing a scene live, a colour
 picker for the ground, the ink, the small print and each colour of the palette, and sliders for the shadow and

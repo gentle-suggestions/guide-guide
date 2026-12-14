@@ -24,6 +24,8 @@ A palette file is the document's colours:
   shadow   how far a shaded face, and the ground under a part, goes toward its dark (VMK's shadow_opacity)
   pulp     how strongly every painted material wears the paper's flecks and fibres, 0 to 1 (VMK's `mat_pulp`;
            a VMK build without it draws flat colour)
+  ms       optional: how long each drawing of a boil is shown. Without it, pen.json's (480). A palette with
+           its own gives its page the same pace: --boil in its .css is three times this
   colours  each one is the lit colour; its dark side is worked out from it, or given as the second of a pair
 
   --paint WHAT=COLOUR   WHAT is `board`, `parts` (every part not named), or parts joined by +, each one a
@@ -37,7 +39,7 @@ A palette file is the document's colours:
                         scene drawn small (furniture, a room) wants it smaller and tighter, 0.12,16: at the
                         stage's size its shadows swing from one drawing to the next and the light seems to move
   --fig DIR             cut the picture to the drawing plus --pads and write the figure for a page: DIR/OUT.webp
-                        for a still, DIR/OUT.gif for a boil (redrawn every pen.json ms, on the palette's ground),
+                        for a still, DIR/OUT.gif for a boil (redrawn every pen.json ms, or the palette's; on its ground),
                         and DIR/OUT.fig.html (the picture's address in it is DIR's name)
                         The figure's data-frame is "x y W H": where VMK's whole frame sits in the cut picture's
                         px, so a <vmk-scene> of the same view (the `scene` verb, same options) can be laid under it
@@ -115,6 +117,7 @@ def main(argv):
         sys.exit(__doc__)
     verb, name, out = rest
     pal = json.load(open(mine["palette"]))
+    mine["ms"] = int(pal.get("ms", draw.PEN["ms"]))
     colours = {k: (rgb(v), dark_of(rgb(v))) if isinstance(v, str) else (rgb(v[0]), rgb(v[1]))
                for k, v in pal["colours"].items()}
     names = list(colours)
@@ -280,7 +283,7 @@ def figure(verb, out, target, st, o, labels, boxes, which, mine, ground):
             c.paste(f, (-box[0], -box[1]))
             cuts.append(c.quantize(255, dither=Image.Dither.NONE))
         cut, pic = cuts[0], f"{name}.gif"
-        cut.save(f"{mine['fig']}/{pic}", save_all=True, append_images=cuts[1:], duration=draw.PEN["ms"], loop=0,
+        cut.save(f"{mine['fig']}/{pic}", save_all=True, append_images=cuts[1:], duration=mine["ms"], loop=0,
                  optimize=True, disposal=1)
     P = draw.Projector(st, *im.size)
     labs = []

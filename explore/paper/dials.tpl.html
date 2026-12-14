@@ -136,7 +136,10 @@ pre{margin:0;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace
   }
   function paletteFile(){
     var c={}; NAMES.forEach(function(n){ c[n]=st['c:'+n] });
-    return JSON.stringify({name:NAME,ground:st.ground,ink:st.ink,shadow:st.shadow,pulp:st.pulp,colours:c},null,1);
+    var f={name:NAME,ground:st.ground,ink:st.ink,shadow:st.shadow,pulp:st.pulp};
+    for(var k in START.more) f[k]=START.more[k];      // what the palette holds that has no dial, as it was
+    f.colours=c;
+    return JSON.stringify(f,null,1);
   }
   function cssBlock(){
     return ':root{\n  --ground:'+st.ground+';\n  --ink:'+st.ink+';\n  --soft:'+st.soft+';\n  '

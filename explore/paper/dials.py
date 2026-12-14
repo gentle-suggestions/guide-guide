@@ -5,7 +5,8 @@ Builds a page for choosing a palette's colours by eye: VMK's web viewer draws a 
 colour picker for the ground, the ink, the small print and every colour of the palette, and a slider for the
 shadow and for the pulp. Turn one and the drawing and the page around it take the colour. Under the dials the
 page shows the palette file and the :root block for those values, each with a copy button: paste them into
-NAME.palette.json and NAME.css and the palette is saved.
+NAME.palette.json and NAME.css and the palette is saved. Keys of the palette that have no dial (ms) come back
+in the file as they were.
 
   OUTDIR      the folder to write; publish every file in it as one private artifact, or serve it (python3 -m
               http.server) and open index.html
@@ -50,7 +51,8 @@ def main(argv):
     if not soft:                                         # captions: the ink, well on its way to the ground
         soft = hexof(round(a + (b - a) * 0.4) for a, b in zip(rgb(pal["ink"]), rgb(pal["ground"])))
     start = {"ground": pal["ground"].lower(), "ink": pal["ink"].lower(), "soft": soft,
-             "shadow": pal.get("shadow", 0.16), "pulp": pal.get("pulp", 0), "colours": lit}
+             "shadow": pal.get("shadow", 0.16), "pulp": pal.get("pulp", 0), "colours": lit,
+             "more": {k: v for k, v in pal.items() if k not in ("name", "ground", "ink", "shadow", "pulp", "colours")}}
     role = {}
     for k, v in lit.items():
         role.setdefault(rgb(v), k)

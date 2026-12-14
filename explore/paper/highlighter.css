@@ -3,11 +3,13 @@
    outlines. Orange is the one mark (an orange with a little blue in it), yellow the second, for what is
    there but is not the subject; grey is neutral, for wood, furniture and quiet paper. --soft is the ink
    lightened for captions. highlighter.palette.json holds the same colours for board_vmk.py, with its
-   shadow at 0.18 and its pulp at 0.6. Chris dialled it on 13 and 14 December 2026 (dials.py). */
+   shadow at 0.18, its pulp at 0.6 and a boil's drawings at 510 ms each; --boil is three of those, so the
+   lettering and a board's GIF keep one pace. Chris dialled it on 13 and 14 December 2026 (dials.py). */
 :root{
   --ground:#f2f4f6;
   --ink:#1d3372;
   --soft:#6a7699;
   --white:#ffffff; --orange:#f5946f; --yellow:#f0d67a; --grey:#d3d4d4;
   --pivot-paper:var(--orange);
+  --boil:1.53s;
 }
