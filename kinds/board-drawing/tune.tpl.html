@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiggle tuning, live</title>
+<meta name="claude:search" content="A tuning page for the hand-drawn line wobble on board drawings, running live. A 3D line drawing of a circuit board can be turned by dragging, and four sliders set the stroke width, the wobble's amplitude, its frequency along the line and how often the line redraws. The chosen numbers are shown as one line to copy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/*HOUSE*/
+/* the live tuning page on top of the house theme: one viewer, three sliders */
+vmk-scene{display:block}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) vmk-scene{filter:invert(1);mix-blend-mode:screen} }
+:root[data-theme="dark"] vmk-scene{filter:invert(1);mix-blend-mode:screen}
+.dials{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto);gap:14px 18px;align-items:center}
+.dials label{font-weight:700}
+.dials input{width:100%;accent-color:var(--ink);margin:0}
+.dials output{white-space:nowrap;min-width:12ch;text-align:right}
+.dials .u{display:block;color:var(--grey);font-size:13px;font-weight:400}
+.btns{display:flex;flex-wrap:wrap;gap:6px 18px}
+.btns button{font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+.btns button[aria-pressed="true"]{font-weight:700;text-decoration-color:var(--ink)}
+.btns button:focus-visible,.dials input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (max-width:640px){ .dials{grid-template-columns:1fr auto} .dials label{grid-column:1 / -1;margin-bottom:-8px} }
+</style>
+<script>
+/*HOUSEJS*/</script>
+<script src="vmk-scene.js"></script>
+</head>
+<body>
+<div class="page">
+  <div class="meta">
+    <div><b>VMK line drawings</b><!--NAME--></div>
+    <div><b>The pen's wobble</b>live in VMK's web viewer</div>
+    <div><b>Tuning</b><!--DATE--></div>
+  </div>
+  <div class="mast">
+    <h1>Wiggle tuning for board drawings, live.<span>Stroke width, amplitude, frequency and redraw time on VMK's own pen. Drag the drawing to turn it about the point you put your finger on; pinch to zoom.</span></h1>
+  </div>
+
+  <vmk-scene id="scene" src="scene.vmk.txt" poster="scene.png" alt="The board as a line drawing"></vmk-scene>
+  <p class="note" id="cant" hidden>This browser did not start the viewer, so the drawing above is a still and the sliders do nothing here.</p>
+
+  <section>
+    <h2>Dials</h2>
+    <div class="col">
+      <div class="dials">
+        <label for="width">Stroke<span class="u">how thick the line is</span></label>
+        <input id="width" type="range" min="0.5" max="4" step="0.05">
+        <output id="widthv"></output>
+        <label for="amp">Amplitude<span class="u">how far the line strays</span></label>
+        <input id="amp" type="range" min="0" max="4" step="0.05">
+        <output id="ampv"></output>
+        <label for="freq">Frequency<span class="u">how tight the wobble is along the line</span></label>
+        <input id="freq" type="range" min="0.3" max="12" step="0.1">
+        <output id="freqv"></output>
+        <label for="ms">Redraw<span class="u">how fast the line boils</span></label>
+        <input id="ms" type="range" min="60" max="600" step="10">
+        <output id="msv"></output>
+      </div>
+      <div class="btns">
+        <button type="button" id="pause" aria-pressed="false">Hold still</button>
+        <button type="button" id="reset">Back to the preset</button>
+        <button type="button" id="view">Back to the starting view</button>
+      </div>
+      <p class="note">The first three numbers are the ones a VMK file stores for its pen (ink_width, ink_noise_amp, ink_noise_freq); the fourth is the wiggle app's time per redraw. All are in screen pixels, so a setting looks the same in a recording made at the size it is shown.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Preset</h2>
+    <div class="col">
+      <div class="decision">
+        <p><span class="chip you">Yours</span>Send Claude this line when it looks right.</p>
+      </div>
+      <p class="lead" id="say"></p>
+      <div class="btns"><button type="button" id="copy">Copy the line</button></div>
+      <p class="note" id="was"></p>
+    </div>
+  </section>
+
+  <footer>
+    <div>Wiggle tuning, live</div>
+    <div>Built by <code>draw.py tune</code> in guide-guide's board-drawing kind, on VMK's web viewer with its boil and pen attributes.</div>
+  </footer>
+</div>
+<script>
+(function(){
+  var NOW=/*NOW*/;
+  var $=function(id){ return document.getElementById(id) }, sc=$('scene');
+  var KEY='wiggle-tune-live', st={width:NOW.width, amp:NOW.amp, freq:NOW.freq, ms:NOW.ms, hold:false};
+  try{ var s=JSON.parse(localStorage.getItem(KEY)||'null');
+       if(s&&s.amp>=0&&s.amp<=4&&s.freq>=0.3&&s.freq<=12&&s.ms>=60&&s.ms<=600){ st.amp=s.amp; st.freq=s.freq; st.ms=s.ms; if(s.width>=0.5&&s.width<=4) st.width=s.width } }catch(e){}
+  function fit(){ sc.setAttribute('height', Math.round(sc.clientWidth*8/11)+'px') }   // the drawing was framed at 11:8
+  function line(w,a,f,ms){ return 'Stroke '+w+' px, amplitude '+a+' px, frequency '+f+' waves per 100 px, a redraw every '+ms+' ms.' }
+  function show(){
+    $('width').value=st.width; $('amp').value=st.amp; $('freq').value=st.freq; $('ms').value=st.ms;
+    $('widthv').textContent=st.width+' px';
+    $('ampv').textContent=st.amp+' px';
+    $('freqv').textContent=st.freq+' per 100 px';
+    $('msv').textContent=st.ms+' ms, '+(1000/st.ms).toFixed(1)+' a second';
+    $('say').textContent=line(st.width,st.amp,st.freq,st.ms);
+    $('pause').setAttribute('aria-pressed',String(st.hold));
+    sc.setAttribute('pen-width',st.width); sc.setAttribute('pen-amp',st.amp); sc.setAttribute('pen-freq',st.freq);
+    sc.setAttribute('boil', st.hold?0:st.ms/1000);
+    try{ localStorage.setItem(KEY,JSON.stringify({width:st.width,amp:st.amp,freq:st.freq,ms:st.ms})) }catch(e){}
+  }
+  $('width').addEventListener('input',function(){ st.width=+this.value; show() });
+  $('amp').addEventListener('input',function(){ st.amp=+this.value; show() });
+  $('freq').addEventListener('input',function(){ st.freq=+this.value; show() });
+  $('ms').addEventListener('input',function(){ st.ms=+this.value; show() });
+  $('pause').addEventListener('click',function(){ st.hold=!st.hold; show() });
+  $('reset').addEventListener('click',function(){ st.width=NOW.width; st.amp=NOW.amp; st.freq=NOW.freq; st.ms=NOW.ms; show() });
+  $('copy').addEventListener('click',function(){
+    var b=this, t=$('say').textContent;
+    function done(ok){ b.textContent=ok?'Copied':'Could not copy; select the line above'; setTimeout(function(){ b.textContent='Copy the line' },2500) }
+    try{ navigator.clipboard.writeText(t).then(function(){ done(true) },function(){ done(false) }) }catch(e){ done(false) }
+  });
+  $('was').textContent='The house pen (pen.json): '+line(NOW.width,NOW.amp,NOW.freq,NOW.ms);
+  $('view').addEventListener('click',function(){ if(sc.api) sc.load() });
+  // A wheel over the drawing scrolls the page, as it does everywhere else on it; the viewer would
+  // take it as a pan and slide the boards out of the frame. Dragging still turns the drawing, and a
+  // pinch (a wheel with Ctrl) or a wheel with Shift or Cmd still reaches the viewer.
+  window.addEventListener('wheel',function(e){ if(sc.contains(e.target)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey) e.stopPropagation() },{capture:true,passive:true});
+  var live=false; sc.addEventListener('vmk-live',function(){ live=true });
+  setTimeout(function(){ if(!live) $('cant').hidden=false },15000);
+  addEventListener('resize',fit); fit(); show();
+})();
+</script>
+</body>
+</html>

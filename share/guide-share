@@ -1,0 +1,5 @@
+#!/bin/sh
+# guide-share PAGE [-o DIR] [--name NAME] [--width PX] [--card-under TEXT] [--dark] [--json] — a guide page as files to send: one HTML file, a one-page PDF, the page as a PNG, the first screen as a PNG card
+# share.py beside this file, run in the Python that has Pillow (GUIDE_PY names another; default ~/.vmk-venv/bin/python).
+HERE="$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$0")")" && pwd)"
+exec "${GUIDE_PY:-$HOME/.vmk-venv/bin/python}" "$HERE/share.py" "$@"

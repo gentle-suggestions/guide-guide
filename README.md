@@ -15,6 +15,10 @@ file. The markdown in this repo is for the agents who build the guides.
 | `house/` | The house style: the stylesheet, a sample page that shows every element, and the rules for words, numbers and colour that every guide follows. Read `house/README.md` before making any guide. |
 | `kinds/circuit-explorer/` | The first kind: an interactive page for one circuit board. Click a part, a net or a block and it lights up on the board, on the schematic and in the lists; under that sit the results, the knobs, what is open, and the renders. `README.md` there is the guide to building one; `build.py` builds it. |
 | `kinds/case-explorer/` | An enclosure and what is in it as a 3D model the reader turns: each sheet metal part, board and piece of hardware can be shown, ghosted or hidden, pulled apart and picked. Under it the numbers, the hardware table, what is open and the drawings. `build.py` builds it from qfold's meshes. |
+| `kinds/board-drawing/` | Not a page but a figure for any page: a board's CAD as a hand-drawn line drawing by VMK'26, a still or a short loop with the pen boiling, cut to the page and labelled from the board's own coordinates. Holds the house pen (`pen.json`), a built copy of VMK's web viewer (`viewer/`) and how to put it in an artifact. |
+| `explore/paper/` | Paper and marker, a second look beside the house style: marker lettering, cut paper, and boards drawn by VMK in the page's colours with parts picked out. Used when Chris asks for it by name. `README.md` there is the guide to making a page in it. |
+| `share/` | Any finished page as files to send where a link will not do: `guide-share PAGE` writes the page as one HTML file, a one-page PDF with no page breaks, the whole page as a PNG and the first screen as a PNG card for a chat message. `guide-share --help` is its manual. |
+| `setup.sh` | What a machine needs for VMK to draw a board, on the Mac or in a cloud session: it checks, on Linux installs and builds, and draws a test board. Where there is KiCad it also checks (on Linux, installs) what makes a board's mesh from its KiCad file, and makes one as a test. `setup.sh --check` prints the table only. |
 
 ## Making a guide
 
@@ -25,6 +29,8 @@ file. The markdown in this repo is for the agents who build the guides.
    dark, and one of each interaction. Each kind's README lists its checks.
 4. Publish it and send the link. Update a published guide in place, at the
    same link, with a version label that says what changed.
+5. For a chat channel or an email, where the reader will not open a link:
+   `guide-share PAGE`, then paste the card and attach the PDF.
 
 ## Adding a kind
 
@@ -48,4 +54,6 @@ A rule that holds for every kind goes in `house/README.md`, not in a kind.
 
 `house/house.css` changes first, then `house/sample.html` if an element was
 added, then the templates under `kinds/` that carry a pasted copy of it.
+`house/house.js`, the Light and Dark buttons, is read by each kind's
+`build.py` at build time, so a change to it needs no template edit.
 Pages already published are left alone unless someone asks.

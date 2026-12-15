@@ -1,0 +1,7 @@
+# copied in to publish: the look (../../paper) and the proposal's two drawings (dock, design/2026-12-11-audio-predictions/proposal/art)
+paper.css
+paper.js
+pina.css
+*.woff2
+open-gorton-LICENSE.txt
+art/

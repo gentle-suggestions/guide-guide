@@ -1,0 +1,14 @@
+{
+ "ground": "#f8f7f5",
+ "ink": "#1c1b19",
+ "shadow": 0.16,
+ "pulp": 0.51,
+ "colours": {
+  "white": "#fffefb",
+  "butter": "#f5e7ae",
+  "salmon": "#f3cdbc",
+  "sage": "#d0dec6",
+  "sky": "#c8dbe8",
+  "kraft": "#dfcdb0"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "name": "highlighter",
+ "ground": "#f2f4f6",
+ "ink": "#1d3372",
+ "shadow": 0.18,
+ "pulp": 0.6,
+ "ms": 510,
+ "colours": {
+  "white": "#ffffff",
+  "orange": "#f5946f",
+  "yellow": "#f0d67a",
+  "grey": "#d3d4d4"
+ }
+}

@@ -25,11 +25,24 @@ This is the part that makes it worth building. Keep all of it.
   (board, schematic, block buttons, part list, net list, a link in the text)
   is highlighted in every other place at the same moment. Picking it again
   clears it.
-- **Board view.** Real copper from the board file: tracks, pours, vias, pads
-  and part outlines. One button per copper layer, plus All; pours on or off.
-  Every layer is seen from the top.
-- **Schematic view.** The sheet as KiCad draws it, with an invisible ring
-  over each symbol to click.
+- **The viewer is the page.** It runs the full width of the window and most
+  of its height; the inspector and the lists sit under it. Drag moves, a
+  pinch (trackpad or two fingers) or ctrl-scroll zooms about the pointer,
+  two-finger scroll moves once zoomed in, double-click zooms in, Fit resets.
+  No zoom buttons (Chris, 9 December 2026: more room for board and sheet,
+  and the pinch and pan he uses everywhere else).
+- **Board view.** What gets fabricated: tracks, pours, vias, pads, and the
+  silkscreen as KiCad plots it (`kicad-cli pcb export svg` of F.SilkS and
+  B.SilkS, set into the page). Nothing of the page's own is drawn over the
+  board: no reference labels, no part outlines; a picked part gets a red
+  box. One button per copper layer, plus All; top silk and top-side pads
+  ride with Top, bottom ones with Bottom; silk and pours on or off. Every
+  layer is seen from the top unless "from below" is ticked, which mirrors
+  the board so the bottom reads as it will.
+- **Schematic view.** Each sheet as KiCad draws it, with an invisible ring
+  over each symbol to click. A design with sub-sheets gets one button per
+  sheet, the top sheet first, and a part picked anywhere brings up the
+  sheet it is on (added 3 December 2026, for four attempts' designs).
 - **Blocks.** One button per block of the circuit file. Picking one rings
   its parts in both views and says in two or three sentences what the block
   does, how many parts it is and what it costs.
@@ -96,7 +109,10 @@ Needs `python3` and KiCad's `kicad-cli`. Nothing else.
    design does not have, and notes blocks and nets left undescribed.
 3. Look at it (see Checks).
 4. Publish `OUT/explorer.html` with the Artifact tool, with `root` set to
-   `OUT` and `files` listing `sheet.svg` and each `render-N.png`. To update
+   `OUT` and `files` listing `sheet.svg`, each `sheet-N.svg` (one per
+   sub-sheet; the build prints their names) and each `render-N.png`. The
+   Artifact tool reads only the session's folder and its scratchpad, so
+   copy those files there first if `OUT` is elsewhere. To update
    a published explorer, publish to its `url` with a `label` that says what
    changed.
 
@@ -162,8 +178,9 @@ Headless Chrome cannot click. To see a selection, write a copy of
 `document.getElementById("v-sheet").click();document.querySelector("[data-block=IO]").click()`,
 and screenshot that.
 
-1. **Board view**: copper, pads and outlines are there and the outline is
-   the board's real edge.
+1. **Board view**: copper, pads and silkscreen are there, the silk sits on
+   its parts, and the outline is the board's real edge. Bottom with "from
+   below" ticked reads the right way round.
 2. **Schematic view with a block selected**: the sheet shows, the rings sit
    on the right symbols, and no caption is cut off at the edge of the crop.
 3. **A net selected on an inner layer**: its copper is drawn in ink and the
@@ -206,5 +223,6 @@ and screenshot that.
 - Parts on the bottom side are drawn as if on top.
 - Pads are drawn as rectangles or rounded rectangles; odd pad shapes are
   approximated.
-- One sheet only: a design with sub-sheets shows the root sheet.
+- A sub-sheet placed more than once is shown once, with the references of
+  its first placing.
 - The 3D renders are pictures. A model to turn comes only from a page the design already has (`model`: a Super G module's toon page, 29 November).

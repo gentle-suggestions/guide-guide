@@ -7,7 +7,7 @@ CONTENT.json is the one file written by hand for a design: where its files are, 
 number the page says (README.md beside this file lists the keys). Everything drawn comes from the
 design's own files, read fresh on each run:
 
-    OUT_DIR/explorer.html      the page, ready for the Artifact tool
+    OUT_DIR/explorer.html      the page, ready for the Artifact tool (the silkscreen is inside it)
     OUT_DIR/sheet.svg          the schematic, from kicad-cli
     OUT_DIR/render-N.png       the renders named in the content file
     OUT_DIR/model.html         the 3D model page named in the content file (`model`), shown in a frame
@@ -19,7 +19,7 @@ import html, json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from extract import extract
+from extract import extract, read_sheet, sheet_extent, sub_sheets
 
 KICAD = shutil.which('kicad-cli') or '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
 
@@ -44,26 +44,61 @@ def main():
     D = extract(src('pcb'), src('sch'), src('circuit'), src('bom'))
 
     # the schematic: kicad-cli's SVG, without the DOCTYPE the Artifact tool refuses
-    D['sheet'] = [0, 0]; D['sheetbox'] = [0, 0, 1, 1]
+    # Every sheet of the design, the root first: sheet.svg, sheet-2.svg, ... The page has one button per sheet.
+    D['sheets'] = []
     if src('sch'):
         tmp = tempfile.mkdtemp()
         subprocess.run([KICAD, 'sch', 'export', 'svg', '--exclude-drawing-sheet', '--no-background-color',
                         '-o', tmp, src('sch')], check=True, capture_output=True)
-        svg = open(os.path.join(tmp, os.listdir(tmp)[0])).read()
-        svg = re.sub(r'<!DOCTYPE[^>]*>\s*', '', svg)
-        open(os.path.join(out, 'sheet.svg'), 'w').write(svg)
+        stem = os.path.splitext(os.path.basename(src('sch')))[0]
+        # kicad-cli names the root STEM.svg and a sub-sheet STEM-<its sheet name>.svg, nested names joined by '-'
+        todo, seen = [('Top', src('sch'), stem)], set()
+        while todo:
+            name, path, svgstem = todo.pop(0)
+            f = os.path.join(tmp, svgstem + '.svg')
+            if not os.path.exists(f) or not os.path.exists(path) or f in seen: continue
+            seen.add(f)
+            svg = re.sub(r'<!DOCTYPE[^>]*>\s*', '', open(f).read())
+            n = len(D['sheets']) + 1
+            fname = 'sheet.svg' if n == 1 else f'sheet-{n}.svg'
+            open(os.path.join(out, fname), 'w').write(svg)
+            vb = [float(x) for x in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]
+            syms = read_sheet(path)
+            ext = sheet_extent(path)
+            if n == 1 and C.get('sheet_box'):
+                box = C['sheet_box']
+            elif ext:                                   # everything drawn, with a margin, when no crop is given
+                x0 = max(0, ext[0] - 15); y0 = max(0, ext[1] - 15)
+                x1 = min(vb[2], ext[2] + 30); y1 = min(vb[3], ext[3] + 15)
+                box = [round(x0, 1), round(y0, 1), round(x1 - x0, 1), round(y1 - y0, 1)]
+            else:
+                box = [0, 0, vb[2], vb[3]]
+            D['sheets'].append({'name': name, 'file': fname, 'size': [vb[2], vb[3]], 'box': box, 'symbols': syms})
+            for sname, sfile in sub_sheets(path):
+                todo.append((sname, os.path.join(os.path.dirname(path), sfile), svgstem + '-' + sname))
         shutil.rmtree(tmp, ignore_errors=True)
-        vb = [float(x) for x in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]
-        D['sheet'] = [vb[2], vb[3]]
-        pts = [p for ps in D['symbols'].values() for p in ps]
-        if C.get('sheet_box'):
-            D['sheetbox'] = C['sheet_box']
-        elif pts:                                       # the symbols with a margin, when no crop is given
-            x0 = max(0, min(p[0] for p in pts) - 25); y0 = max(0, min(p[1] for p in pts) - 25)
-            x1 = min(vb[2], max(p[0] for p in pts) + 25); y1 = min(vb[3], max(p[1] for p in pts) + 25)
-            D['sheetbox'] = [round(x0, 1), round(y0, 1), round(x1 - x0, 1), round(y1 - y0, 1)]
-        else:
-            D['sheetbox'] = [0, 0, vb[2], vb[3]]
+        D['symbols'] = {}
+        for s in D['sheets']:
+            for ref, ps in s['symbols'].items(): D['symbols'].setdefault(ref, []).extend(ps)
+
+    # the silkscreen, as KiCad plots it for the fab: one SVG per side, in the board's own millimetres, set
+    # into the page so it takes the page's colour. Plotted from a copy: kicad-cli writes beside the board.
+    D['board']['silk'] = {}
+    tmp = tempfile.mkdtemp()
+    try:
+        cp = os.path.join(tmp, 'board.kicad_pcb'); shutil.copy(src('pcb'), cp)
+        for side, layer in (('F', 'F.SilkS'), ('B', 'B.SilkS')):
+            f = os.path.join(tmp, side + '.svg')
+            subprocess.run([KICAD, 'pcb', 'export', 'svg', '--mode-single', '--layers', layer, '--black-and-white',
+                            '--exclude-drawing-sheet', '--page-size-mode', '0', '-o', f, cp], capture_output=True)
+            if not os.path.exists(f): continue
+            svg = open(f).read()
+            body = svg[svg.index('>', svg.index('<svg')) + 1:svg.rindex('</svg>')]
+            body = re.sub(r'<title>.*?</title>|<desc>.*?</desc>|<text\b.*?</text>', '', body, flags=re.S)
+            body = re.sub(r'\s*\n\s*', ' ', body).replace('#000000', 'currentColor')
+            if re.search(r'<(path|circle|rect|polyline|polygon)\b', body): D['board']['silk'][side] = body.strip()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
     # masthead
     m = C['meta']
@@ -137,7 +172,8 @@ def main():
     page_content = {k: C.get(k) for k in ('blocks', 'nets', 'charts', 'sheet_note', 'price_note', 'filter_hint')}
     js = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
     t = open(os.path.join(HERE, 'explorer.tpl.html')).read()
-    t = (t.replace('__TITLE__', html.escape(C['title'])).replace('__MAST__', mast).replace('__SECTIONS__', S)
+    housejs = open(os.path.join(HERE, '..', '..', 'house', 'house.js')).read()  # the Light and Dark buttons
+    t = (t.replace('__TITLE__', html.escape(C['title'])).replace('__MAST__', mast).replace('__SECTIONS__', S).replace('__HOUSEJS__', housejs)
           .replace('__DATA__', js(D)).replace('__CONTENT__', js(page_content)))
     open(os.path.join(out, 'explorer.html'), 'w').write(t)
     open(os.path.join(out, 'preview.html'), 'w').write(
@@ -145,7 +181,9 @@ def main():
         '<style>img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + t + '</body></html>')
     b = D['board']
     print(f"{len(b['parts'])} footprints, {len(b['tracks'])} tracks, {len(b['vias'])} vias, layers {' '.join(b['layers'])}, "
+          f"{len(D['sheets'])} sheets ({', '.join(s['file'] for s in D['sheets'])}), "
           f"{len(D['symbols'])} sheet symbols, {len(D['nets'])} nets, {len(D['bom'])} BOM lines")
+    print('silk:', ', '.join(f"{k} {len(s) // 1024} KB" for k, s in b['silk'].items()) or 'none drawn')
     print(os.path.join(out, 'explorer.html'), os.path.getsize(os.path.join(out, 'explorer.html')), 'bytes')
 
 

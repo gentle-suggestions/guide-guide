@@ -1,0 +1,13 @@
+{
+ "name": "piña",
+ "ground": "#e7e5df",
+ "ink": "#393e41",
+ "shadow": 0.16,
+ "pulp": 0.51,
+ "colours": {
+  "light": "#e7e5df",
+  "grey": "#d3d0cb",
+  "teal": "#44bba4",
+  "yellow": "#e7bb41"
+ }
+}

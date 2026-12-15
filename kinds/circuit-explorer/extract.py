@@ -111,7 +111,10 @@ def read_board(path):
             x, y = fx + dx, fy + dy
             xs += [x - w / 2, x + w / 2]; ys += [y - h / 2, y + h / 2]
             pads.append({'n': v(p[1]), 'x': r(x), 'y': r(y), 'w': r(w), 'h': r(h), 'net': netname(p),
-                         'sh': 'o' if v(p[3]) in ('circle', 'oval') else 'r', 'cu': any('Cu' in l for l in layers)})
+                         'sh': 'o' if v(p[3]) in ('circle', 'oval') else 'r', 'cu': any('Cu' in l for l in layers),
+                         # which side its copper is on: F, B, or * for a pad through the board
+                         'sd': '*' if any(l.startswith('*') for l in layers) or {'F.Cu', 'B.Cu'} <= set(layers)
+                               else 'B' if 'B.Cu' in layers else 'F'})
         bx, by = [], []                                # the body, from the fab layer
         for kind in ('fp_line', 'fp_rect'):
             for g in kids(fp, kind):
@@ -170,10 +173,50 @@ def read_sheet(path):
         if not kid(sy, 'lib_id'): continue
         props = {v(p[1]): v(p[2]) for p in kids(sy, 'property')}
         ref = props.get('Reference', '')
+        inst = kid(sy, 'instances')                     # a sub-sheet's symbol carries its real reference here
+        if inst:
+            for pr in kids(inst, 'project'):
+                for pa in kids(pr, 'path'):
+                    rf = kid(pa, 'reference')
+                    if rf: ref = v(rf[1]); break
+                break
         if not ref or ref.startswith('#'): continue
         at = nums(kid(sy, 'at'))
         symbols.setdefault(ref, []).append([r(at[0]), r(at[1])])
     return symbols
+
+
+def sheet_extent(path):
+    """Every point anything on the sheet is drawn from (symbols, wires, labels, text, boxes, sheet blocks),
+    as [x0, y0, x1, y1] in sheet millimetres, or None for an empty sheet. Text runs on from its point, so
+    the caller adds a margin."""
+    sch = parse(open(path).read())
+    xs, ys = [], []
+    def walk(n):
+        for c in n:
+            if not isinstance(c, list) or not c: continue
+            if c[0] in ('at', 'xy', 'start', 'end', 'mid'):
+                q = nums(c)
+                if len(q) >= 2: xs.append(q[0]); ys.append(q[1])
+            elif c[0] == 'size' and n and n[0] in ('sheet', 'text_box', 'rectangle'):
+                q, a = nums(c), nums(kid(n, 'at') or [])
+                if len(q) >= 2 and len(a) >= 2: xs.append(a[0] + q[0]); ys.append(a[1] + q[1])
+            else:
+                walk(c)
+    for c in sch:
+        if isinstance(c, list) and c and c[0] not in ('lib_symbols', 'paper', 'title_block', 'sheet_instances', 'symbol_instances'):
+            walk([c])
+    return [min(xs), min(ys), max(xs), max(ys)] if xs else None
+
+
+def sub_sheets(path):
+    """The sheets a schematic file places on itself: [(sheet name, file name)], in the file's order."""
+    sch = parse(open(path).read())
+    out = []
+    for sh in kids(sch, 'sheet'):
+        props = {v(p[1]): v(p[2]) for p in kids(sh, 'property')}
+        if props.get('Sheetfile'): out.append((props.get('Sheetname', ''), props['Sheetfile']))
+    return out
 
 
 def read_circuit(path):
