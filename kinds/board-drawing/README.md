@@ -71,7 +71,8 @@ when turning the board is the point; a GIF is the default, and the still is what
 - On the element: `src="scene.vmk.txt" poster="still.png" pen-width="1.1" pen-amp="0.75" pen-freq="8.6" boil="0.48"`.
   One finger or a mouse drag turns the drawing about one point, the model's centre to start; a double tap or
   double click on a part moves that point there, and on empty ground back to the centre. Two fingers pan and zoom
-  and leave the point where it is. A small ring marks the point when it is set (`vmk-pivot`, which a page may
+  and leave the point where it is; so does a drag with the secondary button (a two-finger click on a trackpad),
+  which pans. A small ring marks the point when it is set (`vmk-pivot`, which a page may
   cancel to draw its own mark). It draws at most 30 frames a second, and none while nothing moves and the pen
   holds still.
 - Stop a plain wheel reaching the viewer, so the page scrolls over it (the listener at the end of `tune.tpl.html`).

@@ -69,6 +69,8 @@
 //   scroll pan / Shift+scroll orbit / Cmd+scroll zoom toward the cursor
 //   trackpad pinch: zoom about the cursor
 //   one finger or mouse drag: orbit about the orbit point, viewport-relative
+//   secondary-button drag (a two-finger click on a trackpad, Ctrl+click) or
+//   middle-button drag: pan
 //   double tap or double click: put the orbit point there
 //   two fingers: pan + zoom about the midpoint, together (orbit_camera_gesture)
 //
@@ -540,10 +542,14 @@
       c.addEventListener('touchend', touchEnd);
       c.addEventListener('touchcancel', touchEnd);
 
-      // Mouse drag orbits.
-      let drag = null;
+      // Mouse drag orbits. A drag with the secondary button (a two-finger click
+      // on a trackpad, or Ctrl+click) or the middle button pans: the same step
+      // two fingers make on a touch screen, with no zoom.
+      let drag = null, panning = false;
       c.addEventListener('mousedown', (e) => {
-        if (e.button !== 0 || !this.api) return;
+        if (e.button > 2 || !this.api) return;
+        panning = e.button !== 0 || e.ctrlKey;
+        if (e.button === 1) e.preventDefault();   // no autoscroll
         drag = [e.clientX, e.clientY]; this.userTouched();
       });
       window.addEventListener('mousemove', (e) => {
@@ -551,8 +557,8 @@
         const [px, py] = rel(e.clientX, e.clientY);
         this.api.pointer(px, py);
         if (!drag) return;
-        const k = scale();
-        this.api.orbitPx((e.clientX - drag[0]) * k, (e.clientY - drag[1]) * k, turns());
+        const k = scale(), dx = (e.clientX - drag[0]) * k, dy = (e.clientY - drag[1]) * k;
+        if (panning) this.api.gesture(dx, dy, 1, px, py); else this.api.orbitPx(dx, dy, turns());
         drag = [e.clientX, e.clientY];
       });
       window.addEventListener('mouseup', () => { drag = null; });
