@@ -15,6 +15,8 @@
   /* the expressive numbers */
   --wiggle:.07;                /* 0 still, 1 a lot; type, strokes and the paper's cut all read it */
   --freq:6.5;                   /* how short the strokes' waves are, to match the type, whose 6.5 is baked into the font */
+  --track:.045;                /* tracking of the regular weight, in ems */
+  --track-bold:.035;           /* tracking of the bold: headings, b, strong, th, a paper button, a board's labels */
   --boil:1.44s;                 /* one turn of the three drawings: 480 ms each */
   --crumple:.03; --facet:.65; --rest:.65; --throw:2.05; --light:56;   /* as Chris dialled them, 11 December 2026 */
   --tilt:1.2;                  /* how far what is printed on a sheet bends at the folds */
@@ -33,10 +35,11 @@
    rule that uses it (the :not() counts as an id); only an animation or an inline style beats it. */
 *:not(#wg),*:not(#wg)::before,*:not(#wg)::after{font-variation-settings:"WGLA" var(--wiggle),"WGLB" 0,"WGLC" 0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.6 var(--f);letter-spacing:.025em;
+body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.6 var(--f);letter-spacing:calc(var(--track)*1em);
   font-feature-settings:"calt" 1;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}
-h1{font:700 clamp(34px,7vw,62px)/1.02 var(--f);letter-spacing:.01em;text-wrap:balance}
+h1,h2,h3,h4,b,strong,th{letter-spacing:calc(var(--track-bold)*1em)}
+h1{font:700 clamp(34px,7vw,62px)/1.02 var(--f);letter-spacing:calc((var(--track-bold) - .015)*1em);text-wrap:balance}   /* large type sits closer */
 h2{font:700 21px/1.2 var(--f)}
 h3{font:700 15px/1.35 var(--f)}
 p{max-width:62ch}
@@ -75,7 +78,7 @@ a{color:inherit}
 .paper.paper-copy{position:absolute;inset:0;margin:0}
 /* a paper button: <button class="paper"><b>What it says</b></button> */
 button.paper{-webkit-appearance:none;appearance:none;border:0;border-radius:0;background:none;color:inherit;
-  font:700 15px/1.2 var(--f);letter-spacing:.03em;padding:12px 18px 13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  font:700 15px/1.2 var(--f);letter-spacing:calc(var(--track-bold)*1em);padding:12px 18px 13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.paper:active{transform:translateY(1px)}
 svg .paper.is-drawn{opacity:0}   /* the drawn path stays, unseen, to be measured and tapped */
 .p-sheet,.p-pulp{fill-rule:evenodd}
@@ -93,5 +96,5 @@ svg .paper.is-drawn{opacity:0}   /* the drawn path stays, unseen, to be measured
    the labels, which paper.js draws in marker and leads to their parts */
 .board{display:block;width:100%;height:auto;overflow:visible}
 .board .labels{pointer-events:none}
-.board .labels text{font-family:var(--f);font-weight:700;fill:var(--ink);letter-spacing:.03em}
+.board .labels text{font-family:var(--f);font-weight:700;fill:var(--ink);letter-spacing:calc(var(--track-bold)*1em)}
 .board .labels path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:1.5}

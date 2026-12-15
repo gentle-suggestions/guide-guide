@@ -48,6 +48,11 @@ again when it is resized. The specimen's source is the worked example of each.
 The numbers of the look (wiggle, crumple, shadow, pulp and the rest) are custom properties at the top of
 `paper.css`, as Chris set them on the specimen's dials. A page leaves them alone.
 
+Tracking is two of those numbers, in ems: `--track` for the regular weight and `--track-bold` for the bold.
+The bold one reaches headings, `b`, `strong`, `th`, a paper button and a board's labels; a page's own bold class
+takes it with `letter-spacing:calc(var(--track-bold)*1em)`. The fonts are kerned (`build_font.py --kern`), so a
+page sets no kerning of its own.
+
 Paper is for emphasis. A page that is all paper has none: the specimen's sections are mostly lettering on the
 ground, with paper for the numbers, the notes and the picked-out parts.
 
