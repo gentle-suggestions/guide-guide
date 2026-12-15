@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bake Wiggle Gorton: Open Gorton with the Wiggle app's unsteady hand as variable-font axes.
 
-    python3 build_font.py OpenGorton-Regular.otf WiggleGorton-Regular.woff2 --space 330
-    python3 build_font.py OpenGorton-Bold.otf WiggleGorton-Bold.woff2 --style Bold --normal 50 --field 44 --space 400 --marks 29
+    python3 build_font.py OpenGorton-Regular.otf WiggleGorton-Regular.woff2 --space 330 --kern 0.6
+    python3 build_font.py OpenGorton-Bold.otf WiggleGorton-Bold.woff2 --style Bold --normal 50 --field 44 --space 400 --marks 29 --kern 0.6
 
 Open Gorton has capitals, figures and plain punctuation. The signs a guide needs beyond those are
 drawn here, in its hand (signs()): micro, degree, ohm, plus-minus, minus, times, four arrows, en
@@ -18,6 +18,13 @@ Open Gorton Bold thickens its letters and figures (a 71 bit becomes 131) and lea
 punctuation at regular weight. Its A keeps a bar 77 thick; widen_bars() cuts it 131, the legs'
 bit, about the same middle line. --marks 29 makes the punctuation bold (bold_mark()), and the
 drawn signs with it, so everything in the Bold is bold.
+
+Open Gorton has no kerning, and every glyph has the same side bearing whatever its shape (35
+a side in the Regular, 70 in the Bold), so AV, AT, LT, TA and T. stand far apart. --kern writes
+a `kern` feature (kerning()): each pair is measured from the outlines and moved part of the way
+to its tight fit, 0.6 of it in the built fonts (AV -155, AT -130, T. -129 in the Regular). Two
+upright strokes are already at the fit and do not move; figures keep their spacing among
+themselves. The three drawings of a glyph kern alike.
 
 A TrueType source with lower case reads too (--subset, --embolden, --family, --copyright).
 
@@ -669,6 +676,61 @@ def signs(f, gs, cmap, hmtx, cff, e=0.0):
 
 
 # --subset keeps these: ASCII, Latin-1, and the punctuation, arrows and signs a guide uses
+def side_profiles(contours, adv, y0, n, step):
+    """At each level, how far the ink stands in from the glyph's left edge and from its advance;
+    None where the level has no ink."""
+    left, right = [None] * n, [None] * n
+    for c in contours:
+        for i in range(len(c)):
+            (xa, ya), (xb, yb) = c[i - 1], c[i]
+            if ya > yb:
+                xa, ya, xb, yb = xb, yb, xa, ya
+            for k in range(max(0, math.ceil((ya - y0) / step - 0.5)), min(n - 1, math.floor((yb - y0) / step - 0.5)) + 1):
+                x = xa if yb == ya else xa + (xb - xa) * (y0 + (k + 0.5) * step - ya) / (yb - ya)
+                if left[k] is None or x < left[k]:
+                    left[k] = x
+                if right[k] is None or adv - x < right[k]:
+                    right[k] = adv - x
+    return left, right
+
+
+def kerning(shapes, gap, strength, limit, skip, step=10):
+    """(left name, right name) -> kern, font units, for every pair that stands too far apart.
+    Open Gorton has no kerning and gives every glyph the same side bearing, so two upright
+    strokes stand `gap` apart and an A beside a V, a T or a Y stands several times that. A
+    pair's tight fit is the move that brings its two nearest points `gap` apart, measured
+    straight across and on the slant, and never more than `limit`; the pair is moved `strength`
+    of the way there. Two glyphs with no ink near the same level are left alone."""
+    ys = [q[1] for contours, _ in shapes.values() for c in contours for q in c]
+    y0 = min(ys)
+    n = int((max(ys) - y0) / step) + 1
+    w = int(gap / step)
+    need = [math.sqrt(gap * gap - (d * step) ** 2) for d in range(w + 1)]
+    prof = {}
+    for name, (contours, adv) in shapes.items():
+        left, right = side_profiles(contours, adv, y0, n, step)
+        reach = [None] * n      # how near a point at this level of the next glyph may come
+        for j in range(n):
+            for i in range(max(0, j - w), min(n, j + w + 1)):
+                if right[i] is not None:
+                    v = need[abs(i - j)] - right[i]
+                    if reach[j] is None or v > reach[j]:
+                        reach[j] = v
+        prof[name] = (left, reach)
+    pairs = {}
+    for a, (_, reach) in prof.items():
+        for b, (left, _) in prof.items():
+            if (a, b) in skip:
+                continue
+            tight = max((reach[j] - left[j] for j in range(n) if reach[j] is not None and left[j] is not None), default=None)
+            if tight is None or tight >= 0:
+                continue
+            k = round(strength * max(tight, -limit))
+            if k <= -4:
+                pairs[a, b] = k
+    return pairs
+
+
 KEEP = set(range(0x20, 0x7F)) | set(range(0xA0, 0x100)) | {ord(c) for c in "\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u2032\u2033\u2190\u2191\u2192\u2193\u2212\u2248\u2260\u2264\u2265\u221a\u221e\u2126\u03a9\u03bc\u20ac\u2122"}
 
 
@@ -690,7 +752,7 @@ def make_glyph(contours):
     return g
 
 
-def build(src, out, style, normal_amp, field_amp, space, family, copyright, bolder, subset, marks=0.0):
+def build(src, out, style, normal_amp, field_amp, space, family, copyright, bolder, subset, marks=0.0, kern=0.0):
     f = TTFont(src)
     gs = f.getGlyphSet()
     src_order = f.getGlyphOrder()
@@ -712,6 +774,7 @@ def build(src, out, style, normal_amp, field_amp, space, family, copyright, bold
     thin = mark if marks else {}        # the marks a Bold left at regular weight
 
     order, glyphs, metrics, variations = [], {}, {}, {}
+    shapes, drawings = {}, {}      # what kerning measures, and each glyph's drawings
     base, alts = [], [[] for _ in range(ALTS - 1)]
     points = 0
     def sources():
@@ -741,6 +804,8 @@ def build(src, out, style, normal_amp, field_amp, space, family, copyright, bold
                 yield len(src_order) + n, name, contours, adv
     for gi, name, contours, adv in sources():
         names = [name] if not contours or name == ".notdef" or name not in drawn3 else [name] + [f"{name}.w{k}" for k in range(1, ALTS)]
+        if contours and name != ".notdef":
+            shapes[name] = (contours, adv); drawings[name] = names
         if len(names) > 1:
             base.append(name)
             for k in range(1, ALTS):
@@ -788,10 +853,26 @@ def build(src, out, style, normal_amp, field_amp, space, family, copyright, bold
     for k in range(1, ALTS):
         fea += f"  sub @w{k - 1} @w0' by @w{k};\n"
     fea += "} calt;\n"
+    pairs = {}
+    if kern:
+        figures = {cmap[cp] for cp in range(0x30, 0x3A) if cp in cmap}
+        ib = shapes[cmap[ord("I")]]
+        il, ir = side_profiles(ib[0], ib[1], 0, 1, letter)      # the I's bearings: two uprights stand their sum apart
+        pairs = kerning(shapes, il[0] + ir[0], kern, 0.45 * os2.sCapHeight,
+                        {(a, b) for a in figures for b in figures})     # figures keep their own spacing among themselves
+        klass = {name: f"@K{n}" for n, name in enumerate(drawings)}
+        used = {a for a, _ in pairs} | {b for _, b in pairs}
+        for name in drawings:
+            if name in used:
+                fea += f"{klass[name]} = [{' '.join(drawings[name])}];\n"
+        fea += "feature kern {\n"
+        for (a, b), k in pairs.items():
+            fea += f"  pos {klass[a]} {klass[b]} {k};\n"
+        fea += "} kern;\n"
     fb.addOpenTypeFeatures(fea)
     fb.font.flavor = "woff2" if out.endswith(".woff2") else None
     fb.save(out)
-    print(f"{out}: {len(order)} glyphs, {points} points")
+    print(f"{out}: {len(order)} glyphs, {points} points, {len(pairs)} kerned pairs")
 
 
 if __name__ == "__main__":
@@ -805,6 +886,7 @@ if __name__ == "__main__":
     ap.add_argument("--copyright", default="Wiggle Gorton is Open Gorton, Copyright (c) 2020 dakotafelder, MIT License, redrawn with a wobble.")
     ap.add_argument("--embolden", type=float, default=0, help="thicken every stroke by this much each side, font units")
     ap.add_argument("--marks", type=float, default=0, help="thicken the punctuation by this much each side: Open Gorton Bold leaves it at regular weight")
+    ap.add_argument("--kern", type=float, default=0, help="kerning, 0 to 1: how far a pair that stands too far apart is moved toward its tight fit; 0 writes none")
     ap.add_argument("--subset", action="store_true", help="keep ASCII, Latin-1 and a guide's symbols; three drawings for ASCII only")
     a = ap.parse_args()
-    build(a.src, a.out, a.style, a.normal, a.field, a.space, a.family, a.copyright, a.embolden, a.subset, a.marks)
+    build(a.src, a.out, a.style, a.normal, a.field, a.space, a.family, a.copyright, a.embolden, a.subset, a.marks, a.kern)
