@@ -19,11 +19,13 @@ Layers. `draw.py mesh` leaves the board's layers beside NAME.obj: NAME.silk.obj,
 A layer is a material with no outline: the pen draws nothing on it or round it.
   silk     drawn whenever NAME.silk.obj is here, in the palette's colour furthest from the board's;
            --paint silk=COLOUR picks another, --no-silk leaves it out
-  copper   still and boil draw a copper layer only when it is painted (--paint F.Cu=COLOUR, B.Cu, copper).
+  copper   its colour is the board's own a little lighter, as copper shows under a real board's mask (a third
+           of the way to white; on a board too pale for that to show, a little darker).
+           --paint copper=COLOUR (or F.Cu=, B.Cu=) gives it a palette colour instead.
+           still and boil draw the copper with --copper, or a layer that is painted.
            scene never puts copper in OUT.vmk: it saves each copper layer here as a scene of its own,
-           OUT.F.Cu.vmk and OUT.B.Cu.vmk, in the board's frame, in its painted colour or else the palette's
-           second furthest from the board's. A page lays one over the live board and takes it off again
-           (paper.js, data-layer). With --fig DIR, scene also copies the texts a page loads into DIR:
+           OUT.F.Cu.vmk and OUT.B.Cu.vmk, in the board's frame. A page lays one over the live board and
+           takes it off again (paper.js, data-layer). With --fig DIR, scene also copies the texts a page loads into DIR:
            OUT.vmk.txt, OUT.F.Cu.vmk.txt, OUT.B.Cu.vmk.txt
 OUT.parts.json's "layers" names each layer drawn or saved and its colour.
 
@@ -46,6 +48,7 @@ A palette file is the document's colours:
                         Everything not painted is the palette's `white`, or its first colour.
                         WHAT is also a layer: `silk`, `F.Cu`, `B.Cu`, or `copper` (both). See Layers.
   --no-silk             the silkscreen is not drawn
+  --copper              still and boil draw both outer copper layers
   --board FILE          the .kicad_pcb the mesh was made from, read only, for reference designators
   --join MM             solids whose boxes come within this of each other are one part (default 0.02)
   --wobble AMP,FREQ     the wobble of a shadow's edge: AMP in mm of the mesh, FREQ in waves per 100 mm (VMK's
@@ -100,6 +103,15 @@ def away(a, b):
     return math.sqrt((2 + r / 256) * d[0] ** 2 + 4 * d[1] ** 2 + (2 + (255 - r) / 256) * d[2] ** 2)
 
 
+def lighter(c, toward=0.35, least=8):
+    """A board's copper under its mask: the board's own colour a little lighter, a third of the way to white.
+    A board too pale for that to show takes it a little darker instead. Returns the colour and which it is."""
+    up = tuple(round(v + (255 - v) * toward) for v in c)
+    if max(a - b for a, b in zip(up, c)) >= least:
+        return up, "lighter"
+    return tuple(round(v * 0.93) for v in c), "darker"
+
+
 def gap(pt, lo, hi):
     """how far a point is from a box, 0 inside it; a point of two numbers is measured in plan"""
     n = len(pt)
@@ -127,14 +139,14 @@ def references(path, boxes, reach=2.0):
 def main(argv):
     if not argv or argv[0] in ("-h", "--help", "help"):
         print(__doc__); return
-    mine = {"palette": "", "join": "0.02", "fig": "", "into": "", "board": "", "wobble": "", "no-silk": False}
+    mine = {"palette": "", "join": "0.02", "fig": "", "into": "", "board": "", "wobble": "", "no-silk": False, "copper": False}
     paint, labels, rest, i = [], [], [], 0
     while i < len(argv):
         a = argv[i]
         if a in ("--paint", "--label"):
             (paint if a == "--paint" else labels).append(argv[i + 1]); i += 2
-        elif a == "--no-silk":
-            mine["no-silk"] = True; i += 1
+        elif a in ("--no-silk", "--copper"):
+            mine[a[2:]] = True; i += 1
         elif a.startswith("--") and a[2:] in mine:
             mine[a[2:]] = argv[i + 1]; i += 2
         else:
@@ -193,18 +205,24 @@ def main(argv):
     used = [n for n in names if n in of_group.values()]
 
     # The layers draw.py mesh left beside the mesh. The silkscreen is drawn unless --no-silk; a copper layer is
-    # drawn in a still or a boil when it is painted, and `scene` saves each as a scene of its own. A layer not
-    # painted wears the palette's colour furthest from the board's (the silk), or the next (the copper).
+    # drawn in a still or a boil when it is painted or --copper is given, and `scene` saves each as a scene of its own. A layer not
+    # painted wears the palette's colour furthest from the board's (the silk), or the board's own a little lighter
+    # (the copper, as on a real board).
     there = [l for l in LAYERS if os.path.exists(f"{name}.{l}.obj") and not (l == "silk" and mine["no-silk"])]
     if "silk" in asked and mine["no-silk"]:
         sys.exit("board_vmk.py: --paint silk= and --no-silk were both given")
-    lost = [l for l in asked if l not in there]
+    want = [l for l in COPPER if l in asked or mine["copper"]]
+    lost = [l for l in list(asked) + want if l not in there]
+    lost = sorted(set(lost), key=lost.index)
     if lost:
         sys.exit(f"board_vmk.py: no {', '.join(name + '.' + l + '.obj' for l in lost)} here; `draw.py mesh` makes "
                  f"a board's layers")
     far = sorted(names, key=lambda n: -away(colours[n][0], colours[wear["board"]][0]))
-    layer_col = {l: asked.get(l, far[0] if l == "silk" or len(far) < 2 else far[1]) for l in there}
-    drawn = [l for l in there if l == "silk" or (verb != "scene" and l in asked)]
+    lit, how = lighter(colours[wear["board"]][0])
+    bare_cu = f"{how} {wear['board']}"                 # copper not painted: the board's own colour, a little lighter
+    colours[bare_cu] = (lit, dark_of(lit))
+    layer_col = {l: asked.get(l, far[0] if l == "silk" else bare_cu) for l in there}
+    drawn = [l for l in there if l == "silk" or (verb != "scene" and l in want)]
     # a row is a material: its colour and whether the pen outlines it. A layer is never outlined.
     rows = [(n, 1) for n in used] + [(layer_col[l], 0) for l in drawn]
     if len(rows) > 15:

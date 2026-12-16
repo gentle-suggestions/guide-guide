@@ -109,6 +109,12 @@ Running it again replaces the figure in the page.
   board. A big scene drawn small, furniture or a room, wants `--wobble 0.12,16`: see Traps.
 - The pen is sized for a figure shown as wide as an 880 px column, which suits the starter's 860. A figure shown
   narrower passes `--width PX`, the CSS width it is shown at.
+- A page shrinks a picture to a phone's column and its pen with it: the column's recording on a phone has half
+  the pen. Record the figure again as `OUT-phone` with `--width 358` and put both in the page,
+  `<div class="wide-only">` round the first figure and `<div class="phone-only">` round the second; `paper.css`
+  shows one above 640 px and the other at 640 px and below. A live board's poster the same:
+  `still NAME live-phone ... --width 358`, and `data-poster-phone="board/live-phone.webp"` on the `<vmk-scene>`.
+  The live board's own pen is in CSS px at every width, so a phone recording is what matches it on a phone.
 - The work folder also gets `OUT.png` (the whole picture, before the cut), `NAME.flat.obj`, `NAME.stage.vmk/`,
   one `OUT.<colour>.obj` per colour and one `OUT.<layer>.flat.obj` per layer, `OUT.vmk/`, `OUT.stage.json`,
   `OUT.parts.json` (every part, its reference designators and its colour, and each layer's colour), `OUT.in`
@@ -130,8 +136,10 @@ colour, shaded and shadowed like the rest.
   is the palette's furthest from the board's; `--paint silk=COLOUR` picks one, and `--no-silk` leaves it out.
   On the paper palette's white board every colour is pale: paint the board (`--paint board=kraft --paint
   silk=white`) or use a palette with a strong colour.
-- **Copper** in a still or a boil is drawn when it is painted: `--paint copper=COLOUR`, or `F.Cu` and `B.Cu`
-  one at a time. A zone fills the board, so a painted front layer covers most of the board's own colour.
+- **Copper** is the board's own colour a little lighter, as copper shows under a real board's mask (a third of
+  the way to white; on a board too pale for that to show, a little darker). `--paint copper=COLOUR`, or `F.Cu`
+  and `B.Cu` one at a time, gives it a palette colour instead, to pick a layer out. A still or a boil draws the
+  copper with `--copper`, or a layer that is painted.
 - **Copper on a board the reader can turn** is a button a layer. `scene` with `--fig`:
 
   ```
@@ -139,8 +147,8 @@ colour, shaded and shadowed like the rest.
   ```
 
   writes `$PAGE/board/live.vmk.txt` (the board, its parts and its silk) and `live.F.Cu.vmk.txt` and
-  `live.B.Cu.vmk.txt`, each copper layer as a scene of its own in the board's frame (in `--paint copper=COLOUR`,
-  or else the palette's second furthest from the board's). In the page:
+  `live.B.Cu.vmk.txt`, each copper layer as a scene of its own in the board's frame, in the copper's colour as
+  above. In the page:
 
   ```html
   <vmk-scene id="model" transparent src="board/live.vmk.txt" poster="board/live.webp"
@@ -152,8 +160,8 @@ colour, shaded and shadowed like the rest.
   ```
 
   `paper.js` does the rest: a press fetches the layer, adds it to the board's scene and has the viewer open the
-  sum, with the view where the reader left it; the button wears the layer's colour while it is on. A button
-  with `aria-pressed="true"` starts on. The board is the `<vmk-scene>` in the button's `<section>`, or the one
+  sum, with the view where the reader left it; the button's lettering is grey while it is off, and on it is
+  ink on the layer's colour. A button with `aria-pressed="true"` starts on. The board is the `<vmk-scene>` in the button's `<section>`, or the one
   whose id `data-scene` names. A layer is fetched on its first press: 2 MB for each of the example's. The
   poster is a still of the same view and options (`still NAME live ...`, then `live.png` as a `.webp`), and the
   element's `--vmk-aspect` is `--size`'s (`1000/700`).
@@ -248,6 +256,8 @@ says so.
 - Every sheet of paper is drawn (a flat rectangle of colour means `paper.js` did not run or the content is bare
   text), and its words are readable where the sheet folds.
 - A board's silk reads against the board's colour, in a crop at full size.
+- At phone width a board's picture has the pen of the live board on the same page: the phone recording is the
+  one shown.
 - Each copper button puts its layer on and takes it off, and the view does not move when it does.
 - Each board label's line ends on its part. Under 520 px the labels are left off: the text beside the board must
   still say which part is which.
@@ -267,6 +277,8 @@ says so.
   room, scaled down to fit the stage, gets waves as long as its furniture, so from one drawing of a boil to the
   next whole shadow edges move and the light seems to dance. `--wobble 0.12,16` is a smaller, tighter tremor
   that reads as the pen's.
+- **A column's recording on a phone looked like a different pen from the live board under it.** Measured at
+  375 px: the live board's stroke 2 device px, the column's recording shrunk to 1, a `--width 358` recording 2.
 - **A paper button's lettering is copied once a facet.** The copies carry the button's attributes, so a
   script that looks buttons up leaves out `.paper-copy`: 25 "pressed" buttons laid one layer on 25 times.
 - **VMK draws nothing on a sleeping or locked Mac.** A cloud session has no such limit: it draws on a virtual screen.

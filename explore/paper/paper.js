@@ -21,13 +21,18 @@
            line across its box. Inside a .boil element a stroke is redrawn every frame of the boil.
    Board   <svg class="board" data-labels='...'> is a picture of a board drawn by VMK (board_vmk.py
            --fig writes it); its labels are drawn here in marker, each led to its parts.
+   Phone   a board is recorded twice, the second time for a phone (board_vmk.py --width 358), so its
+           pen is as wide on a phone as in the column. Class "wide-only" is shown above 640 px,
+           "phone-only" at 640 px and below; <vmk-scene data-poster-phone="..."> names the poster
+           a phone starts from.
    Pivot   a live board (<vmk-scene>) marks the point it turns round with a small paper circle,
            --pivot across, cut again each time the point is set (the vmk-pivot event).
    Layers  <button class="paper" data-layer="board/NAME.F.Cu.vmk.txt"> lays that scene over a live
            board and takes it off again (board_vmk.py scene writes a board's copper layers so). The
            board is the <vmk-scene> named by data-scene, an id, or else the one in the button's
            section, or the page's first. A button that starts with aria-pressed="true" starts on.
-           On, the button wears the layer's own colour. The view stays where the reader left it.
+           Off, the button's lettering is grey; on, it is ink on the layer's own colour. The view
+           stays where the reader left it.
 
    The numbers come from CSS custom properties on the element or anything above it:
      --wiggle   0..1   how unsteady the cut and the strokes are (the same number the type uses)
@@ -983,5 +988,9 @@
   function layers() {                                // buttons that start on
     [].forEach.call(document.querySelectorAll('button[data-layer][aria-pressed="true"]:not(.paper-copy)'), function (b) { var sc = boardOf(b); if (sc) lay(sc); });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { start(); layers(); }); else { start(); layers(); }
+  function posters() {                               // on a phone, a live board starts from its phone recording
+    if (!matchMedia('(max-width:640px)').matches) return;
+    [].forEach.call(document.querySelectorAll('vmk-scene[data-poster-phone]'), function (sc) { sc.setAttribute('poster', sc.dataset.posterPhone); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { posters(); start(); layers(); }); else { posters(); start(); layers(); }
 })();

@@ -82,6 +82,9 @@ button.paper{-webkit-appearance:none;appearance:none;border:0;border-radius:0;ba
 button.paper:active{transform:translateY(1px)}
 /* the buttons that lay a layer over a live board (data-layer; paper.js) */
 .layers{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+@media (max-width:640px){.wide-only{display:none!important}}
+@media (min-width:641px){.phone-only{display:none!important}}
+button[data-layer]:not([aria-pressed="true"]){color:var(--soft)}
 svg .paper.is-drawn{opacity:0}   /* the drawn path stays, unseen, to be measured and tapped */
 .p-sheet,.p-pulp{fill-rule:evenodd}
 .p-sheet{fill:var(--paper)}
