@@ -1,0 +1,14 @@
+/* Guava: a palette option for paper and marker, not its default. Link it after paper.css.
+   A deep green ink on a warm off-white, green enough to see in the lettering, the rules and a
+   drawing's outlines. Pink is the one mark, mint the second, grey is quiet paper. The same four are
+   named by role for a page that says what a sheet is for and not what colour it is: --pick the pink,
+   --also the mint, --quiet the grey. --soft is the ink lightened for captions.
+   guava.palette.json holds the same colours for board_vmk.py. Claude's guides wear it. */
+:root{
+  --ground:#ede9e2;
+  --ink:#1d3630;
+  --soft:#566b65;
+  --white:#fdfcf9; --grey:#d4d2c6; --pink:#f17e96; --mint:#a6ddb4;
+  --pick:var(--pink); --also:var(--mint); --quiet:var(--grey);
+  --pivot-paper:var(--pink);
+}

@@ -206,6 +206,11 @@ and grey is for wood, furniture and quiet paper (`--orange`, `--yellow`, `--grey
 pulp 0.6, and it boils a little slower than the house pen: 510 ms a drawing (`"ms"` in the palette file for a
 board's GIF, `--boil:1.53s` in the CSS for the lettering). Chris dialled it on 13 and 14 December 2026, with the page below.
 
+Guava is a fourth palette, also an option, and the one Claude's guides wear: `guava.css`, linked after
+`paper.css`, and `guava.palette.json`. A warm off-white ground and a deep green ink, green enough to see in the
+lettering. Pink is the one mark, mint the second, and grey is quiet paper (`--pink`, `--mint`, `--grey`); the
+same three are also named by role (`--pick`, `--also`, `--quiet`) for a page that names what a sheet is for.
+
 Choosing a palette's colours by eye: `dials.py` builds a page with VMK's viewer drawing a scene live, a colour
 picker for the ground, the ink, the small print and each colour of the palette, and sliders for the shadow and
 the pulp. The drawing and the page take each change as it is made, and the page shows the palette file and the

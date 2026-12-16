@@ -1,0 +1,13 @@
+{
+ "name": "guava",
+ "ground": "#ede9e2",
+ "ink": "#1d3630",
+ "shadow": 0.16,
+ "pulp": 0.51,
+ "colours": {
+  "white": "#fdfcf9",
+  "grey": "#d4d2c6",
+  "pink": "#f17e96",
+  "mint": "#a6ddb4"
+ }
+}
