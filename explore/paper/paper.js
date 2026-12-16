@@ -23,6 +23,11 @@
            --fig writes it); its labels are drawn here in marker, each led to its parts.
    Pivot   a live board (<vmk-scene>) marks the point it turns round with a small paper circle,
            --pivot across, cut again each time the point is set (the vmk-pivot event).
+   Layers  <button class="paper" data-layer="board/NAME.F.Cu.vmk.txt"> lays that scene over a live
+           board and takes it off again (board_vmk.py scene writes a board's copper layers so). The
+           board is the <vmk-scene> named by data-scene, an id, or else the one in the button's
+           section, or the page's first. A button that starts with aria-pressed="true" starts on.
+           On, the button wears the layer's own colour. The view stays where the reader left it.
 
    The numbers come from CSS custom properties on the element or anything above it:
      --wiggle   0..1   how unsteady the cut and the strokes are (the same number the type uses)
@@ -869,5 +874,114 @@
     if (d.set) { dot.classList.remove('gone'); window.Paper.reseed(dot); }
     if (d.end) dot.classList.add('gone');
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  /* Layers over a live board. A layer is a scene of its own in the board's frame (one material, a
+     copper layer); on, its vertices, faces and edges are added to the board's scene, its ids moved
+     past the board's, and the viewer opens the sum. The engine is not asked to hide anything. */
+  var texts = {}, boards = new Map();
+  function fetched(url) {
+    return texts[url] || (texts[url] = fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('paper.js: ' + r.status + ' fetching ' + url);
+      return r.text();
+    }).then(parse));
+  }
+  function parse(t) {                                // a .vmk scene (format 5) as its counted blocks
+    var L = t.split('\n'), o = { mark: +L[2].split(' ')[1] }, i = 3;
+    ['verts', 'faces', 'edges', 'mats'].forEach(function (k) {
+      var n = +L[i].split(' ')[1];
+      o[k] = L.slice(i + 1, i + 1 + n); i += 1 + n;
+    });
+    o.tail = L.slice(i);                             // the camera, the shot, the style
+    return o;
+  }
+  function sum(base, layers, camera) {
+    var verts = base.verts.slice(), faces = base.faces.slice(), edges = base.edges.slice(),
+        mats = base.mats.slice(), tail = base.tail.slice(), mark = base.mark;
+    layers.forEach(function (l) {
+      var at = verts.length, slot = {}, i, t, k;
+      l.mats.forEach(function (row, j) {             // a material the board already has is shared; slot 0 is the page
+        var body = row.slice(row.indexOf(' ') + 1), have = -1;
+        if (!j) { slot[0] = 0; return; }
+        mats.forEach(function (m, n) { if (n && m.slice(m.indexOf(' ') + 1) === body) have = n; });
+        if (have < 0) {
+          have = mats.length; mats.push(have + ' ' + body);
+          l.tail.forEach(function (line) {           // and its grain comes with it
+            var m = line.match(/^mat_pulp (\d+) (\S+)/);
+            var end = tail.findIndex(function (x) { return /^light_dir /.test(x); });
+            if (m && +m[1] === j) tail.splice(end < 0 ? tail.length : end, 0, 'mat_pulp ' + have + ' ' + m[2]);
+          });
+        }
+        slot[j] = have;
+      });
+      for (i = 0; i < l.verts.length; i++) {
+        t = l.verts[i]; k = t.lastIndexOf(' ');
+        verts.push(t.slice(0, k + 1) + (+t.slice(k + 1) + mark));
+      }
+      for (i = 0; i < l.faces.length; i++) {
+        t = l.faces[i].split(' '); k = +t[0];
+        for (var v = 1; v <= k; v++) t[v] = +t[v] + at;
+        t[k + 1] = slot[+t[k + 1]]; t[k + 2] = +t[k + 2] + mark;
+        faces.push(t.join(' '));
+      }
+      for (i = 0; i < l.edges.length; i++) {
+        t = l.edges[i].split(' ');
+        edges.push((+t[0] + at) + ' ' + (+t[1] + at) + ' ' + (+t[2] + mark));
+      }
+      mark += l.mark;
+    });
+    if (camera) tail[0] = camera;
+    return ['vmk26 5', 'units mm', 'watermark ' + mark, 'verts ' + verts.length].concat(verts, ['faces ' + faces.length], faces,
+      ['edge_ids ' + edges.length], edges, ['materials ' + mats.length], mats, tail).join('\n');
+  }
+  function cameraOf(sc) {                            // the viewer names its camera in one line of its dump
+    var got = null, old = console.log;
+    console.log = function (a, b) { if (a === '[vmk]' && /^cam /.test(b)) got = b; else old.apply(console, arguments); };
+    try { sc.module._vmkv_dump(); } catch (e) {} finally { console.log = old; }
+    var m = got && got.match(/^cam target=\(([^)]*)\).* dist=(\S+) .* q=\(([^)]*)\).* ortho=(\d)/);
+    if (!m) return null;
+    var v = (m[1] + ' ' + m[2] + ' ' + m[3]).split(/\s+/).map(Number);
+    return v.length === 8 && v.every(isFinite) ? 'camera ' + v.join(' ') + ' ' + m[4] : null;
+  }
+  function boardOf(btn) {
+    var id = btn.dataset.scene, sec = btn.closest('section');
+    return (id && document.getElementById(id)) || (sec && sec.querySelector('vmk-scene')) || document.querySelector('vmk-scene');
+  }
+  function lay(sc) {                                 // show the board with the layers whose buttons are on
+    var st = boards.get(sc);
+    if (!st) {
+      st = { shown: '', busy: Promise.resolve() };
+      boards.set(sc, st);
+      sc.addEventListener('vmk-live', function () { st.shown = ''; lay(sc); });   // a fresh load is the board alone
+    }
+    st.busy = st.busy.then(function () {
+      var on = [].filter.call(document.querySelectorAll('button[data-layer][aria-pressed="true"]:not(.paper-copy)'), function (b) { return boardOf(b) === sc; });
+      var want = on.map(function (b) { return b.dataset.layer; }).join('\n');
+      if (want === st.shown) return;
+      if (!sc.api) {                                 // not live yet: wake it, and its vmk-live comes back here
+        if (want) sc.activate();
+        return;
+      }
+      return Promise.all([fetched(sc.getAttribute('src'))].concat(on.map(function (b) { return fetched(b.dataset.layer); }))).then(function (got) {
+        if (!sc.api) return;
+        on.forEach(function (b, i) {                 // the button wears its layer's colour
+          var c = (got[i + 1].mats[1] || '').split(' ');
+          if (c.length > 3) { b.style.setProperty('--paper', 'rgb(' + c.slice(1, 4).join(',') + ')'); window.Paper.draw(b); }
+        });
+        sc.module.FS.writeFile('/layers.vmk', sum(got[0], got.slice(1), cameraOf(sc)));
+        if (sc.api.open('/layers.vmk')) { sc.applyPen(); sc.resize(); st.shown = want; }
+      });
+    }).catch(function (e) { console.log(String(e)); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-layer]:not(.paper-copy)'), sc = b && boardOf(b);
+    if (!sc) return;
+    var on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (!on) b.style.removeProperty('--paper');
+    window.Paper.reseed(b);
+    lay(sc);
+  });
+  function layers() {                                // buttons that start on
+    [].forEach.call(document.querySelectorAll('button[data-layer][aria-pressed="true"]:not(.paper-copy)'), function (b) { var sc = boardOf(b); if (sc) lay(sc); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { start(); layers(); }); else { start(); layers(); }
 })();

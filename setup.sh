@@ -121,7 +121,7 @@ else row "mesh tools" no "${lack#, }. draw.py mesh cannot run here: bring NAME.o
 
 if [ $CHECK = 0 ] && [ $ok = 1 ]; then
   T="$(mktemp -d)"; SECONDS=0
-  cp "$HERE/explore/paper/example/dock-mini.obj" "$T/"
+  cp "$HERE/explore/paper/example/dock-mini.obj" "$HERE/explore/paper/example/dock-mini.silk.obj" "$T/"
   if (cd "$T" && "$PY" "$HERE/explore/paper/board_vmk.py" still dock-mini try --palette "$HERE/explore/paper/paper.palette.json" \
         --board "$HERE/explore/paper/example/dock-mini.kicad_pcb" --paint J2=salmon --size 500x350 --dist 0.9 >try.out 2>&1) \
      && "$PY" -c "

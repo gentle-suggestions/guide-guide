@@ -44,6 +44,7 @@ again when it is resized. The specimen's source is the worked example of each.
 | A drawn shape | Inside an `<svg>`, any `<path>`, `<circle>` or `<polyline>` with class `paper`: filled, or with `fill:none` a strip as wide as its stroke. |
 | A graph | The data's shape cut from paper: `Paper.cut(group, {top, bottom})` for the area under a line, `Paper.path(svg, d, {width})` for a strip along it; axes are `Paper.mark()` strokes. The specimen's `chart()` is the example. |
 | A board | `<svg class="board" data-labels="...">`, written by `board_vmk.py --fig` (below). |
+| A copper button | `<button class="paper" data-layer="board/OUT.F.Cu.vmk.txt"><b>Front copper</b></button>` lays that layer over a live board and takes it off again (Boards, Silk and copper). |
 
 The numbers of the look (wiggle, crumple, shadow, pulp and the rest) are custom properties at the top of
 `paper.css`, as Chris set them on the specimen's dials. A page leaves them alone.
@@ -79,8 +80,8 @@ $PY $P/board_vmk.py still NAME board --palette $P/paper.palette.json --board BOA
     --size 1000x700 --dist 0.9 --pads 40,40,40,70 --fig $PAGE/board --into $PAGE/index.html
 ```
 
-For the example board that is, word for word, after `cp $P/example/dock-mini.obj .` (or after making that mesh
-from the board file): NAME is `dock-mini` and
+For the example board that is, word for word, after `cp $P/example/dock-mini*.obj .` (the mesh and its layers; or
+after making them from the board file): NAME is `dock-mini` and
 BOARD.kicad_pcb is `$P/example/dock-mini.kicad_pcb`. A still takes about 10 seconds on the Mac and 45 in a cloud
 session, and prints nothing while VMK draws.
 
@@ -90,7 +91,8 @@ for the labels under the board), so the file is smaller than twice `--size`. `--
 Running it again replaces the figure in the page.
 
 - `--paint WHAT=COLOUR`: WHAT is reference designators joined by `+` (with `--board`), `board`, or `parts` (every
-  part not named). COLOUR is a name from the palette file.
+  part not named), or a layer: `silk`, `F.Cu`, `B.Cu`, `copper` (next section). COLOUR is a name from the
+  palette file.
 - `--fig PAGE/board --into PAGE/index.html` cuts the picture to the drawing, writes `PAGE/board/board.webp` and puts
   the figure between `<!--BOARD:board-->` and `<!--/BOARD:board-->` in the page. The name in the marks is OUT, the
   second word of the command.
@@ -108,18 +110,61 @@ Running it again replaces the figure in the page.
 - The pen is sized for a figure shown as wide as an 880 px column, which suits the starter's 860. A figure shown
   narrower passes `--width PX`, the CSS width it is shown at.
 - The work folder also gets `OUT.png` (the whole picture, before the cut), `NAME.flat.obj`, `NAME.stage.vmk/`,
-  one `OUT.<colour>.obj` per colour, `OUT.vmk/`, `OUT.stage.json`, `OUT.parts.json` (every part, its reference
-  designators and its colour), `OUT.in` and logs; from `draw.py mesh`, `NAME.step` and `NAME.cleaned.step`. None
-  of them is published. Neither is `PAGE/board/OUT.fig.html`, the figure's markup, which `--into` has already
+  one `OUT.<colour>.obj` per colour and one `OUT.<layer>.flat.obj` per layer, `OUT.vmk/`, `OUT.stage.json`,
+  `OUT.parts.json` (every part, its reference designators and its colour, and each layer's colour), `OUT.in`
+  and logs; from `scene`, `OUT.<layer>.vmk/` and `OUT.<layer>.stage.vmk/` per copper layer; from `draw.py mesh`,
+  `NAME.step`, `NAME.cleaned.step`, `NAME.silk.step` and `NAME.cu.step`. None of them is published. Neither is `PAGE/board/OUT.fig.html`, the figure's markup, which `--into` has already
   put in the page.
-- `example/` holds the Dock Mini's mesh and board file (copied 12 December 2026) to try all of this on. In its
+- `example/` holds the Dock Mini's mesh, its layers' meshes (made 16 December 2026) and its board file (copied
+  12 December 2026) to try all of this on. In its
   board file J2 is `USB-C`, J3 `OUT` and J4 `SUSTAIN` (two jacks on one footprint), J1 `DEBUG`, J5 `DSP_AUDIO`,
   J6 `DSP_LINK`, SW1 `BOOT`.
+
+### Silk and copper
+
+A board's layers are meshes beside `NAME.obj`: `NAME.silk.obj`, `NAME.F.Cu.obj` and `NAME.B.Cu.obj`, which
+`draw.py mesh` makes with the mesh (`example/` has the Dock Mini's). A layer is drawn with no outline: flat
+colour, shaded and shadowed like the rest.
+
+- **Silk** is drawn whenever `NAME.silk.obj` is in the work folder, in a still, a boil and a scene. Its colour
+  is the palette's furthest from the board's; `--paint silk=COLOUR` picks one, and `--no-silk` leaves it out.
+  On the paper palette's white board every colour is pale: paint the board (`--paint board=kraft --paint
+  silk=white`) or use a palette with a strong colour.
+- **Copper** in a still or a boil is drawn when it is painted: `--paint copper=COLOUR`, or `F.Cu` and `B.Cu`
+  one at a time. A zone fills the board, so a painted front layer covers most of the board's own colour.
+- **Copper on a board the reader can turn** is a button a layer. `scene` with `--fig`:
+
+  ```
+  $PY $P/board_vmk.py scene NAME live --palette ... --board BOARD.kicad_pcb --paint ... --fig $PAGE/board
+  ```
+
+  writes `$PAGE/board/live.vmk.txt` (the board, its parts and its silk) and `live.F.Cu.vmk.txt` and
+  `live.B.Cu.vmk.txt`, each copper layer as a scene of its own in the board's frame (in `--paint copper=COLOUR`,
+  or else the palette's second furthest from the board's). In the page:
+
+  ```html
+  <vmk-scene id="model" transparent src="board/live.vmk.txt" poster="board/live.webp"
+    pen-width="1.1" pen-amp="0.75" pen-freq="8.6" alt="..."></vmk-scene>
+  <p class="layers">
+    <button class="paper" data-layer="board/live.F.Cu.vmk.txt"><b>Front copper</b></button>
+    <button class="paper" data-layer="board/live.B.Cu.vmk.txt"><b>Back copper</b></button>
+  </p>
+  ```
+
+  `paper.js` does the rest: a press fetches the layer, adds it to the board's scene and has the viewer open the
+  sum, with the view where the reader left it; the button wears the layer's colour while it is on. A button
+  with `aria-pressed="true"` starts on. The board is the `<vmk-scene>` in the button's `<section>`, or the one
+  whose id `data-scene` names. A layer is fetched on its first press: 2 MB for each of the example's. The
+  poster is a still of the same view and options (`still NAME live ...`, then `live.png` as a `.webp`), and the
+  element's `--vmk-aspect` is `--size`'s (`1000/700`).
+- The back copper is under the board: the reader turns the board over to see it.
+- Inner copper layers are not made or drawn.
 
 ### A mesh from a KiCad file
 
 In the work folder: `$PY $P/../../kinds/board-drawing/draw.py mesh BOARD.kicad_pcb NAME` writes `NAME.obj`, in
-about 40 seconds. The board file is only read, where it is. The mesh has one OBJ group per solid body, so the
+about 40 seconds, and the board's layers beside it (`NAME.silk.obj`, `NAME.F.Cu.obj`, `NAME.B.Cu.obj`;
+`--no-layers` makes none). The board file is only read, where it is. The mesh has one OBJ group per solid body, so the
 example's 27 placed parts are 105 groups. `mesh` stops and names the parts when a part's model file is not in
 the machine's parts library (`GS_LIB`); `--partial` makes the mesh without them.
 
@@ -202,6 +247,8 @@ says so.
   500 px: there, put the page in a 390 px wide `<iframe>` on a scratch page and screenshot that.
 - Every sheet of paper is drawn (a flat rectangle of colour means `paper.js` did not run or the content is bare
   text), and its words are readable where the sheet folds.
+- A board's silk reads against the board's colour, in a crop at full size.
+- Each copper button puts its layer on and takes it off, and the view does not move when it does.
 - Each board label's line ends on its part. Under 520 px the labels are left off: the text beside the board must
   still say which part is which.
 - The lettering is Wiggle Gorton, not a fallback face: a fallback means the fonts were not published beside the page.
@@ -220,4 +267,6 @@ says so.
   room, scaled down to fit the stage, gets waves as long as its furniture, so from one drawing of a boil to the
   next whole shadow edges move and the light seems to dance. `--wobble 0.12,16` is a smaller, tighter tremor
   that reads as the pen's.
+- **A paper button's lettering is copied once a facet.** The copies carry the button's attributes, so a
+  script that looks buttons up leaves out `.paper-copy`: 25 "pressed" buttons laid one layer on 25 times.
 - **VMK draws nothing on a sleeping or locked Mac.** A cloud session has no such limit: it draws on a virtual screen.

@@ -35,7 +35,9 @@ In VMK's live viewer the pen is already in CSS px: set the four numbers on the e
 
 1. **Mesh.** `draw.py mesh BOARD.kicad_pcb NAME` writes `NAME.obj` (z up, mm): KiCad's STEP of the board with its
    part models, `stepclean board`, then VMK's STEP converter. For a board that is fabbed, read it where it is and
-   write only into the work folder.
+   write only into the work folder. It also writes the board's layers in the same frame, `NAME.silk.obj`,
+   `NAME.F.Cu.obj` and `NAME.B.Cu.obj` (`layers.py`; `--no-layers` makes none). A line drawing here does not
+   draw them; the paper look does (`../../explore/paper/README.md`, Silk and copper).
 2. **More than one board.** Write a small script that loads the meshes, moves each into place and writes one OBJ,
    keeping every part's `g` line (the example's `join.py`, which also draws the cables as tubes).
 3. **Still.** `draw.py still NAME OUT` writes `OUT.png` and `OUT.stage.json`, the camera.

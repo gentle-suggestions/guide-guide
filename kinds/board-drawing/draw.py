@@ -3,7 +3,11 @@
 
   draw.py mesh BOARD.kicad_pcb NAME         NAME.obj: KiCad's STEP, stepclean, VMK's STEP converter (z up, mm).
                                             It stops when a part's model file is not on the machine; --partial
-                                            makes the mesh without those parts
+                                            makes the mesh without those parts. Beside it, in the same frame,
+                                            the board's layers (layers.py): NAME.silk.obj, the silkscreen, and
+                                            NAME.F.Cu.obj and NAME.B.Cu.obj, the outer copper. still, boil and
+                                            scene here draw NAME.obj alone; explore/paper/board_vmk.py draws
+                                            the layers. --no-layers makes none
   draw.py still NAME OUT [options]          OUT.png: NAME.obj drawn on white paper in the house pen
   draw.py boil NAME OUT [options]           OUT.gif: the same view with the pen boiling, a looping recording
   draw.py scene NAME OUT.vmk [options]      the same drawing saved as a .vmk bundle, for the live viewer
@@ -181,7 +185,7 @@ class Fig:
 def options(argv):
     o = {"size": "1100x800", "width": None, "pads": "40,40,40,40", "shown": None, "dist": "0.8", "persp": False,
          "quat": QUAT, "lift": "0", "no-shadow": False, "frames": "8", "site": os.environ.get("VMKSITE", f"{HERE}/viewer"),
-         "name": "A board", "partial": False}
+         "name": "A board", "partial": False, "no-layers": False}
     rest, i = [], 0
     while i < len(argv):
         a = argv[i]
@@ -329,7 +333,7 @@ def record(kind, name, out, o):
     print(f"{target}  {os.path.getsize(target)} bytes")
 
 
-def mesh(board, name, partial=False):
+def mesh(board, name, partial=False, layers=True):
     conv = f"{VMK}/scripts/vmk_stepconv.py"
     py = f"{HOME}/.vmk-venv/bin/python3"
     clean = shutil.which("stepclean") or f"{HOME}/.cache/vmk26/stepclean-venv/bin/stepclean"
@@ -363,6 +367,22 @@ def mesh(board, name, partial=False):
     print(f"{name}.obj  {groups} groups" + (f", without {len(gone)} parts" if gone else ""))
     if not groups:
         sys.exit("draw.py: the mesh has no OBJ groups; VMK would weld the parts together and lose thin walls")
+    if not layers:
+        return
+    # the layers: KiCad writes the silkscreen alone and the outer copper alone, and layers.py meshes each
+    had = os.path.exists(prl)
+    for out, what in ((f"{name}.silk.step", ["--include-silkscreen"]),
+                      (f"{name}.cu.step", ["--include-tracks", "--include-pads", "--include-zones"])):
+        if os.path.exists(out):
+            os.remove(out)
+        r = subprocess.run([KICAD, "pcb", "export", "step", "--force", "--no-components", "--no-board-body", *what,
+                            "-o", out, board], capture_output=True, text=True)
+        if not os.path.exists(out):                  # a board with nothing on the layer may write no file
+            print(f"draw.py mesh: KiCad wrote no {out}" + (f" (exit {r.returncode})" if r.returncode else ""))
+    if not had and os.path.exists(prl):
+        os.remove(prl)
+    if subprocess.run([py, f"{HERE}/layers.py", name]).returncode:
+        sys.exit(f"draw.py mesh: {name}.obj is made, its layers are not: layers.py failed")
 
 
 def scene(name, out, o):
@@ -411,7 +431,7 @@ def main():
     if len(rest) < need[verb]:
         sys.exit(f"draw.py {verb}: too few arguments; see draw.py --help")
     if verb == "mesh":
-        mesh(*rest[:2], partial=o["partial"])
+        mesh(*rest[:2], partial=o["partial"], layers=not o["no-layers"])
     elif verb in ("still", "boil"):
         record(verb, rest[0], rest[1], o)
     elif verb == "scene":
