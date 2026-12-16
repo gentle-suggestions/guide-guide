@@ -19,7 +19,7 @@ Layers. `draw.py mesh` leaves the board's layers beside NAME.obj: NAME.silk.obj,
 A layer is a material with no outline: the pen draws nothing on it or round it.
   silk     drawn whenever NAME.silk.obj is here, in the palette's colour furthest from the board's;
            --paint silk=COLOUR picks another, --no-silk leaves it out
-  copper   its colour is the board's own a little lighter, as copper shows under a real board's mask (a third
+  copper   its colour is the board's own a little lighter, as copper shows under a real board's mask (a fifth
            of the way to white; on a board too pale for that to show, a little darker).
            --paint copper=COLOUR (or F.Cu=, B.Cu=) gives it a palette colour instead.
            still and boil draw the copper with --copper, or a layer that is painted.
@@ -103,8 +103,8 @@ def away(a, b):
     return math.sqrt((2 + r / 256) * d[0] ** 2 + 4 * d[1] ** 2 + (2 + (255 - r) / 256) * d[2] ** 2)
 
 
-def lighter(c, toward=0.35, least=8):
-    """A board's copper under its mask: the board's own colour a little lighter, a third of the way to white.
+def lighter(c, toward=0.22, least=6):
+    """A board's copper under its mask: the board's own colour a little lighter, a fifth of the way to white.
     A board too pale for that to show takes it a little darker instead. Returns the colour and which it is."""
     up = tuple(round(v + (255 - v) * toward) for v in c)
     if max(a - b for a, b in zip(up, c)) >= least:

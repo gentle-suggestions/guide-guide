@@ -136,7 +136,7 @@ colour, shaded and shadowed like the rest.
   is the palette's furthest from the board's; `--paint silk=COLOUR` picks one, and `--no-silk` leaves it out.
   On the paper palette's white board every colour is pale: paint the board (`--paint board=kraft --paint
   silk=white`) or use a palette with a strong colour.
-- **Copper** is the board's own colour a little lighter, as copper shows under a real board's mask (a third of
+- **Copper** is the board's own colour a little lighter, as copper shows under a real board's mask (a fifth of
   the way to white; on a board too pale for that to show, a little darker). `--paint copper=COLOUR`, or `F.Cu`
   and `B.Cu` one at a time, gives it a palette colour instead, to pick a layer out. A still or a boil draws the
   copper with `--copper`, or a layer that is painted.
