@@ -176,6 +176,7 @@
       this.freshCanvas();
       this.module = null;      // the emscripten Module once live
       this.api = null;
+      this.doc = null;         // the open scene's file in the Module's file system
       this.booting = false;
       this.touched = false;    // a user gesture ended the spin
       this.spinRaf = 0;
@@ -299,7 +300,7 @@
         const gl = this.canvas.getContext('webgl') || this.canvas.getContext('webgl2');
         if (gl && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
       } catch (e) {}
-      this.api = null; this.module = null;
+      this.api = null; this.module = null; this.doc = null;
       this.freshCanvas();
     }
 
@@ -351,6 +352,10 @@
       const path = dir + '/' + (src.split('/').filter(Boolean).pop() || 'scene.vmk');
       this.module.FS.writeFile(path, text);
       if (!this.api.open(path)) throw new Error('vmk: could not open ' + src);
+      // The scene before this one: its text is megabytes, and a page that
+      // loads again (a Reset button, a new src) would keep every copy.
+      if (this.doc) { try { this.module.FS.unlink(this.doc.path); this.module.FS.rmdir(this.doc.dir); } catch (e) {} }
+      this.doc = { dir, path };
       // Which LOOK the viewer picked is the file's business (an `origin
       // vmquito` line), and only info() knows. It reflects onto the host as
       // an attribute so CSS can give the box the picture's shape. Cleared

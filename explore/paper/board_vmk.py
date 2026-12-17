@@ -333,7 +333,7 @@ def main(argv):
         os.remove(target)
     env = {"VMK_SIZE": f"{W}x{H}", "VMK_OPEN": bundle}
     if verb == "still":
-        env["VMK_PNG_EXPORT"] = target + ",transparent"
+        env["VMK_PNG_EXPORT"] = target + ",transparent,quit"
         rc = draw.run_vmk("vmk26", env, "wait 260\nquit\n", out)
     else:
         # as draw.py boil: wiggle.app's boil is a knob in the scene, 60 mm out along x. Pick it, turn it, record.
@@ -343,7 +343,7 @@ def main(argv):
         s += ["mouse %d %d" % (kx + 60 * math.cos(math.radians(a)), ky - 60 * math.sin(math.radians(a)))
               for a in range(20, 340, 20)]
         s += ["click", "wait 900", "quit"]
-        env["VMK_GIF_EXPORT"] = f"{target},{int(o['frames'])}"
+        env["VMK_GIF_EXPORT"] = f"{target},{int(o['frames'])},quit"
         rc = draw.run_vmk("wiggle", env, "\n".join(s) + "\n", out)
     if rc or not os.path.exists(target):
         sys.exit(f"board_vmk.py: VMK exit {rc} and no {target}; see {out}.log")

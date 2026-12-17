@@ -82,8 +82,8 @@ $PY $P/board_vmk.py still NAME board --palette $P/paper.palette.json --board BOA
 
 For the example board that is, word for word, after `cp $P/example/dock-mini*.obj .` (the mesh and its layers; or
 after making them from the board file): NAME is `dock-mini` and
-BOARD.kicad_pcb is `$P/example/dock-mini.kicad_pcb`. A still takes about 10 seconds on the Mac and 45 in a cloud
-session, and prints nothing while VMK draws.
+BOARD.kicad_pcb is `$P/example/dock-mini.kicad_pcb`. A still takes about 8 seconds on the Mac (45 in a cloud
+session, measured before VMK's exports ended their own runs), and prints nothing while VMK draws.
 
 These numbers suit a board shown as wide as the column. `--size` is half the picture VMK draws, in px; the
 figure is then cut to the drawing plus `--pads` (left, top, right, bottom, in picture px; the 70 leaves room
@@ -101,8 +101,8 @@ Running it again replaces the figure in the page.
   is, and two parts that differ get a label each.
 - A board that boils: the same line with `boil` in place of `still` and its own OUT, say `board-w`. It records
   the view with the pen redrawn 8 ways, and `--fig` cuts it as it cuts a still: `$PAGE/board/board-w.gif`, a
-  redraw every 480 ms (or the palette's `ms`), on the palette's ground, put between `<!--BOARD:board-w-->` marks. About 20 seconds on the
-  Mac, two and a half minutes in a cloud session. It plays for a reader who asked for reduced motion too; a page
+  redraw every 480 ms (or the palette's `ms`), on the palette's ground, put between `<!--BOARD:board-w-->` marks. About 9 seconds on the
+  Mac (two and a half minutes in a cloud session, measured before VMK's exports ended their own runs). It plays for a reader who asked for reduced motion too; a page
   that must honour that uses the still.
 - `scene` in place of `still` saves only `OUT.vmk`, the painted scene, for the live viewer.
 - `--wobble AMP,FREQ` sets how a shadow's edge wobbles (mm of the mesh, waves per 100 mm). Leave it out for a

@@ -316,8 +316,8 @@ def record(kind, name, out, o):
     env = {"VMK_SIZE": f"{W}x{H}", "VMK_OPEN": os.path.abspath(f"{name}.stage.vmk"),
            "VMK_IMPORT": os.path.abspath(f"{name}.flat.obj")}
     if kind == "still":
-        env["VMK_PNG_EXPORT"] = target
-        rc = run_vmk("vmk26", env, "wait 260\nquit\n", out)
+        env["VMK_PNG_EXPORT"] = target + ",quit"               # VMK quits when the file is written; the script's wait
+        rc = run_vmk("vmk26", env, "wait 260\nquit\n", out)       # is the longest a build without the word runs
     else:
         # wiggle.app's boil is a knob in the scene, 60 mm out along x: pick it, turn it, let the loop record
         kx, ky = (int(v) for v in Projector(st, W, H)((60.0 + st["mx"], -st["mz"], 1.5 + st["y0"])))
@@ -326,7 +326,7 @@ def record(kind, name, out, o):
         s += ["mouse %d %d" % (kx + 60 * math.cos(math.radians(a)), ky - 60 * math.sin(math.radians(a)))
               for a in range(20, 340, 20)]
         s += ["click", "wait 900", "quit"]
-        env["VMK_GIF_EXPORT"] = f"{target},{int(o['frames'])}"
+        env["VMK_GIF_EXPORT"] = f"{target},{int(o['frames'])},quit"
         rc = run_vmk("wiggle", env, "\n".join(s) + "\n", out)
     if rc or not os.path.exists(target):
         sys.exit(f"draw.py: VMK exit {rc} and no {target}; see {out}.log")

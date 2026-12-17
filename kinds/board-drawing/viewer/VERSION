@@ -1,1 +1,1 @@
-vmk26 66ed2b6 2026-12-13, built with VMK_WEB_EMBED=1 (the fonts are inside the .wasm, as an artifact needs); vmk-scene.js is 1e977c1, 2026-12-14
+vmk26 60d284d 2026-12-17, built with VMK_WEB_EMBED=1 (the fonts are inside the .wasm, as an artifact needs); vmk-scene.js is 60d284d, 2026-12-17

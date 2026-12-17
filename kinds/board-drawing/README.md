@@ -102,11 +102,18 @@ without them. What a cloud session needs for KiCad and the library: `../../explo
 from a KiCad file".
 
 VMK's main has had the pen that wobbles along runs of edges and the viewer's pen, boil, pivot and frame cap
-since 12 December 2026, so the default build draws with them. `viewer/` is a built copy of the web viewer from
-that main, made with `VMK_WEB_EMBED=1`; its `VERSION` names the commit. To replace it: VMK's
-`VMK_WEB_EMBED=1 scripts/build_web.sh`, then copy `vmk-scene.js`, `vmk_viewer.js` and `vmk_viewer.wasm` from
-`build-web/site` and write the new `VERSION`. VMK's shared web build on the Mac (`~/.cache/vmk26/build-web`)
-dates from September and has none of it.
+since 12 December 2026, so the default build draws with them. Since 17 December 2026 (60d284d) it draws a turning
+board in about half the time, the first picture of a scene has its lines hidden, and an export ends its own run:
+`still` and `boil` put `,quit` on `VMK_PNG_EXPORT` and `VMK_GIF_EXPORT`, and VMK quits when the file is written.
+An older build ignores the word and runs out the scripted wait, as before.
+
+`viewer/` is a built copy of the web viewer from main, made with `VMK_WEB_EMBED=1`; its `VERSION` names the
+commit. To replace it: VMK's `VMK_WEB_EMBED=1 scripts/build_web.sh`, then copy `vmk-scene.js`, `vmk_viewer.js`
+and `vmk_viewer.wasm` from `build-web/site` and write the new `VERSION`. VMK's shared web build on the Mac
+(`~/.cache/vmk26/build-web`) dates from September and has none of it; the copy here was built in a folder of its
+own, which leaves that one alone: from VMK's source, `emcmake cmake -S . -B ~/.cache/vmk26/guide-web
+-DVMK_PLATFORM_WEB=ON -DCMAKE_BUILD_TYPE=Release -DVMK_WEB_EMBED=ON -DVMK_FAST=OFF`, then `cmake --build
+~/.cache/vmk26/guide-web --target vmk_viewer`; `vmk-scene.js` is VMK's `web/vmk-scene.js`.
 
 ## Checks
 
