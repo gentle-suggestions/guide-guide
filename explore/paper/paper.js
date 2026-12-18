@@ -33,6 +33,11 @@
            section, or the page's first. A button that starts with aria-pressed="true" starts on.
            Off, the button's lettering is grey; on, it is ink on the layer's own colour. The view
            stays where the reader left it.
+   Picks   <button class="paper" data-pick="3"> paints material 3 of a live board's scene (several:
+           "3 4") in the button's --pick colour, or salmon, and a second press puts it back: a board
+           painted by board_vmk.py with one palette name a group of parts has a material a group,
+           numbered from 2 in the order the names were first painted (1 is the board). One pick is
+           on at a time on a board; the button wears the colour while it is on. Layers stay as they are.
 
    The numbers come from CSS custom properties on the element or anything above it:
      --wiggle   0..1   how unsteady the cut and the strokes are (the same number the type uses)
@@ -950,6 +955,36 @@
     var id = btn.dataset.scene, sec = btn.closest('section');
     return (id && document.getElementById(id)) || (sec && sec.querySelector('vmk-scene')) || document.querySelector('vmk-scene');
   }
+  function rgbOf(css) {                              // any CSS colour as [r, g, b]
+    var c = document.createElement('canvas').getContext('2d');
+    c.fillStyle = '#000'; c.fillStyle = css; c.fillRect(0, 0, 1, 1);
+    return [].slice.call(c.getImageData(0, 0, 1, 1).data, 0, 3);
+  }
+  function darkOf(c) {                               // a paper colour's shadow side, as board_vmk.py's dark_of
+    var lin = c.map(function (v) { return v > 10 ? Math.pow((v / 255 + 0.055) / 1.055, 2.4) : v / 255 / 12.92; });
+    var y = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    return lin.map(function (v) {
+      v = Math.max(0, (y + (v - y) * 1.5) * 0.30);
+      return Math.round(255 * (v > 0.0031308 ? 1.055 * Math.pow(v, 1 / 2.4) - 0.055 : 12.92 * v));
+    });
+  }
+  function pickColour(b) {
+    var cs = getComputedStyle(b);
+    return (cs.getPropertyValue('--pick') || cs.getPropertyValue('--salmon') || '#f3cdbc').trim();
+  }
+  function painted(base, picks) {                    // the board's scene with the picked materials in their colour
+    if (!picks.length) return base;
+    var mats = base.mats.slice();
+    picks.forEach(function (b) {
+      var lit = rgbOf(pickColour(b)), dark = darkOf(lit);
+      b.dataset.pick.split(/[\s,]+/).forEach(function (n) {
+        var t = (mats[+n] || '').split(' ');
+        if (t.length < 11) return;
+        mats[+n] = [t[0]].concat(lit, [t[4]], dark, t.slice(8)).join(' ');
+      });
+    });
+    return Object.assign({}, base, { mats: mats });
+  }
   function lay(sc) {                                 // show the board with the layers whose buttons are on
     var st = boards.get(sc);
     if (!st) {
@@ -959,7 +994,8 @@
     }
     st.busy = st.busy.then(function () {
       var on = [].filter.call(document.querySelectorAll('button[data-layer][aria-pressed="true"]:not(.paper-copy)'), function (b) { return boardOf(b) === sc; });
-      var want = on.map(function (b) { return b.dataset.layer; }).join('\n');
+      var picks = [].filter.call(document.querySelectorAll('button[data-pick][aria-pressed="true"]:not(.paper-copy)'), function (b) { return boardOf(b) === sc; });
+      var want = on.map(function (b) { return b.dataset.layer; }).concat(picks.map(function (b) { return 'pick ' + b.dataset.pick + ' ' + pickColour(b); })).join('\n');
       if (want === st.shown) return;
       if (!sc.api) {                                 // not live yet: wake it, and its vmk-live comes back here
         if (want) sc.activate();
@@ -971,7 +1007,7 @@
           var c = (got[i + 1].mats[1] || '').split(' ');
           if (c.length > 3) { b.style.setProperty('--paper', 'rgb(' + c.slice(1, 4).join(',') + ')'); window.Paper.draw(b); }
         });
-        sc.module.FS.writeFile('/layers.vmk', sum(got[0], got.slice(1), cameraOf(sc)));
+        sc.module.FS.writeFile('/layers.vmk', sum(painted(got[0], picks), got.slice(1), cameraOf(sc)));
         if (sc.api.open('/layers.vmk')) { sc.applyPen(); sc.resize(); st.shown = want; }
       });
     }).catch(function (e) { console.log(String(e)); });
@@ -985,8 +1021,21 @@
     window.Paper.reseed(b);
     lay(sc);
   });
+  document.addEventListener('click', function (e) {  // a pick: one on at a time on a board
+    var b = e.target.closest && e.target.closest('button[data-pick]:not(.paper-copy)'), sc = b && boardOf(b);
+    if (!sc) return;
+    var on = b.getAttribute('aria-pressed') !== 'true';
+    [].forEach.call(document.querySelectorAll('button[data-pick][aria-pressed="true"]:not(.paper-copy)'), function (o) {
+      if (boardOf(o) !== sc) return;
+      o.setAttribute('aria-pressed', 'false'); o.style.removeProperty('--paper'); window.Paper.draw(o);
+    });
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) b.style.setProperty('--paper', pickColour(b));
+    window.Paper.reseed(b);
+    lay(sc);
+  });
   function layers() {                                // buttons that start on
-    [].forEach.call(document.querySelectorAll('button[data-layer][aria-pressed="true"]:not(.paper-copy)'), function (b) { var sc = boardOf(b); if (sc) lay(sc); });
+    [].forEach.call(document.querySelectorAll('button[data-layer][aria-pressed="true"]:not(.paper-copy), button[data-pick][aria-pressed="true"]:not(.paper-copy)'), function (b) { var sc = boardOf(b); if (sc) lay(sc); });
   }
   function posters() {                               // on a phone, a live board starts from its phone recording
     if (!matchMedia('(max-width:640px)').matches) return;

@@ -45,6 +45,7 @@ again when it is resized. The specimen's source is the worked example of each.
 | A graph | The data's shape cut from paper: `Paper.cut(group, {top, bottom})` for the area under a line, `Paper.path(svg, d, {width})` for a strip along it; axes are `Paper.mark()` strokes. The specimen's `chart()` is the example. |
 | A board | `<svg class="board" data-labels="...">`, written by `board_vmk.py --fig` (below). |
 | A copper button | `<button class="paper" data-layer="board/OUT.F.Cu.vmk.txt"><b>Front copper</b></button>` lays that layer over a live board and takes it off again (Boards, Silk and copper). |
+| A pick | `<button class="paper" data-pick="3"><b>Codec</b></button>` paints one group of a live board's parts in `--pick` (salmon without one) and a second press puts them back; one is on at a time. A group is the parts painted with one palette name, and its number is the order the names were first painted in, from 2 (1 is the board): give each group a name of its own in the palette, all the white's colour. The worked example is the Dock H503 explorer, `lakespace/dock/design/2026-12-06-dock-h503/explorer` (`build.sh`, `palette.json`). |
 
 The numbers of the look (wiggle, crumple, shadow, pulp and the rest) are custom properties at the top of
 `paper.css`, as Chris set them on the specimen's dials. A page leaves them alone.
