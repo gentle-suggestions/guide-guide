@@ -124,7 +124,9 @@ def references(path, boxes, reach=2.0):
     3D model (a mounting hole, a fiducial) finds no part and is left out."""
     of = {}
     for block in re.split(r"\n\s*\(footprint ", open(path).read())[1:]:
-        at = re.search(r"\(at ([-\d.]+) ([-\d.]+)", block)
+        # the footprint's origin: KiCad 10.99 writes (transform (translate x y) ...) where 10.0 wrote (at x y a);
+        # in the new form the first (at ...) is a property's, relative to the part, and matched no part
+        at = re.search(r"\(transform \(translate ([-\d.]+) ([-\d.]+)", block) or re.search(r"\(at ([-\d.]+) ([-\d.]+)", block)
         ref = re.search(r'\(property "Reference" "([^"]+)"', block) or re.search(r'\(fp_text reference "([^"]+)"', block)
         if not at or not ref:
             continue
