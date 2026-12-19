@@ -1,4 +1,10 @@
-# House style
+# The look before paper
+
+**Superseded on 19 December 2026.** The house style is now paper and marker,
+`../explore/paper/README.md`; no new page uses this look, its stylesheet or
+its Light and Dark buttons. What this file says under The words, Numbers
+and tables and Before sending still holds for every page. The kinds'
+templates carry this stylesheet until each is moved.
 
 The one look and voice for pages people read: guides, client reports,
 walkthroughs, status pages, findings.

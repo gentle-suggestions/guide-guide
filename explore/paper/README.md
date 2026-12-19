@@ -1,11 +1,13 @@
 # Paper and marker: making a page in this look
 
-A second look for pages, beside the house style: marker lettering (Wiggle Gorton) on a ground that is barely not
+The house style for guides and every other page, since 19 December 2026 (Chris: "paper style has superseded
+house style 100%"): marker lettering (Wiggle Gorton) on a ground that is barely not
 white, cut paper for the few things a reader should pick up, and boards drawn by VMK in the page's own colours.
 Light only. The specimen, with every element and dials for the numbers: `index.html`, published as "Paper and
 marker", https://claude.ai/artifact/LyBc9vKFPpV7fZDBvhp8RE.
 
-Use it when Chris asks for this look by name. Any other page is the house style (`../../house/`). What
+Every new page wears it, in the guava palette (below). The black on white look in `../../house/` is the one
+before it and no new page uses it. What
 `../../house/README.md` says about words, numbers, the title and the footer holds here too; what it says about
 colour, themes and layout does not.
 

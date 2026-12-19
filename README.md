@@ -1,7 +1,8 @@
 # guide-guide
 
 How we build guides: pages a person opens to understand a piece of work and
-decide what happens next. One house style, and under it one section per kind
+decide what happens next. One house style, paper and marker (`explore/paper/`),
+and under it one section per kind
 of guide, each with the rules for that kind and the tool that builds it.
 
 A guide is for Chris or a client to read and use. It is a rendered page,
@@ -12,17 +13,18 @@ file. The markdown in this repo is for the agents who build the guides.
 
 | Folder | What it holds |
 |---|---|
-| `house/` | The house style: the stylesheet, a sample page that shows every element, and the rules for words, numbers and colour that every guide follows. Read `house/README.md` before making any guide. |
+| `explore/paper/` | The house style, since 19 December 2026: paper and marker. Marker lettering, cut paper, the guava palette, and boards drawn by VMK in the page's colours with parts picked out. Light only. Read `explore/paper/README.md` before making any guide. |
+| `house/` | The look before it, black on white with Light and Dark buttons: no new page uses it. Its rules for words, numbers, the title and the footer still hold for every guide; read those in `house/README.md`. The kinds' templates still carry its stylesheet until each is moved to paper. |
 | `kinds/circuit-explorer/` | The first kind: an interactive page for one circuit board. Click a part, a net or a block and it lights up on the board, on the schematic and in the lists; under that sit the results, the knobs, what is open, and the renders. `README.md` there is the guide to building one; `build.py` builds it. |
 | `kinds/case-explorer/` | An enclosure and what is in it as a 3D model the reader turns: each sheet metal part, board and piece of hardware can be shown, ghosted or hidden, pulled apart and picked. Under it the numbers, the hardware table, what is open and the drawings. `build.py` builds it from qfold's meshes. |
 | `kinds/board-drawing/` | Not a page but a figure for any page: a board's CAD as a hand-drawn line drawing by VMK'26, a still or a short loop with the pen boiling, cut to the page and labelled from the board's own coordinates. Holds the house pen (`pen.json`), a built copy of VMK's web viewer (`viewer/`) and how to put it in an artifact. |
-| `explore/paper/` | Paper and marker, a second look beside the house style: marker lettering, cut paper, and boards drawn by VMK in the page's colours with parts picked out. Used when Chris asks for it by name. `README.md` there is the guide to making a page in it. |
 | `share/` | Any finished page as files to send where a link will not do: `guide-share PAGE` writes the page as one HTML file, a one-page PDF with no page breaks, the whole page as a PNG and the first screen as a PNG card for a chat message. `guide-share --help` is its manual. |
 | `setup.sh` | What a machine needs for VMK to draw a board, on the Mac or in a cloud session: it checks, on Linux installs and builds, and draws a test board. Where there is KiCad it also checks (on Linux, installs) what makes a board's mesh from its KiCad file, and makes one as a test. `setup.sh --check` prints the table only. |
 
 ## Making a guide
 
-1. Read `house/README.md`.
+1. Read `explore/paper/README.md`, and the words and numbers rules in
+   `house/README.md`.
 2. Find the kind under `kinds/` and read its README. Build with its tool,
    not by hand: the tool is where the lessons are kept.
 3. Look at the page before anyone else does: wide, phone width, light and
