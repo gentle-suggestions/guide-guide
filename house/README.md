@@ -74,6 +74,12 @@ This folder is the one home of the house style. It moved here from
   accepted: each gets a line, in the same weight as the good news. That is
   the state of the work, said once where the reader decides on it. It is not
   a caveat hung on each picture and number.
+- **Do not say "nothing is built".** Chris, 24 December 2026: "it's so
+  silly, it's a claude-ism". A guide to a design that has not been ordered
+  does not announce that it has not been built, measured or ordered; the
+  reader knows. Say where the work stands and what it needs next ("ready to
+  order", "copper review signed 10 of 28 areas"), and name a thing as not
+  done only when the reader would otherwise assume it was.
 - **What changed says what it was**: "73.5 %; it was 43.5 % before R16".
 - **The footer says which files the page was drawn from**, in one line.
 

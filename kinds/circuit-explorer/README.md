@@ -72,7 +72,8 @@ This is the part that makes it worth building. Keep all of it.
 ## Rules for the content
 
 - Every figure in At a glance and How it behaves says simulated or measured.
-  If nothing is built, the title's second line says so.
+  The title's second line says where the work stands and what it needs
+  next. It never says "nothing is built" (house rule, Chris 24 December).
 - A result says in its condition which of its inputs are datasheet figures
   and which the models leave out. The VCO example's triangle row does this:
   the spike rests on the op amp's datasheet output impedance, and "the

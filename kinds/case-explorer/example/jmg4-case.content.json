@@ -8,7 +8,7 @@
     ["Explorer", "27 November 2026"]
   ],
   "headline": "A two-part aluminium clamshell that holds the keybed, the panel board and three small boards, with no screw through the face.",
-  "open": "Modelled and checked only. Nothing is made, nothing is quoted, and two questions for the sheet metal shop are open.",
+  "open": "Two questions for the sheet metal shop are open.",
   "elements": [
     {"name": "Top", "match": ["top"], "color": "#2b2c2e", "metal": 0.4, "state": "show", "note": "The face and both cheeks, one bent sheet of 2 mm aluminium 5052, black anodized. 34 slider slots and 8 lock-key cutouts. It carries no hardware; it drops over the slider levers and is held by six screws through the cheeks."},
     {"name": "Bottom", "match": ["bottom"], "color": "#3a3c40", "metal": 0.4, "note": "The floor, front and back walls and six tabs, one bent sheet of 2 mm aluminium 5052. Every board stands on it. It carries all 34 press-in parts."},

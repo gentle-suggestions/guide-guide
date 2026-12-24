@@ -49,9 +49,27 @@ def islands(tri, gap):
     return [np.where(label == l)[0] for l in np.unique(label)]
 
 
+BANNED = re.compile(r"\bnothing\s+(is|has been|was)\s+(built|made|measured|ordered|tested|quoted)\b|\bnot\s+(yet\s+)?built\b", re.I)
+
+def check_words(C):
+    """Chris, 24 December 2026: a guide never says "nothing is built". See house/README.md."""
+    hits = []
+    def walk(x, path):
+        if isinstance(x, dict):
+            for k, v in x.items(): walk(v, path + "." + str(k))
+        elif isinstance(x, list):
+            for i, v in enumerate(x): walk(v, path + "[" + str(i) + "]")
+        elif isinstance(x, str) and BANNED.search(x):
+            hits.append(path.lstrip(".") + ": " + x[:90])
+    walk(C, "")
+    if hits:
+        sys.exit("content says what the reader already knows (house/README.md, 'Do not say nothing is built'):\n  "
+                 + "\n  ".join(hits) + "\nSay where the work stands and what it needs next.")
+
+
 def main():
     cpath, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
-    C = json.load(open(cpath)); design = os.path.expanduser(C['design'])
+    C = json.load(open(cpath)); check_words(C); design = os.path.expanduser(C['design'])
     if not os.path.isabs(design): design = os.path.join(os.path.dirname(cpath), design)
     src = lambda p: os.path.join(design, p)
     os.makedirs(out, exist_ok=True)

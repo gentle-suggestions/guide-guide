@@ -14,7 +14,7 @@
     ["Explorer", "27 November 2026"]
   ],
   "headline": "Half a volt per octave on one 3.3 V rail, in twenty-nine parts.",
-  "open": "Simulated only. Nothing is built, and the board is not yet accepted.",
+  "open": "Every figure here is simulated. The board waits on your acceptance.",
 
   "sheet_note": "Sheet rev E.",
   "sheet_box": [12, 24, 400, 238],
@@ -77,7 +77,7 @@
 
   "standing": [
     {"chip": "Your word", "you": true, "title": "The board is not accepted", "text": "Both reviewers have signed it. Accepting the copper is yours to say."},
-    {"chip": "Only a bench settles it", "you": true, "title": "Nothing is built", "text": "The yield rests on transistor gain at 0.7 µA, three decades below the datasheet's lowest point."},
+    {"chip": "Only a bench settles it", "you": true, "title": "Transistor gain at 0.7 µA", "text": "The yield rests on transistor gain at 0.7 µA, three decades below the datasheet's lowest point."},
     {"chip": "Clean", "title": "Rule check and netlist", "text": "0 errors, 0 warnings, 0 unrouted. 22 nets in the circuit file, 22 on the sheet, no mismatch. All 39 vias are 0.6 mm pad, 0.3 mm drill."},
     {"chip": "Signed", "title": "Placement and copper reviews", "text": "Placement signed at round 18, copper at round 21. The reviewer dropped its request to turn the floorplan round once it was given the brief's constraint: J1 is fixed and the square output stays short. C1 sits 0.9 mm from U1's supply pin with no via in between; C6 and C7 sit on their own chips' pins."},
     {"chip": "Stalled", "title": "Schematic review", "text": "All five block tiles: the drafter is shown the placer's staged layout, not the sheet as shipped. The sheet is rev E and matches the netlist."},
